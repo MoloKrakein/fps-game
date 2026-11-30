@@ -44,7 +44,7 @@ class Member:
 
 @export_group("Attack tokens")
 ## Most enemies allowed to shoot at the same time (also capped at about half the squad).
-@export var max_attackers: int = 2
+@export var max_attackers: int = 4
 @export var token_duration: float = 4.0
 ## Seconds an enemy must wait after its turn before it may shoot again (if others are waiting).
 @export var token_cooldown: float = 2.5
@@ -53,14 +53,14 @@ class Member:
 @export var flank_enabled: bool = true
 @export var flank_min_squad_size: int = 2
 ## The squad must have been engaged this long before the first flank.
-@export var flank_delay: float = 6.0
-@export var flank_interval: float = 10.0
+@export var flank_delay: float = 3.5
+@export var flank_interval: float = 7.0
 @export var flank_angle_degrees: float = 80.0
 @export var flank_distance: float = 9.0
 @export var flank_timeout: float = 14.0
 @export var flank_max_path_length: float = 45.0
 @export var flank_arrive_distance: float = 2.0
-@export var flank_speed_scale: float = 1.2
+@export var flank_speed_scale: float = 1.35
 
 @export_group("Retreat (broken morale)")
 ## How far a broken enemy tries to get from where it stands, away from the target.

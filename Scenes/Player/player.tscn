@@ -305,7 +305,7 @@ use_focus = false
 
 [node name="ViewmodelClipFix" type="Node" parent="Component" unique_id=1890187224]
 script = ExtResource("23_po18e")
-debug = true
+z_clip_scale = 0.04
 
 [node name="StateChart" type="Node" parent="." unique_id=596134014]
 script = ExtResource("5_jhyir")

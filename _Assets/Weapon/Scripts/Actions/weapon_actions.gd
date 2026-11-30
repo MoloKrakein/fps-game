@@ -112,6 +112,27 @@ func on_weapon_switching() -> void:
 	# stays half-racked. Reloads cannot be switched out of (switch_weapon blocks them).
 	if timeline.running and _is_rack(timeline.action):
 		timeline.finish_now()
+	_auto_cycle_manual_weapon_on_switch()
+
+
+func _auto_cycle_manual_weapon_on_switch() -> void:
+	var weapon: Weapon = ctrl.current_weapon
+	var data: WeaponData = ctrl.active_weapon_data
+	var stats: PlayerStats = ctrl.player_stats_component
+	if (
+		weapon == null
+		or data == null
+		or weapon.is_open_bolt
+		or not profile.is_manual_cycle()
+		or stats == null
+		or not stats.has_flag("quickdraw_cycle")
+		or not data.chamber_spent
+	):
+		return
+
+	_eject_spent_case(data)
+	ctrl._feed_chamber()
+	ctrl.update_weapon_ui()
 
 
 ## Slide pose for the current weapon:

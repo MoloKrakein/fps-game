@@ -52,7 +52,7 @@ enum Stance { AGGRESSIVE, STEADY, CAUTIOUS, BROKEN }
 @export var max_desperation: float = 0.3
 
 @export_group("Stance thresholds")
-@export var aggressive_threshold: float = 0.7
+@export var aggressive_threshold: float = 0.65
 @export var steady_threshold: float = 0.45
 ## Below this, the enemy breaks and retreats...
 @export var broken_threshold: float = 0.25
@@ -62,15 +62,15 @@ enum Stance { AGGRESSIVE, STEADY, CAUTIOUS, BROKEN }
 @export_group("Effects per stance (AGGRESSIVE, STEADY, CAUTIOUS, BROKEN)")
 ## Multiplies weapon spread. Below 1 is more accurate.
 @export var accuracy_multipliers: Array[float] = [0.8, 1.0, 1.5, 2.4]
-@export var burst_scales: Array[float] = [1.5, 1.0, 0.6, 0.5]
-@export var pause_scales: Array[float] = [0.7, 1.0, 1.5, 1.2]
-@export var speed_scales: Array[float] = [1.1, 1.0, 0.9, 1.25]
+@export var burst_scales: Array[float] = [1.75, 1.1, 0.6, 0.5]
+@export var pause_scales: Array[float] = [0.5, 0.9, 1.5, 1.2]
+@export var speed_scales: Array[float] = [1.2, 1.0, 0.9, 1.25]
 ## 0 = prefers the close part of the firing range, 1 = prefers the far part.
 @export var range_preferences: Array[float] = [0.0, 0.5, 1.0, 1.0]
 ## Added to the attack-token score (who gets to shoot next).
 @export var token_bonuses: Array[float] = [1.5, 0.0, -1.5, -10.0]
 ## Scales how long this enemy waits between its turns.
-@export var token_cooldown_scales: Array[float] = [0.6, 1.0, 1.5, 2.0]
+@export var token_cooldown_scales: Array[float] = [0.4, 0.8, 1.5, 2.0]
 ## Extra spread right after being hit: spread *= 1 + shock * this.
 @export var flinch_accuracy_penalty: float = 1.2
 

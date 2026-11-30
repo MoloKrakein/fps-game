@@ -23,8 +23,8 @@ enum TraversalState {
 @export var enemy_groups: Array[String] = ["normal_enemies"]
 
 @export_group("Movement")
-@export var follow_speed: float = 5.0
-@export var acceleration: float = 10.0
+@export var follow_speed: float = 6.0
+@export var acceleration: float = 12.0
 @export var deceleration: float = 10.0
 @export var turn_speed_moving: float = 8.0
 @export var turn_speed_aiming: float = 14.0
@@ -33,7 +33,7 @@ enum TraversalState {
 ## Slow down inside this distance of the slot.
 @export var arrive_slow_radius: float = 2.5
 ## Seconds of not moving while wanting to move before the slot is considered unreachable.
-@export var stuck_time: float = 1.2
+@export var stuck_time: float = 1.0
 @export var gravity: float = 20.0
 @export var max_step_up: float = 1.0
 @export var max_step_down: float = 1.0
@@ -62,14 +62,14 @@ enum TraversalState {
 ## Shooting positions are never closer to the target than this.
 @export var min_attack_range: float = 4.0
 @export var attack_reach_tolerance: float = 1.5
-@export var burst_min_shots: int = 2
-@export var burst_max_shots: int = 4
-@export var burst_pause_min: float = 0.45
-@export var burst_pause_max: float = 1.1
+@export var burst_min_shots: int = 3
+@export var burst_max_shots: int = 5
+@export var burst_pause_min: float = 0.25
+@export var burst_pause_max: float = 0.7
 ## Weapon spread is multiplied by this when the enemy starts aiming, easing to 1.0 over `aim_settle_time`.
 ## (Applied through BaseShootingComponent.external_accuracy_multiplier.)
 @export var aim_start_multiplier: float = 2.0
-@export var aim_settle_time: float = 1.2
+@export var aim_settle_time: float = 0.8
 ## Extra spread against a target moving at 8 m/s or more (scales with its speed).
 @export var target_movement_penalty: float = 0.5
 ## Allies this close are alerted when this enemy first engages.
@@ -252,7 +252,7 @@ func _update_perception(delta: float) -> void:
 		time_since_seen = 0.0
 		last_known_target_position = target.global_position
 		engage()
-		if is_instance_valid(squad_coordinator) and squad_coordinator.has_method(&"request_attack_token"):
+		if _ensure_squad_coordinator():
 			squad_coordinator.request_attack_token(self)
 
 
@@ -264,7 +264,7 @@ func engage() -> void:
 	_emit_sound_event(&"enemy_alert", global_position)
 	reset_navigation()
 	state_chart.send_event("toFollow")
-	if is_instance_valid(squad_coordinator) and is_instance_valid(target):
+	if _ensure_squad_coordinator() and is_instance_valid(target):
 		squad_coordinator.alert_nearby(self, target.global_position, alert_share_radius)
 
 
@@ -279,6 +279,7 @@ func receive_alert(alert_position: Vector3, new_target: Node3D) -> void:
 	is_engaged = true
 	_emit_sound_event(&"enemy_alert_received", global_position)
 	reset_navigation()
+	_ensure_squad_coordinator()
 	state_chart.send_event("toFollow")
 
 
@@ -526,7 +527,8 @@ func _update_stuck(delta: float) -> void:
 		if _stuck_timer >= stuck_time:
 			_stuck_timer = 0.0
 			_last_nav_target = Vector3.INF
-			squad_coordinator.report_stuck(self)
+			if _ensure_squad_coordinator():
+				squad_coordinator.report_stuck(self)
 	else:
 		_stuck_timer = 0.0
 
@@ -594,7 +596,8 @@ func _on_attack_state_physics_processing(delta: float) -> void:
 		_blocked_shot_timer += delta
 		if _blocked_shot_timer >= 0.8:
 			_blocked_shot_timer = 0.0
-			squad_coordinator.report_stuck(self)
+			if _ensure_squad_coordinator():
+				squad_coordinator.report_stuck(self)
 		return
 	_blocked_shot_timer = 0.0
 
@@ -613,7 +616,8 @@ func _finish_burst() -> void:
 	# Empty magazine: poke the weapon so it starts reloading (while we move to cover).
 	if not has_ammo() and not is_reloading():
 		enemy_shoot_component.fire()
-	squad_coordinator.report_burst_finished(self)
+	if _ensure_squad_coordinator():
+		squad_coordinator.report_burst_finished(self)
 
 
 func _aim_at_target(delta: float) -> void:
@@ -875,6 +879,16 @@ func get_token_cooldown_scale() -> float:
 	return morale.get_token_cooldown_scale() if morale else 1.0
 
 
+func _ensure_squad_coordinator() -> bool:
+	if is_instance_valid(squad_coordinator) and not squad_coordinator.is_queued_for_deletion():
+		return true
+	squad_coordinator = _get_or_create_squad_coordinator()
+	if not is_instance_valid(squad_coordinator) or squad_coordinator.is_queued_for_deletion():
+		return false
+	squad_coordinator.register_enemy(self)
+	return true
+
+
 ## Shots from BaseShootingComponent that land on the body capsule call this to get re-cast against
 ## the more precise hitbox bones. Returns an empty Dictionary if no bone of this enemy is on the path.
 func resolve_hit(from: Vector3, to: Vector3) -> Dictionary:
@@ -1051,8 +1065,9 @@ func _get_or_create_squad_coordinator() -> EnemySquadCoordinator:
 	var scene_root: Node = get_tree().root
 	if scene_root.has_meta(&"enemy_squad_coordinator"):
 		var existing_variant: Variant = scene_root.get_meta(&"enemy_squad_coordinator")
-		if is_instance_valid(existing_variant):
-			return existing_variant as EnemySquadCoordinator
+		var existing_coordinator: EnemySquadCoordinator = existing_variant as EnemySquadCoordinator
+		if is_instance_valid(existing_coordinator) and not existing_coordinator.is_queued_for_deletion():
+			return existing_coordinator
 
 	var created: EnemySquadCoordinator = EnemySquadCoordinator.new()
 	created.add_to_group("enemy_squad_coordinator")
