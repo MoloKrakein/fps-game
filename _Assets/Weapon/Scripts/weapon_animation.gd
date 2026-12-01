@@ -50,6 +50,11 @@ const NODE_ACTION_LAYER: StringName = &"ActionLayer"
 ## True while the ActionLayer shot is playing or fading out.
 @export var action_active_param: String = "parameters/ActionLayer/active"
 
+@export_category("Diagnostics")
+## Prints the clip audit (which bones each clip keys) for this weapon when it spawns. Warnings about
+## clips that would animate a bone twice are always printed in debug builds.
+@export var audit_verbose: bool = false
+
 @export_category("Body motion and physics")
 ## How fast the ADS body scaling eases in and out.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var body_damping_blend_time: float = 0.12
@@ -63,6 +68,9 @@ var _warned_roles: Dictionary = {}
 var _skeleton: Skeleton3D
 var _slide_paths: Array[String] = []   # track paths of the slide bones, as written in the layer filter
 var _slide_driven: bool = false        # the current action's clip animates the slide bone
+var _shot_started: bool = false        # the ActionLayer has been seen playing since play_action()
+var _shot_wait: float = 0.0            # seconds since play_action() while the shot has not started
+var _slide_bone_names: PackedStringArray = PackedStringArray()
 var _body_bones: PackedStringArray = PackedStringArray()
 var _body_bone_idx: PackedInt32Array = PackedInt32Array()
 var _damp_pos: float = 1.0         # body movement kept while scaling is fully on (1 = no change)
@@ -82,6 +90,7 @@ func _ready() -> void:
 	if weapon_animation_tree == null:
 		print("AnimationTree not assigned in WeaponAnimation script.")
 		return
+	weapon_animation_tree.active = true
 	if auto_wire:
 		_make_tree_unique()
 	weapon_animation_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
@@ -99,9 +108,17 @@ func _process(delta: float) -> void:
 	var active: bool = bool(weapon_animation_tree.get(action_active_param))
 	_update_body_scaling(dt, active)
 	_update_physics_influence(dt, active)
-	# The slide bone goes back to the code only after the shot has fully ended.
-	if _slide_driven and not active:
-		set_slide_driven(false)
+	# The slide bone goes back to the code only after the shot has really played and ended. Right after
+	# play_action() the layer can still read "not active" for a frame, which must not count as "ended".
+	if active:
+		_shot_started = true
+	if _slide_driven:
+		if _shot_started and not active:
+			set_slide_driven(false)
+		elif not _shot_started:
+			_shot_wait += dt
+			if _shot_wait > 0.5:
+				set_slide_driven(false) # the shot never started (no clip played): hand the bone back
 
 
 #region Component wiring
@@ -212,6 +229,7 @@ func resolve_names() -> void:
 		lines.append("  physics        -> %d spring bone simulator(s) under the skeleton" % _physics_nodes.size())
 
 	_report(lines, critical_missing, slide_bones.is_empty(), available)
+	audit_clips()
 
 
 ## The clip for a role. A role with no clip of its own uses its fallback (quick reload -> empty reload).
@@ -286,6 +304,7 @@ func _apply_action_filter() -> PackedStringArray:
 	var explicit_body: PackedStringArray = clip_map.body_bones if clip_map != null else PackedStringArray()
 	_body_bones = ClipResolver.resolve_body_bones(bones, explicit_body, slide_bones, root_bones)
 	_skeleton = skeleton
+	_slide_bone_names = slide_bones
 	_slide_paths.clear()
 	for bone: String in slide_bones:
 		_slide_paths.append("%s:%s" % [skeleton_path, bone])
@@ -357,6 +376,8 @@ func play_action(def: ActionDef, speed: float = 1.0, body_motion: Vector2 = Vect
 	# A clip that animates the slide itself has no fades: they would blend the handle with the code's pose.
 	layer.fadein_time = 0.0 if def.drives_slide else def.fade_in
 	layer.fadeout_time = 0.0 if def.drives_slide else def.fade_out
+	_shot_started = false
+	_shot_wait = 0.0
 	set_slide_driven(def.drives_slide)
 	_damp_pos = body_motion.x
 	_damp_rot = body_motion.y
@@ -420,6 +441,11 @@ func set_slide_driven(driven: bool) -> void:
 	_slide_driven = driven
 
 
+## True once the ActionLayer has been seen playing since the last play_action().
+func is_action_started() -> bool:
+	return _shot_started
+
+
 func set_action_speed(speed: float) -> void:
 	if weapon_animation_tree == null:
 		return
@@ -447,6 +473,104 @@ func _note_missing_role(role: StringName) -> void:
 		return
 	_warned_roles[role] = true
 	print("[WeaponAnimation] no clip for role '", role, "' yet: its visual is skipped (gameplay timing still runs).")
+#endregion
+
+
+#region Clip audit (finds bones that would be animated twice)
+const _AUDIT_ACTIONS: Array[StringName] = [&"rack", &"rack_hold", &"rack_release", &"loaded_reload", &"empty_reload", &"quick_reload", &"equip"]
+
+
+## Lists which bones each clip keys and warns about setups where one bone is animated by two things at
+## once. Runs at spawn in debug builds. Set audit_verbose to print the full table.
+func audit_clips() -> void:
+	if animation_player == null or not OS.is_debug_build():
+		return
+
+	var warnings: PackedStringArray = PackedStringArray()
+	var table: PackedStringArray = PackedStringArray()
+	var keyed_cache: Dictionary = {}  # clip name -> PackedStringArray of bones
+
+	# pose clips (the code-driven slide base)
+	var pose_bones: PackedStringArray = PackedStringArray()
+	for role: StringName in [ClipResolver.ROLE_SLIDE_OPEN, ClipResolver.ROLE_SLIDE_CLOSED]:
+		var clip: String = get_clip(role)
+		if clip == "" or not animation_player.has_animation(clip):
+			continue
+		var bones: PackedStringArray = _keyed_bones(animation_player.get_animation(clip))
+		keyed_cache[clip] = bones
+		table.append("  pose   %s  \"%s\"  keys: %s" % [String(role).rpad(13), clip, _join_or_none(bones)])
+		if bones.is_empty():
+			warnings.append("pose clip '%s' has no bone tracks. If its pose equals the rest pose, the importer removed the tracks (animation/remove_immutable_tracks); that is fine for the closed pose only." % clip)
+		for b: String in bones:
+			if not pose_bones.has(b):
+				pose_bones.append(b)
+			if not _slide_bone_names.has(b):
+				warnings.append("pose clip '%s' keys '%s', which is not a slide bone: the code's pose and the action clips both animate it. Remove it from the pose clip, or add it to slide_bones in a WeaponClipMap." % [clip, b])
+
+	# action cards and their clips
+	var rack_clips: Dictionary = {}  # clip name -> action ids using it
+	for id: StringName in _AUDIT_ACTIONS:
+		var def: ActionDef = get_action_def(id)
+		if def == null:
+			def = ActionDef.make_default(id)
+		var role: StringName = def.get_clip_role()
+		var clip: String = get_clip(role)
+		if clip == "":
+			table.append("  action %s  (no clip for role %s yet)" % [String(id).rpad(13), role])
+			continue
+		if not animation_player.has_animation(clip):
+			continue
+		if not keyed_cache.has(clip):
+			keyed_cache[clip] = _keyed_bones(animation_player.get_animation(clip))
+		var bones: PackedStringArray = keyed_cache[clip]
+		table.append("  action %s  \"%s\"  %.2fs  drives_slide=%s  keys: %s" % [String(id).rpad(13), clip, animation_player.get_animation(clip).length, def.drives_slide, _join_or_none(bones)])
+
+		var keys_slide: PackedStringArray = PackedStringArray()
+		for b: String in bones:
+			if _slide_bone_names.has(b):
+				keys_slide.append(b)
+		if def.drives_slide and keys_slide.is_empty():
+			warnings.append("card '%s' has drives_slide ON but its clip '%s' keys no slide bone." % [id, clip])
+		elif not def.drives_slide and not keys_slide.is_empty() and id != &"equip":
+			warnings.append("card '%s' has drives_slide OFF but its clip '%s' keys the slide bone '%s': that motion is ignored (the code moves it). Turn drives_slide ON to use it." % [id, clip, keys_slide[0]])
+		if id == &"rack" or id == &"rack_hold" or id == &"rack_release":
+			if not rack_clips.has(clip):
+				rack_clips[clip] = []
+			rack_clips[clip].append(String(id))
+
+	for clip: String in rack_clips:
+		var ids: Array = rack_clips[clip]
+		if ids.has("rack_hold") and ids.has("rack_release"):
+			warnings.append("rack_hold and rack_release both play the clip '%s': the second press replays the first. Name or map a separate clip for each." % clip)
+
+	if _slide_bone_names.is_empty():
+		warnings.append("no slide bone was found, so the handle / slide cannot be driven. Name it with slide, bolt or charging in it, or set slide_bones in a WeaponClipMap.")
+
+	var owner_name: String = String(get_parent().name) if get_parent() != null else String(name)
+	if audit_verbose:
+		print("[WeaponAnimation] clip audit for ", owner_name, "\n  slide bones: ", _join_or_none(_slide_bone_names), "\n", "\n".join(table))
+	if not warnings.is_empty():
+		push_warning("WeaponAnimation (%s) clip audit:\n  - %s" % [owner_name, "\n  - ".join(warnings)])
+
+
+## Names of the bones a clip animates (position, rotation or scale tracks on a skeleton bone).
+func _keyed_bones(anim: Animation) -> PackedStringArray:
+	var bones: PackedStringArray = PackedStringArray()
+	for i: int in anim.get_track_count():
+		var type: int = anim.track_get_type(i)
+		if type != Animation.TYPE_POSITION_3D and type != Animation.TYPE_ROTATION_3D and type != Animation.TYPE_SCALE_3D:
+			continue
+		var path: NodePath = anim.track_get_path(i)
+		if path.get_subname_count() == 0:
+			continue # a node transform, not a bone
+		var bone: String = String(path.get_concatenated_subnames())
+		if not bones.has(bone):
+			bones.append(bone)
+	return bones
+
+
+func _join_or_none(names: PackedStringArray) -> String:
+	return ", ".join(names) if not names.is_empty() else "(none)"
 #endregion
 
 

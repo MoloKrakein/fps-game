@@ -88,7 +88,7 @@ const RULES: Dictionary = {
 }
 
 ## Bone name tokens that identify the slide / bolt bone(s).
-const SLIDE_BONE_TOKENS: Array[String] = ["slider", "slide", "bolt", "carrier", "forend", "pump", "charging"]
+const SLIDE_BONE_TOKENS: Array[String] = ["slider", "slide", "bolt", "carrier", "forend", "pump", "charging", "charge", "cocking"]
 
 ## Bone name tokens that identify the weapon body / root bone(s), the ones that carry the whole
 ## weapon when a clip moves it. Used to pin the body while reloading in aim down sights.
@@ -119,14 +119,16 @@ static func resolve_clip(role: StringName, clip_names: PackedStringArray, explic
 
 	for token: String in tokens:
 		var best: String = ""
+		var best_normalized_length: int = 0
 		for clip: String in clip_names:
 			var n: String = normalize(clip)
 			if not n.contains(token):
 				continue
 			if _contains_any(n, banned):
 				continue
-			if best == "" or n.length() < normalize(best).length():
+			if best == "" or n.length() < best_normalized_length:
 				best = clip
+				best_normalized_length = n.length()
 		if best != "":
 			return best
 	return ""

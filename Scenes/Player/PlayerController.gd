@@ -98,9 +98,7 @@ func _ready() -> void:
 	if bullet_time != null:
 		bullet_time.activated.connect(_on_bullet_time_activated)
 		bullet_time.deactivated.connect(_on_bullet_time_deactivated)
-	# if ammo_counter_ui:
-	# 	ammo_counter_ui.position = weapon_controller.get_weapon_position()
-	_initilize_ui()
+	_initialize_ui()
 
 func _on_health_component_health_changed(new_health: float, max_health: float) -> void:
 	print("Health changed: ", new_health, " / ", max_health)
@@ -135,11 +133,7 @@ func _on_player_stats_changed(stats: Dictionary) -> void:
 	_player_max_tiredness = maxf(0.0, float(stats.get("stamina_pool", 100.0)))
 	_player_current_tiredness = minf(_player_current_tiredness, _player_max_tiredness)
 
-func _initilize_ui() -> void:
-	# print("Initializing UI with current health and armor values")
-	# print("Current Health: ", health_component.current_health, " / ", health_component.max_health)
-	# print("Current Armor: ", health_component.current_armor, " / ", health_component.armor_value)
-	# print("Emitting initial health and armor values to UI")
+func _initialize_ui() -> void:
 	await get_tree().process_frame
 	EventBus.player_health_changed.emit(health_component.current_health, health_component.max_health)
 	EventBus.player_armor_changed.emit(health_component.current_armor, health_component.armor_value)
@@ -267,13 +261,8 @@ func _physics_process(delta: float) -> void:
 		var collision = get_slide_collision(i)
 		var collider = collision.get_collider()
 		if is_on_floor() and (not is_sliding or on_airbone_time >= 0.0) and collider is not RigidBody3D:
-			step_handler.handle_step_climbing()
-
-		# if collider is RigidBody3D:
-		# 	var push_force = 5.0
-
-		# 	var push_dir = -collision.get_normal()
-		# 	collider.apply_central_impulse(push_dir * push_force)
+			if step_handler != null:
+				step_handler.handle_step_climbing()
 
 
 
@@ -317,7 +306,7 @@ func get_input_dir() -> Vector2:
 	return _input_dir
 
 
-func update_rotation(rotation_input)-> void:
+func update_rotation(rotation_input) -> void:
 	global_transform.basis = Basis.from_euler(rotation_input)
 
 func sprint() -> void:
@@ -337,8 +326,10 @@ func walk() -> void:
 
 func stand() -> void:
 	crouch_modifier = 0.0
-	standing_col.disabled = false
-	crouching_col.disabled = true
+	if standing_col:
+		standing_col.disabled = false
+	if crouching_col:
+		crouching_col.disabled = true
 	if prone_col:
 		prone_col.disabled = true
 	is_prone = false
@@ -349,8 +340,10 @@ func stand() -> void:
 func crouch() -> void:
 	crouch_modifier = crouch_speed
 	is_sprinting = false
-	crouching_col.disabled = false
-	standing_col.disabled = true
+	if crouching_col:
+		crouching_col.disabled = false
+	if standing_col:
+		standing_col.disabled = true
 	if prone_col:
 		prone_col.disabled = true
 	is_prone = false
@@ -384,8 +377,10 @@ func prone() -> void:
 	slide_modifier = 0.0
 	sprint_modifier = 0.0
 	is_sprinting = false
-	standing_col.disabled = true
-	crouching_col.disabled = true
+	if standing_col:
+		standing_col.disabled = true
+	if crouching_col:
+		crouching_col.disabled = true
 	if prone_col:
 		prone_col.disabled = false
 	is_prone = true
@@ -407,7 +402,10 @@ func can_leave_prone_to_crouch() -> bool:
 	return prone_check == null or not prone_check.is_colliding()
 
 func can_stand_from_prone() -> bool:
-	return can_leave_prone_to_crouch() and not crouch_check.is_colliding()
+	return (
+		can_leave_prone_to_crouch()
+		and (crouch_check == null or not crouch_check.is_colliding())
+	)
 #endregion
 
 #region Slide
@@ -417,8 +415,10 @@ func start_slide() -> void:
 	EventBus.on_dive_or_slide.emit(self)
 	is_sprinting = false
 	_slide_direction = Vector3(velocity.x, 0, velocity.z).normalized()
-	standing_col.disabled = true
-	crouching_col.disabled = false
+	if standing_col:
+		standing_col.disabled = true
+	if crouching_col:
+		crouching_col.disabled = false
 	if prone_col:
 		prone_col.disabled = true
 	is_prone = false
@@ -454,13 +454,13 @@ func end_slide() -> void:
 	is_sliding = false
 	if player_stats:
 		player_stats.notify_slide_or_vault()
-	standing_col.disabled = false
-	crouching_col.disabled = true
+	if standing_col:
+		standing_col.disabled = false
+	if crouching_col:
+		crouching_col.disabled = true
 	_slide_direction = Vector3.ZERO
 	_current_slide_cooldown = slide_cooldown
 	slide_modifier = 0.0
-
-	# cam_effects._animate_fov(cam_effects._base_fov, 0.5)
 #endregion
 
 #region Fall logic
@@ -501,7 +501,6 @@ func disable_movement() -> void:
 	_input_dir = Vector2.ZERO
 
 func enable_movement() -> void:
-	# nothing to do here for now, but this function can be used to re-enable movement if needed
 	_input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_backward")
 
 func _on_aiming_state_state_entered() -> void:
@@ -538,15 +537,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 
 	if event.is_action_pressed("action_use"):
-		interaction_raycast.force_raycast_update()
-		interaction_raycast.interact()
-		grab_controller.try_grab()
+		if interaction_raycast:
+			interaction_raycast.force_raycast_update()
+			interaction_raycast.interact()
+		if grab_controller:
+			grab_controller.try_grab()
 
 	if event.is_action_pressed("action_drop"):
 		_is_holding_drop = true
 		_drop_hold_time = 0.0
 
 	if event.is_action_released("action_drop"):
+		if grab_controller:
 			if _is_holding_drop and grab_controller.held_object:
 				grab_controller.try_drop()
-			_is_holding_drop = false
+		_is_holding_drop = false

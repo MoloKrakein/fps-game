@@ -64,6 +64,8 @@ var _rack_chamber_spent: bool = false
 var _rack_cocking: bool = false          # this rack cocks an open bolt (no round is fed or ejected)
 var _rack_hold: bool = false             # this rack pulls the bolt back and holds it there
 var _slide_by_clip: bool = false         # this action's clip animates the slide, the code only sets its final value
+var _pending_slide: float = -1.0         # a slide pose waiting until the clip is really playing (< 0 = none)
+var _pending_lock: bool = false
 var _reload_after_rack: bool = false     # AUTO_RACK: start the reload when the rack finishes
 var _quick_flag_left: float = 0.0        # seconds the quick reload request stays valid
 
@@ -86,6 +88,7 @@ func _init(controller: WeaponController) -> void:
 func process(delta: float) -> void:
 	timeline.tick(delta)
 	slide.tick(delta)
+	_flush_pending_slide()
 	_update_active_window()
 	if _quick_flag_left > 0.0:
 		_quick_flag_left -= delta
@@ -98,6 +101,8 @@ func is_busy() -> bool:
 ## Call after a new weapon model (and its WeaponAnimation) has been bound.
 func bind_animation(model_anim: WeaponAnimation) -> void:
 	timeline.stop()
+	_pending_slide = -1.0
+	_pending_lock = false
 	_apply_fov_blend(0.0)
 	if model_anim != null:
 		slide.apply = model_anim.set_slide_value
@@ -112,27 +117,6 @@ func on_weapon_switching() -> void:
 	# stays half-racked. Reloads cannot be switched out of (switch_weapon blocks them).
 	if timeline.running and _is_rack(timeline.action):
 		timeline.finish_now()
-	_auto_cycle_manual_weapon_on_switch()
-
-
-func _auto_cycle_manual_weapon_on_switch() -> void:
-	var weapon: Weapon = ctrl.current_weapon
-	var data: WeaponData = ctrl.active_weapon_data
-	var stats: PlayerStats = ctrl.player_stats_component
-	if (
-		weapon == null
-		or data == null
-		or weapon.is_open_bolt
-		or not profile.is_manual_cycle()
-		or stats == null
-		or not stats.has_flag("quickdraw_cycle")
-		or not data.chamber_spent
-	):
-		return
-
-	_eject_spent_case(data)
-	ctrl._feed_chamber()
-	ctrl.update_weapon_ui()
 
 
 ## Slide pose for the current weapon:
@@ -310,6 +294,8 @@ func start_rack() -> void:
 	var duration: float = get_rack_duration()
 	var def: ActionDef = _get_def(rack_id)
 	_slide_by_clip = def.drives_slide
+	_pending_slide = -1.0
+	_pending_lock = false
 	if anim != null:
 		anim.play_action(def, _clip_speed(String(rack_id), duration), _body_motion(true))
 	_apply_fov_blend(_fov_blend(true))
@@ -338,12 +324,12 @@ func _on_rack_event(event_name: StringName) -> void:
 			if _rack_cocking:
 				pass # the sear catches the bolt: it stays open
 			elif _rack_hold:
-				slide.lock(1.0) # held back until the player racks again
+				_slide_lock(1.0) # held back until the player racks again
 			elif data.ammo_in_magazine > 0 or not profile.locks_open_when_empty():
 				slide.release()
 				_slide_to(0.0, _span(&"release", &"closed"), rack_release_curve)
 			else:
-				slide.lock(1.0) # nothing to chamber: slide stays open (bolt-catch guns)
+				_slide_lock(1.0) # nothing to chamber: slide stays open (bolt-catch guns)
 		&"closed":
 			if _rack_cocking:
 				data.bolt_open = true
@@ -353,7 +339,7 @@ func _on_rack_event(event_name: StringName) -> void:
 				return
 			if _rack_hold:
 				data.bolt_held_open = true # no round is chambered: the bolt waits for the next rack
-				slide.lock(1.0)
+				_slide_lock(1.0)
 				ctrl.update_weapon_ui()
 				return
 			data.bolt_held_open = false
@@ -441,9 +427,35 @@ func _is_rack(action: StringName) -> bool:
 ## value the slide has once the clip is over.
 func _slide_to(target: float, duration: float, curve: float) -> void:
 	if _slide_by_clip:
-		slide.snap(target)
+		_pending_slide = target
+		_flush_pending_slide()
 	else:
 		slide.move_to(target, duration, curve)
+
+
+## Holds the slide open at `at`. For a clip-driven action it waits like _slide_to().
+func _slide_lock(at: float) -> void:
+	if _slide_by_clip:
+		_pending_slide = at
+		_pending_lock = true
+		_flush_pending_slide()
+	else:
+		slide.lock(at)
+
+
+## A clip-driven slide pose is applied to the code's base pose only once the clip is really playing
+## (and covering the slide bone). Applying it earlier would show the final pose for a frame or two
+## while the clip is still starting. `force` applies it at once (the action is over).
+func _flush_pending_slide(force: bool = false) -> void:
+	if _pending_slide < 0.0:
+		return
+	if not force and anim != null and not anim.is_action_started():
+		return
+	slide.snap(_pending_slide)
+	if _pending_lock:
+		slide.lock(_pending_slide)
+	_pending_slide = -1.0
+	_pending_lock = false
 
 
 ## The fired case of a pump / bolt-action gun leaves the chamber.
@@ -667,6 +679,7 @@ func _on_event(action: StringName, event_name: StringName, source: ActionEvent) 
 func _on_finished(action: StringName) -> void:
 	match action:
 		RACK, RACK_HOLD, RACK_RELEASE:
+			_flush_pending_slide(true)
 			_end_clip()
 			_restore_parts()
 			if _reload_after_rack:
