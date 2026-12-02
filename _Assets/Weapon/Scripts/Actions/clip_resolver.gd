@@ -15,9 +15,11 @@ const ROLE_RELOAD_EMPTY: StringName = &"reload_empty"
 ## Quick reload (double-tap reload: the magazine is dumped). Optional: without its own clip a weapon uses the empty reload.
 const ROLE_RELOAD_QUICK: StringName = &"reload_quick"
 const ROLE_RACK: StringName = &"rack"
-## Charging-handle guns with a two-step rack. Optional: without their own clip they use the rack clip.
+## Two-step rack actions. Optional: without their own clip they use the rack clip.
 const ROLE_RACK_HOLD: StringName = &"rack_hold"        # pull the handle back to the locked position
 const ROLE_RACK_RELEASE: StringName = &"rack_release"  # let the handle go forward (the slap)
+## Authored held-open charging-handle pose.
+const ROLE_HELD_OPEN: StringName = &"held_open_pose"
 const ROLE_EQUIP: StringName = &"equip"
 const ROLE_SLIDE_OPEN: StringName = &"slide_open"
 const ROLE_SLIDE_CLOSED: StringName = &"slide_closed"
@@ -30,8 +32,8 @@ const ALL_ROLES: Array[StringName] = [
 	ROLE_EQUIP, ROLE_SLIDE_OPEN, ROLE_SLIDE_CLOSED,
 ]
 
-## Roles a weapon may provide but does not have to. A missing one falls back to ROLE_FALLBACKS.
-const OPTIONAL_ROLES: Array[StringName] = [ROLE_RELOAD_QUICK, ROLE_RACK_HOLD, ROLE_RACK_RELEASE]
+## Roles a weapon may provide but does not have to. Some roles fall back through ROLE_FALLBACKS.
+const OPTIONAL_ROLES: Array[StringName] = [ROLE_RELOAD_QUICK, ROLE_RACK_HOLD, ROLE_RACK_RELEASE, ROLE_HELD_OPEN]
 
 ## role -> role to use when the weapon has no clip for it
 const ROLE_FALLBACKS: Dictionary = {
@@ -70,7 +72,11 @@ const RULES: Dictionary = {
 		"banned": [],
 	},
 	&"rack_release": {
-		"tokens": ["rackrelease", "releaserack", "chargerelease", "chargingrelease", "chargingclose", "handlerelease", "handleslap", "slapforward", "slap"],
+		"tokens": ["rackrelease", "releaserack", "chargerelease", "chargingrelease", "chargingclosing", "chargingclose", "handlerelease", "handleslap", "slapforward", "slap"],
+		"banned": [],
+	},
+	&"held_open_pose": {
+		"tokens": ["chargingholdopen", "heldopenpose", "boltlockedopen", "boltopenhold", "rackholdpose"],
 		"banned": [],
 	},
 	&"equip": {
@@ -78,11 +84,11 @@ const RULES: Dictionary = {
 		"banned": ["unequip", "holster"],
 	},
 	&"slide_open": {
-		"tokens": ["openbolt", "boltopen", "slideopen", "openslide", "lockback", "slidelock", "slideback", "boltback", "forendback", "pumpback", "pumpopen", "handleback", "handlelocked", "chargingback", "chargingopen"],
+		"tokens": ["openbolt", "boltopen", "slideopen", "openslide", "lockback", "slidelock", "slideback", "boltback", "forendback", "pumpback", "pumpopen", "handleback", "handlelocked", "chargingback", "chargingopening", "chargingopen"],
 		"banned": [],
 	},
 	&"slide_closed": {
-		"tokens": ["closebolt", "closedbolt", "boltclose", "boltclosed", "slideclose", "closeslide", "slideclosed", "closedslide", "slideforward", "boltforward", "slidereturn", "boltreturn", "forendforward", "pumpforward", "pumpclosed", "handleforward", "handlereleased", "chargingforward", "chargingclosed"],
+		"tokens": ["closebolt", "closedbolt", "boltclose", "boltclosed", "slideclose", "closeslide", "slideclosed", "closedslide", "slideforward", "boltforward", "slidereturn", "boltreturn", "forendforward", "pumpforward", "pumpclosed", "handleforward", "handlereleased", "chargingforward", "chargingclosing", "chargingclosed"],
 		"banned": [],
 	},
 }

@@ -38,10 +38,11 @@ size = Vector2(0.2, 0.2)
 [sub_resource type="Resource" id="WeaponClipMap_g3"]
 resource_name = "G3 CLIP MAP: every field empty = auto-detect. If the console says the slide bone was not found, put the charging handle bone name in slide_bones"
 script = ExtResource("9_map01")
-slide_open = "Open_Bolt"
-slide_closed = "Close_Bolt"
+rack_hold = "Charging_Opening"
+rack_release = "Charging_Closing"
+held_open_pose = "Charging_hold_Open"
 slide_bones = PackedStringArray()
-body_bones = null
+body_bones = PackedStringArray()
 
 [sub_resource type="Resource" id="Event_rack_hold_pull"]
 resource_name = "pull (0%): the handle starts moving back"
@@ -71,8 +72,8 @@ resource_name = "CARD rack hold: pull the charging handle back to the locked pos
 script = ExtResource("7_def01")
 id = &"rack_hold"
 clip_role = &"rack_hold"
-fade_in = 0.0
-fade_out = 0.0
+fade_in = 0.03
+fade_out = 0.11
 drives_slide = true
 events = Array[ExtResource("6_evt01")]([SubResource("Event_rack_hold_pull"), SubResource("Event_rack_hold_peak"), SubResource("Event_rack_hold_closed")])
 
@@ -166,13 +167,37 @@ ejection_socket = NodePath("EjectionPort")
 optic_socket = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
 builtin_iron_sight_mesh = [NodePath("G3/Armature/Skeleton3D/Cube_010"), NodePath("G3/Armature/Skeleton3D/Cube_011")]
 iron_sight_point = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
-ammo_display = NodePath("AmmoCounterPosition")
+ammo_display = NodePath("G3/Armature/Skeleton3D/body/scope_socket/AmmoCounterPosition")
 
 [node name="G3" parent="." unique_id=1213099812 instance=ExtResource("2_dk45d")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0097254515, -0.265995, -0.6683363)
 
-[node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" parent_id_path=PackedInt32Array(1213099812, 724865919) index="0" unique_id=692444622]
+[node name="Skeleton3D" parent="G3/Armature" parent_id_path=PackedInt32Array(1213099812, 1145894880) index="0" unique_id=1416282696]
+bones/0/position = Vector3(0.030298505, -2.2874733e-09, -6.4536457e-16)
+bones/0/rotation = Quaternion(8.146034e-08, 0, -6.426088e-38, 1)
+bones/1/position = Vector3(-0.11149975, -2.5044408, -2.0444568e-07)
+bones/3/position = Vector3(-0.30759767, -1.2023702, -1.2897047e-07)
+bones/4/rotation = Quaternion(-0.3313934, 0.34295425, -0.6320771, 0.6107695)
+bones/6/position = Vector3(0.24234271, -0.707065, -1.5540968e-07)
+bones/11/rotation = Quaternion(0.47758847, 0.52145094, -0.477587, 0.5214489)
+bones/13/rotation = Quaternion(0.7025368, -0.080266304, -0.7025359, -0.0802664)
+bones/15/position = Vector3(2.1669526, -22.049765, 10.56711)
+bones/15/rotation = Quaternion(0.7068629, 0.7068628, 0.018572792, 0.018572675)
+
+[node name="body" parent="G3/Armature/Skeleton3D" index="0" unique_id=1785238871]
+transform = Transform3D(1, 1.2852176e-37, -1e-44, -1.2852176e-37, 1, -1.6292068e-07, -1e-44, 1.6292068e-07, 1, 0.030298505, -2.2874733e-09, -6.4536457e-16)
+
+[node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" index="0" unique_id=692444622]
 transform = Transform3D(0, -1, 0, -4.371139e-08, 0, -1, 1, 0, -4.371139e-08, -0.47392315, -1.8670506, -3.8335934e-08)
+
+[node name="AmmoCounterPosition" type="Node3D" parent="G3/Armature/Skeleton3D/body/scope_socket" unique_id=1112189428]
+transform = Transform3D(1, 1.7e-44, 1.6292068e-07, 6e-45, 1, -1.2852176e-37, -1.6292068e-07, 1.2852176e-37, 1, -1.1411358, -0.59737194, -0.63200057)
+
+[node name="GUI" parent="G3/Armature/Skeleton3D/body/scope_socket/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_25e73")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
+
+[node name="Dummy" parent="G3/Armature/Skeleton3D" index="1" unique_id=714646829]
+transform = Transform3D(1.1920928e-07, 0.9986201, 0.0525135, 0.99999994, -2.3841854e-07, 1.6018748e-07, 1.7136334e-07, 0.052513488, -0.9986203, 2.1669526, -22.049765, 10.56711)
 
 [node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25368357, -5.513848)
@@ -197,12 +222,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048390135, 0.3734172, -0.48
 
 [node name="Magazine" type="Node3D" parent="." unique_id=2029134148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18483877, 0.083248034)
-
-[node name="AmmoCounterPosition" type="Node3D" parent="." unique_id=1112189428]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1508615, 0.027169734, -0.2633954)
-
-[node name="GUI" parent="AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_25e73")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
 
 [node name="GripHand" type="Marker3D" parent="." unique_id=1073744102]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08545318, -1.7457464)

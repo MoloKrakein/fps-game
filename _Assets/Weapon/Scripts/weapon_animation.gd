@@ -5,12 +5,14 @@ class_name WeaponAnimation extends Node
 ##     name them differently
 ##   - plays any action through ONE OneShot layer: right before an action starts it writes
 ##     the action's clip and fades into the tree, then fires the OneShot
+##   - holds the authored mechanism pose while the action is open
 ##   - sets the action playback speed (ActionSpeed TimeScale)
 ##   - writes the slide blend value (BoltPosition), driven by SlideDriver
 ##
-## The tree stays 7 nodes however many actions or naming styles exist:
+## The action path stays shared by every action; the held-open overlay is a separate persistent layer:
 ##   CloseBolt, OpenBolt -> BoltPosition -> ActionLayer (OneShot) -> output
 ##   ActionClip -> ActionSpeed -> ActionLayer (shot)
+##   ActionLayer + HeldOpenClip -> HeldOpenLayer (slide/handle bones) -> output
 ##
 ## USED AS A COMPONENT: instance weapon_animation_rig.tscn under the weapon model root and
 ## name it "WeaponAnimation". With auto_wire on (default) it finds the model's
@@ -22,6 +24,8 @@ const NODE_CLOSE_BOLT: StringName = &"CloseBolt"
 const NODE_OPEN_BOLT: StringName = &"OpenBolt"
 const NODE_ACTION_CLIP: StringName = &"ActionClip"
 const NODE_ACTION_LAYER: StringName = &"ActionLayer"
+const NODE_HELD_OPEN_CLIP: StringName = &"HeldOpenClip"
+const NODE_HELD_OPEN_LAYER: StringName = &"HeldOpenLayer"
 
 @export_category("Wiring")
 ## On: find the model's AnimationPlayer and point the tree at it (no paths to set).
@@ -45,6 +49,8 @@ const NODE_ACTION_LAYER: StringName = &"ActionLayer"
 @export var slide_blend_param: String = "parameters/BoltPosition/blend_amount"
 ## ActionLayer OneShot request.
 @export var action_request_param: String = "parameters/ActionLayer/request"
+## Blend amount for the persistent mechanism held-open pose.
+@export var held_open_blend_param: String = "parameters/HeldOpenLayer/blend_amount"
 ## TimeScale node on the action clip. Scales the playing clip.
 @export var action_speed_param: String = "parameters/ActionSpeed/scale"
 ## True while the ActionLayer shot is playing or fading out.
@@ -200,7 +206,11 @@ func resolve_names() -> void:
 		_clips[role] = clip
 
 		if clip == "" and ClipResolver.OPTIONAL_ROLES.has(role):
-			lines.append("  %s -> uses the %s clip" % [String(role).rpad(14), ClipResolver.ROLE_FALLBACKS.get(role, "")])
+			var fallback: StringName = ClipResolver.ROLE_FALLBACKS.get(role, &"")
+			if fallback != &"":
+				lines.append("  %s -> uses the %s clip" % [String(role).rpad(14), fallback])
+			else:
+				lines.append("  %s -> not configured" % String(role).rpad(14))
 		elif clip == "":
 			missing.append(String(role))
 			if ClipResolver.CRITICAL_ROLES.has(role):
@@ -253,6 +263,7 @@ func _apply_slide_clips() -> void:
 		return
 	_set_node_clip(blend_tree, NODE_CLOSE_BOLT, ClipResolver.ROLE_SLIDE_CLOSED)
 	_set_node_clip(blend_tree, NODE_OPEN_BOLT, ClipResolver.ROLE_SLIDE_OPEN)
+	_set_node_clip(blend_tree, NODE_HELD_OPEN_CLIP, ClipResolver.ROLE_HELD_OPEN)
 
 
 func _set_node_clip(blend_tree: AnimationNodeBlendTree, node_name: StringName, role: StringName) -> void:
@@ -262,6 +273,9 @@ func _set_node_clip(blend_tree: AnimationNodeBlendTree, node_name: StringName, r
 	var anim_node: AnimationNodeAnimation = blend_tree.get_node(node_name) as AnimationNodeAnimation
 	if anim_node != null and anim_node.animation != StringName(clip):
 		anim_node.animation = StringName(clip)
+	if anim_node != null and role == ClipResolver.ROLE_HELD_OPEN and animation_player != null \
+			and animation_player.has_animation(clip):
+		anim_node.start_offset = animation_player.get_animation(clip).length
 
 
 ## The ActionLayer applies every bone EXCEPT the slide bone(s), so the animators' body
@@ -321,7 +335,21 @@ func _apply_action_filter() -> PackedStringArray:
 			_physics_nodes.append(node as SkeletonModifier3D)
 	layer.set("filters", filters)
 	layer.filter_enabled = true
+	_apply_held_open_filter()
 	return slide_bones
+
+
+## Keep the held-open clip's bolt/handle pose while letting reload clips animate the rest of the model.
+func _apply_held_open_filter() -> void:
+	var blend_tree: AnimationNodeBlendTree = weapon_animation_tree.tree_root as AnimationNodeBlendTree
+	if blend_tree == null or not blend_tree.has_node(NODE_HELD_OPEN_LAYER):
+		return
+	var layer: AnimationNodeBlend2 = blend_tree.get_node(NODE_HELD_OPEN_LAYER) as AnimationNodeBlend2
+	if layer == null:
+		return
+	layer.filter_enabled = true
+	for path: String in _slide_paths:
+		layer.set_filter_path(NodePath(path), true)
 
 
 func _find_skeleton() -> Skeleton3D:
@@ -393,6 +421,16 @@ func end_action() -> void:
 		return
 	set_action_speed(1.0)
 	weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+
+## Synchronizes the held-open clip's final frame with WeaponData.bolt_held_open.
+func set_bolt_held_open(held: bool) -> void:
+	var blend: float = 1.0 if held else 0.0
+	if held and get_clip(ClipResolver.ROLE_HELD_OPEN) == "":
+		_note_missing_role(ClipResolver.ROLE_HELD_OPEN)
+		blend = 0.0
+	if weapon_animation_tree != null and weapon_animation_tree.get(held_open_blend_param) != null:
+		weapon_animation_tree.set(held_open_blend_param, blend)
 
 
 ## Scales the clip's movement and rotation of the body bone(s) around their rest pose. The weapon

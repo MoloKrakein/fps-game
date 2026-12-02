@@ -79,9 +79,9 @@ enum ReloadWithClosedBolt {
 @export_group("Rack / pump / bolt")
 ## Seconds a rack takes. 0 = use WeaponController.rack_lockout_time.
 @export_range(0.0, 3.0, 0.01, "suffix:s") var rack_time: float = 0.0
-## Charging-handle guns (MP5, G3): the first rack pulls the bolt back and HOLDS it there. The player
-## reloads with the bolt held open, then presses rack again to let it go forward and chamber a round.
-## Off: a rack pulls and releases in one go. Only for AUTOMATIC weapons.
+## Charging-handle guns (MP5, G3) and opted-in manual bolt actions: the first rack opens and HOLDS the
+## bolt. Reloading is allowed while held; rack again to release it and chamber a round. Off: rack is
+## one continuous pull-and-release action. Manual weapons such as pump shotguns stay one-stage by default.
 @export var rack_holds_bolt_open: bool = false
 ## With rack_holds_bolt_open: how long pulling the handle back to the locked position takes.
 ## 0 = the same as rack_time.

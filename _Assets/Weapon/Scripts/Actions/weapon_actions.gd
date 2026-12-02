@@ -126,6 +126,8 @@ func sync_slide_to_chamber() -> void:
 	var data: WeaponData = ctrl.active_weapon_data
 	var open_bolt: bool = ctrl.current_weapon != null and ctrl.current_weapon.is_open_bolt
 	slide.release()
+	if anim != null:
+		anim.set_bolt_held_open(data != null and data.bolt_held_open)
 
 	if open_bolt:
 		# Cocked open-bolt guns rest with the bolt back. An uncocked one (just emptied) rests forward.
@@ -290,6 +292,8 @@ func start_rack() -> void:
 
 	var rack_id: StringName = _next_rack_id()
 	_rack_hold = rack_id == RACK_HOLD
+	if rack_id == RACK_RELEASE and anim != null:
+		anim.set_bolt_held_open(false)
 
 	var duration: float = get_rack_duration()
 	var def: ActionDef = _get_def(rack_id)
@@ -340,9 +344,13 @@ func _on_rack_event(event_name: StringName) -> void:
 			if _rack_hold:
 				data.bolt_held_open = true # no round is chambered: the bolt waits for the next rack
 				_slide_lock(1.0)
+				if anim != null:
+					anim.set_bolt_held_open(true)
 				ctrl.update_weapon_ui()
 				return
 			data.bolt_held_open = false
+			if anim != null:
+				anim.set_bolt_held_open(false)
 			ctrl._feed_chamber()
 			ctrl.update_weapon_ui()
 			if not _rack_chamber_was_loaded and data.is_loaded:
@@ -389,21 +397,21 @@ func can_rack() -> bool:
 		return profile.cocks_open_bolt() and not data.bolt_open
 	if data.bolt_held_open:
 		return true # let the held bolt go forward
-	if profile.rack_holds_bolt_open and not profile.is_manual_cycle():
+	if profile.rack_holds_bolt_open:
 		return true # pull the bolt back and hold it, even with nothing to chamber
 	if data.chamber_spent or data.is_loaded:
 		return true # eject the fired case / the live round
 	return data.ammo_in_magazine > 0 # chamber empty: feed one
 
 
-## Which rack the next press starts: a normal rack, or for charging-handle guns the pull-and-hold
-## (handle not held yet) or the release (handle held).
+## Which rack the next press starts: a normal rack, or for opted-in weapons the pull-and-hold
+## (not held yet) or release (already held) phase.
 func _next_rack_id() -> StringName:
 	var weapon: Weapon = ctrl.current_weapon
 	var data: WeaponData = ctrl.active_weapon_data
 	if weapon == null or data == null or weapon.is_open_bolt:
 		return RACK
-	if profile.rack_holds_bolt_open and not profile.is_manual_cycle():
+	if profile.rack_holds_bolt_open:
 		return RACK_RELEASE if data.bolt_held_open else RACK_HOLD
 	return RACK
 
@@ -543,6 +551,8 @@ func _active_reload_possible() -> bool:
 		return false
 	if _active_done or not profile.active_reload_enabled:
 		return false
+	if profile.rack_holds_bolt_open:
+		return false # the explicit release action must chamber two-stage weapons
 	var weapon: Weapon = ctrl.current_weapon
 	if weapon == null or weapon.is_reload_per_bullet:
 		return false

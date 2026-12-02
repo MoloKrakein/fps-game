@@ -12,9 +12,11 @@ class_name WeaponClipMap extends Resource
 @export var reload_empty: String = ""
 ## Optional. Empty = auto-detect, and a weapon with no quick reload clip uses its empty reload.
 @export var reload_quick: String = ""
-## Optional two-step rack clips for charging-handle guns. Empty = auto-detect, and without them the rack clip is used.
+## Optional two-step rack clips for any profile with rack_holds_bolt_open enabled. Empty = auto-detect.
 @export var rack_hold: String = ""
 @export var rack_release: String = ""
+## Optional clip that holds the bolt/handle open; its final frame is held while open.
+@export var held_open_pose: String = ""
 @export var rack: String = ""
 @export var equip: String = ""
 @export var slide_open: String = ""
@@ -44,6 +46,8 @@ func get_explicit(role: StringName) -> String:
 			return rack_hold
 		ClipResolver.ROLE_RACK_RELEASE:
 			return rack_release
+		ClipResolver.ROLE_HELD_OPEN:
+			return held_open_pose
 		ClipResolver.ROLE_RACK:
 			return rack
 		ClipResolver.ROLE_EQUIP:
