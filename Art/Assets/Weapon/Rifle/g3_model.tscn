@@ -48,7 +48,7 @@ ejection_socket = NodePath("EjectionPort")
 optic_socket = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
 builtin_iron_sight_mesh = [NodePath("G3/Armature/Skeleton3D/Cube_010"), NodePath("G3/Armature/Skeleton3D/Cube_011")]
 iron_sight_point = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
-ammo_display = NodePath("G3/Armature/Skeleton3D/body/scope_socket/AmmoCounterPosition")
+ammo_display = NodePath("G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition")
 
 [node name="G3" parent="." unique_id=1213099812 instance=ExtResource("2_dk45d")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0097254515, -0.265995, -0.6683363)
@@ -71,14 +71,25 @@ transform = Transform3D(1, 1.2852176e-37, -1e-44, -1.2852176e-37, 1, -1.6292068e
 [node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" index="0" unique_id=692444622]
 transform = Transform3D(0, -1, 0, -4.371139e-08, 0, -1, 1, 0, -4.371139e-08, -0.47392315, -1.8670506, -3.8335934e-08)
 
-[node name="AmmoCounterPosition" type="Node3D" parent="G3/Armature/Skeleton3D/body/scope_socket" unique_id=1112189428]
-transform = Transform3D(1, 1.7e-44, 1.6292068e-07, 6e-45, 1, -1.2852176e-37, -1.6292068e-07, 1.2852176e-37, 1, -1.1411358, -0.59737194, -0.63200057)
-
-[node name="GUI" parent="G3/Armature/Skeleton3D/body/scope_socket/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_25e73")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
-
 [node name="Dummy" parent="G3/Armature/Skeleton3D" index="1" unique_id=714646829]
 transform = Transform3D(1.1920928e-07, 0.9986201, 0.0525135, 0.99999994, -2.3841854e-07, 1.6018748e-07, 1.7136334e-07, 0.052513488, -0.9986203, 2.1669526, -22.049765, 10.56711)
+
+[node name="AmmoCounterPosition" type="Node3D" parent="G3/Armature/Skeleton3D/Dummy" index="0" unique_id=1955325914]
+transform = Transform3D(-0.99999994, 2.490705e-07, 2.520103e-07, -2.521748e-07, -0.99862015, -0.052513443, 2.553306e-07, -0.052513473, 0.99862015, 1.1411362, -0.146456, 0.52101326)
+
+[node name="GUI" parent="G3/Armature/Skeleton3D/Dummy/AmmoCounterPosition" unique_id=30055458 instance=ExtResource("4_25e73")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
+
+[node name="Magazine" type="BoneAttachment3D" parent="G3/Armature/Skeleton3D" index="5" unique_id=425108307]
+transform = Transform3D(-2.3841858e-07, 0.9986203, 0.05251345, -2.245095e-07, 0.05251348, -0.9986203, -1, -2.5966537e-07, 1.9493197e-07, 0.2726412, -0.707065, -2.706052e-07)
+bone_name = "mag"
+bone_idx = 6
+
+[node name="AmmoCounterPosition" type="Node3D" parent="G3/Armature/Skeleton3D/Magazine" unique_id=1112189428]
+transform = Transform3D(-1, 2.4907052e-07, 2.5201032e-07, -2.521748e-07, -0.99862015, -0.052513443, 2.553306e-07, -0.052513473, 0.99862015, 1.1411358, -0.14645588, 0.52101254)
+
+[node name="GUI" parent="G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_25e73")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
 
 [node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25368357, -5.513848)
@@ -117,6 +128,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.072385594, 1.533049)
 editor_description = "Animation component (the shared rig). Clips resolve by role; clip_map provides optional name overrides."
 animation_player = NodePath("../G3/AnimationPlayer")
 clip_map = SubResource("WeaponClipMap_g3")
-body_damping_blend_time = 0.22
 
 [editable path="G3"]

@@ -51,7 +51,7 @@ body_bones = PackedStringArray()
 [node name="W24Sniper" type="Node3D" unique_id=1622253299 node_paths=PackedStringArray("muzzle_socket", "ejection_socket")]
 script = ExtResource("7_model")
 muzzle_socket = NodePath("Muzzle")
-ejection_socket = NodePath("EjectionPort")
+ejection_socket = NodePath("")
 
 [node name="Muzzle" type="Node3D" parent="." unique_id=2115038551 node_paths=PackedStringArray("particles", "light")]
 transform = Transform3D(1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, 1, 0.09492198, 0.27116346, -6.6248264)
@@ -71,12 +71,6 @@ draw_pass_1 = SubResource("QuadMesh_4al0g")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=1161395192]
 
-[node name="EjectionPort" type="Node3D" parent="." unique_id=1669067855]
-transform = Transform3D(-0.25881907, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, -0.25881907, 0.23277085, 0.4226427, -0.5215397)
-
-[node name="Magazine" type="Node3D" parent="." unique_id=1576160067]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0.1753104, -0.13561326, -1.7557977)
-
 [node name="GripHand" type="Marker3D" parent="." unique_id=514012919]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0.09968239, -0.27657706, 0.11455274)
 
@@ -90,12 +84,11 @@ transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0.13
 editor_description = "Animation component for the W24. The clip map routes its imported bolt and reload clips into the shared action rig."
 animation_player = NodePath("../MM24/AnimationPlayer")
 clip_map = SubResource("Resource_2ostu")
-body_damping_blend_time = 0.22
 
 [node name="MM24" parent="." unique_id=1928843273 instance=ExtResource("6_xaxj8")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0.092062384, 0.04922551, -1.7557977)
 
-[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1928843273, 1263030259) index="1" unique_id=1207389771]
+[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1928843273, 2110783196) index="1" unique_id=1207389771]
 transform = Transform3D(1, 0, -1.6940659e-21, 0, 1, 1.009742e-28, 1.6940659e-21, -1.009742e-28, 1, -4.624745e-12, 3.5887924e-09, 8.496707e-16)
 bone_name = "body"
 bone_idx = 0
@@ -106,7 +99,10 @@ transform = Transform3D(1, 0, 1.6292068e-07, 0, 1, 0, -1.6292068e-07, 0, 1, -0.1
 [node name="GUI" parent="MM24/Armature/Skeleton3D/Body/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("8_h8h23")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
 
-[node name="Cylinder_015" parent="MM24" index="1" unique_id=2133005359]
+[node name="Cylinder_015" parent="MM24" index="1" unique_id=1869596895]
 visible = false
+
+[node name="EjectionPort" type="Node3D" parent="." unique_id=1219298218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.19839297, 0.3734172, -0.85595506)
 
 [editable path="MM24"]

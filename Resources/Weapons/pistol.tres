@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://d0547qfi2hk3r" path="res://Art/Assets/Weapon/Pistol/pistol_model.tscn" id="2_kmy37"]
 [ext_resource type="Resource" uid="uid://b4cku8crdkhvu" path="res://_Assets/Weapon/resources/generic_casing_prof.tres" id="4_813n0"]
 [ext_resource type="Resource" uid="uid://v4ajybjsbu3e" path="res://Resources/Audio/generic_weapon_sound_profile.tres" id="5_natf7"]
+[ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="8_813n0"]
 
 [resource]
 script = ExtResource("1_0sgi0")
@@ -19,6 +20,9 @@ recoil_weapon_rise = 15.0
 accuracy = 78.218
 action_profile = ExtResource("1_doa3q")
 projectile_speed = 1000.0
+reload_time = 5.0
+empty_reload_time = 5.0
+quick_reload_time = 5.0
 aim_fov = 75.0
 aim_tilt_amount = 0.05
 aim_ADS_position = Vector3(0, -0.225, -0.59)

@@ -61,10 +61,15 @@ const NODE_HELD_OPEN_LAYER: StringName = &"HeldOpenLayer"
 ## clips that would animate a bone twice are always printed in debug builds.
 @export var audit_verbose: bool = false
 
+@export_category("ADS action motion")
+## Ease the ADS body-motion scale into and out of weapon actions.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var body_damping_blend_time: float = 0.12
+
 ## role -> resolved clip name ("" = not found)
 var _clips: Dictionary = {}
 var _warned_roles: Dictionary = {}
 var _slide_paths: Array[String] = []   # track paths of the slide bones, as written in the layer filter
+var _skeleton: Skeleton3D
 var _slide_driven: bool = false        # the current action's clip animates the slide bone
 var _shot_started: bool = false        # the ActionLayer has been seen playing since play_action()
 var _shot_wait: float = 0.0            # seconds since play_action() while the shot has not started
@@ -73,6 +78,10 @@ var _body_bones: PackedStringArray = PackedStringArray()
 var _body_bone_idx: PackedInt32Array = PackedInt32Array()
 var _physics_nodes: Array[SkeletonModifier3D] = []
 var _active_action_id: StringName = &""
+var _damp_pos: float = 1.0
+var _damp_rot: float = 1.0
+var _damp_requested: bool = false
+var _damp_blend: float = 0.0
 var _part_cache: Dictionary = {}     # part name -> Node3D (or null)
 var _part_original: Dictionary = {}  # Node3D -> visibility before the action changed it
 var _warned_parts: Dictionary = {}
@@ -97,10 +106,10 @@ func _process(delta: float) -> void:
 	var dt: float = PlayerTime.real(delta)
 	weapon_animation_tree.advance(dt)
 
-	# advance() has just written the animated pose into the skeleton, so what follows adjusts
-	# that pose before it is drawn. Action clips are not blended or transformed
-	# on the code side: the authored animation owns the final pose.
+	# advance() has just written the animated pose into the skeleton, so ADS action
+	# scaling adjusts the body pose before it is drawn.
 	var active: bool = bool(weapon_animation_tree.get(action_active_param))
+	_update_body_scaling(dt, active)
 	# The slide bone goes back to the code only after the shot has really played and ended. Right after
 	# play_action() the layer can still read "not active" for a frame, which must not count as "ended".
 	if active:
@@ -304,10 +313,16 @@ func _apply_action_filter() -> PackedStringArray:
 			root_bones.append(skeleton.get_bone_name(i))
 	var explicit_body: PackedStringArray = clip_map.body_bones if clip_map != null else PackedStringArray()
 	_body_bones = ClipResolver.resolve_body_bones(bones, explicit_body, slide_bones, root_bones)
+	_skeleton = skeleton
 	_slide_bone_names = slide_bones
 	_slide_paths.clear()
 	for bone: String in slide_bones:
 		_slide_paths.append("%s:%s" % [skeleton_path, bone])
+	_body_bone_idx.clear()
+	for bone: String in _body_bones:
+		var idx: int = skeleton.find_bone(bone)
+		if idx >= 0:
+			_body_bone_idx.append(idx)
 
 	# Spring bone physics under the skeleton, so it can be calmed while an action plays.
 	_physics_nodes.clear()
@@ -358,9 +373,9 @@ func _report(lines: PackedStringArray, critical_missing: PackedStringArray, no_s
 #region Actions (reload / rack / equip)
 ## Plays an action's clip through the ActionLayer. Returns false when the weapon has no
 ## clip for that role yet: the visual is skipped, gameplay timing is unaffected.
-## `speed` scales the clip (1.0 = authored speed). Body motion is intentionally
-## ignored; the clip remains exactly as authored.
-func play_action(def: ActionDef, speed: float = 1.0, _body_motion: Vector2 = Vector2.ONE) -> bool:
+## `speed` scales the clip (1.0 = authored speed). `body_motion` scales the
+## body movement and rotation for ADS actions, leaving hands and weapon parts intact.
+func play_action(def: ActionDef, speed: float = 1.0, body_motion: Vector2 = Vector2.ONE) -> bool:
 	if weapon_animation_tree == null or def == null:
 		return false
 
@@ -393,10 +408,33 @@ func play_action(def: ActionDef, speed: float = 1.0, _body_motion: Vector2 = Vec
 		layer.fadeout_time = 0.0 if def.drives_slide else def.fade_out
 	_shot_started = false
 	_shot_wait = 0.0
+	_damp_pos = body_motion.x
+	_damp_rot = body_motion.y
+	_damp_requested = body_motion.x < 1.0 or body_motion.y < 1.0
 	set_slide_driven(def.drives_slide)
 	set_action_speed(speed)
 	weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	return true
+
+
+## Scale the action's body bones around their rest pose while ADS, easing both
+## the scale-in and restore to avoid snapping at action boundaries.
+func _update_body_scaling(dt: float, active: bool) -> void:
+	var target: float = 1.0 if (active and _damp_requested) else 0.0
+	var step: float = dt / maxf(body_damping_blend_time, 0.001)
+	_damp_blend = move_toward(_damp_blend, target, step)
+	if _damp_blend <= 0.0001 or _skeleton == null:
+		return
+
+	var pos_scale: float = lerpf(1.0, _damp_pos, _damp_blend)
+	var rot_scale: float = lerpf(1.0, _damp_rot, _damp_blend)
+	for idx: int in _body_bone_idx:
+		var rest: Transform3D = _skeleton.get_bone_rest(idx)
+		var rest_rot: Quaternion = rest.basis.get_rotation_quaternion()
+		var pos: Vector3 = _skeleton.get_bone_pose_position(idx)
+		var rot: Quaternion = _skeleton.get_bone_pose_rotation(idx)
+		_skeleton.set_bone_pose_position(idx, rest.origin + (pos - rest.origin) * pos_scale)
+		_skeleton.set_bone_pose_rotation(idx, rest_rot.slerp(rot, rot_scale))
 
 
 ## Fade the action out (if its clip is still playing) and reset the playback speed.

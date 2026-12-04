@@ -103,6 +103,7 @@ func bind_animation(model_anim: WeaponAnimation) -> void:
 	timeline.stop()
 	_pending_slide = -1.0
 	_pending_lock = false
+	_apply_fov_blend(0.0)
 	if model_anim != null:
 		slide.apply = model_anim.set_slide_value
 	else:
@@ -306,7 +307,8 @@ func start_reload(reload_type: StringName, duration: float) -> void:
 	var def: ActionDef = _get_def(reload_type)
 	_reload_base_speed = _clip_speed(String(reload_type), duration)
 	if anim != null:
-		anim.play_action(def, _reload_base_speed)
+		anim.play_action(def, _reload_base_speed, _body_motion(false))
+	_apply_fov_blend(_fov_blend(false))
 
 	timeline.start(def, duration, anim.get_animation_length(String(reload_type)) if anim != null else 0.0)
 	# The magazine seats at the mag_in event (the end of the reload if the card has none).
@@ -357,7 +359,8 @@ func start_rack() -> void:
 	_pending_slide = -1.0
 	_pending_lock = false
 	if anim != null:
-		anim.play_action(def, _clip_speed(String(rack_id), duration))
+		anim.play_action(def, _clip_speed(String(rack_id), duration), _body_motion(true))
+	_apply_fov_blend(_fov_blend(true))
 	timeline.start(def, duration, anim.get_animation_length(String(rack_id)) if anim != null else 0.0)
 
 
@@ -426,6 +429,7 @@ func _clip_speed(clip_name: String, duration: float) -> float:
 
 ## Fade the action layer out (no-op if its clip already ended).
 func _end_clip() -> void:
+	_apply_fov_blend(0.0)
 	if anim != null:
 		anim.end_action()
 
@@ -434,6 +438,31 @@ func _span(from_event: StringName, to_event: StringName) -> float:
 	var f: float = timeline.fraction_of(to_event, 1.0) - timeline.fraction_of(from_event, 0.0)
 	return maxf(f, 0.0) * timeline.duration
 #endregion
+
+
+func _fov_blend(is_rack: bool) -> float:
+	if not ctrl.is_aiming:
+		return 0.0
+	var enabled: bool = profile.ads_rack_enabled if is_rack else profile.ads_reload_enabled
+	return profile.ads_fov_blend if enabled else 0.0
+
+
+func _body_motion(is_rack: bool) -> Vector2:
+	if not ctrl.is_aiming:
+		return Vector2.ONE
+	var enabled: bool = profile.ads_rack_enabled if is_rack else profile.ads_reload_enabled
+	if not enabled:
+		return Vector2.ONE
+	return Vector2(profile.ads_body_position_scale, profile.ads_body_rotation_scale)
+
+
+func _apply_fov_blend(blend: float) -> void:
+	var player: Object = ctrl.player
+	if player == null:
+		return
+	var cam: Object = player.cam_effects
+	if cam != null and cam.has_method(&"set_reload_fov_blend"):
+		cam.set_reload_fov_blend(blend)
 
 
 #region Manual cycle (pump / bolt-action) and rack rules

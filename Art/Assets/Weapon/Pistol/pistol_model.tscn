@@ -70,12 +70,12 @@ ejection_socket = NodePath("EjectionPort")
 optic_socket = NodePath("Husqvarna m40/Armature/Skeleton3D/slide/Optic_slot")
 iron_sight_point = NodePath("Husqvarna m40/Armature/Skeleton3D/slide/Optic_slot")
 attachment_fits = Array[ExtResource("2_cbvsw")]([SubResource("Resource_cbvsw"), SubResource("Resource_6cgx4")])
-ammo_display = NodePath("Husqvarna m40/Armature/Skeleton3D/slide/AmmoCounterPosition")
+ammo_display = NodePath("Husqvarna m40/Armature/Skeleton3D/Magazine/AmmoCounterPosition")
 
 [node name="Husqvarna m40" parent="." unique_id=924978777 instance=ExtResource("5_tdxsd")]
 transform = Transform3D(-3.934025e-09, 0, 0.09, 0, 0.09, 0, -0.09, 0, -3.934025e-09, 0, 0.021161556, 0.22105104)
 
-[node name="Skeleton3D" parent="Husqvarna m40/Armature" parent_id_path=PackedInt32Array(924978777, 1573197285) index="0" unique_id=1760882106]
+[node name="Skeleton3D" parent="Husqvarna m40/Armature" parent_id_path=PackedInt32Array(924978777, 112657087) index="0" unique_id=2035898327]
 bones/0/position = Vector3(1.9035252, 0.71347374, -1.2086669e-07)
 bones/0/rotation = Quaternion(3.463971e-08, 3.951305e-16, 0.5097015, 0.8603514)
 bones/1/position = Vector3(-1.5794901, 3.0401938, 4.4999783e-07)
@@ -85,16 +85,21 @@ bones/3/position = Vector3(-2.5479477e-07, 1.6879048, -0.5344526)
 bones/5/position = Vector3(-0.427473, 3.9968894, 6.720239e-07)
 bones/6/rotation = Quaternion(0.70031726, 0.09775448, 0.70031697, -0.09775473)
 
-[node name="slide" parent="Husqvarna m40/Armature/Skeleton3D" index="0" unique_id=1304565519]
+[node name="slide" parent="Husqvarna m40/Armature/Skeleton3D" index="0" unique_id=1080443769]
 transform = Transform3D(2.3106114e-07, 1.0523744e-15, 0.99999994, 4.961812e-08, 1.0000001, -2.9802337e-08, -1, 8.940698e-08, 2.0310674e-07, -1.8072871, 2.2587018, 7.7429553e-07)
 
 [node name="Optic_slot" type="Marker3D" parent="Husqvarna m40/Armature/Skeleton3D/slide" index="0" unique_id=1129605692]
 transform = Transform3D(-2.3888888, -4.8519945e-07, -1.0916184e-07, 1.41105305e-08, 7.8313883e-07, -2.3888888, 5.519794e-07, -2.3888888, -8.543335e-07, 0.0034639125, 0.44537073, -0.35429144)
 
-[node name="AmmoCounterPosition" type="Node3D" parent="Husqvarna m40/Armature/Skeleton3D/slide" index="1" unique_id=1112189428]
-transform = Transform3D(-11.111111, -1.949075e-06, -1.2457039e-06, 6.563038e-08, 3.7827656, -10.447367, 2.567346e-06, -10.447368, -3.7827663, 1.5894691, 0.21607438, 2.698578)
+[node name="Magazine" type="BoneAttachment3D" parent="Husqvarna m40/Armature/Skeleton3D" index="2" unique_id=1591740799]
+transform = Transform3D(3.987523e-09, -0.84862596, 0.52899355, 1.7399965e-07, 0.52899355, 0.84862596, -1, 8.943668e-08, 1.511116e-07, 0.4827485, 2.4910588, 3.084375e-07)
+bone_name = "mag"
+bone_idx = 2
 
-[node name="GUI" parent="Husqvarna m40/Armature/Skeleton3D/slide/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_rjpr8")]
+[node name="AmmoCounterPosition" type="Node3D" parent="Husqvarna m40/Armature/Skeleton3D/Magazine" unique_id=1112189428]
+transform = Transform3D(-11.111111, 4.565146e-07, -1.3926298e-06, 7.2819705e-07, 10.866963, -2.3164365, 1.2519481e-06, -2.3164356, -10.866962, 1.5894681, -0.35531333, 0.20229812)
+
+[node name="GUI" parent="Husqvarna m40/Armature/Skeleton3D/Magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_rjpr8")]
 transform = Transform3D(1, -9.4232415e-21, -1.4823077e-21, 0, 1.0000002, 0, -1.323489e-23, 0, 1.0000002, -0.087416366, 0.1318486, 0.097934395)
 
 [node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "muzzle_gas", "ejection_gas", "light")]
