@@ -11,9 +11,6 @@
 [ext_resource type="Script" uid="uid://d3g0bspq6rbg" path="res://_Assets/Weapon/VFX/gas_burst.gd" id="9_qgqgv"]
 [ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="10_qgqgv"]
 [ext_resource type="Texture2D" uid="uid://c1amatg6j1arj" path="res://_Assets/VFX/Textures/gas_puff_sheet.png" id="11_2v2p1"]
-[ext_resource type="Script" uid="uid://chw0y0ybqasl0" path="res://_Assets/Weapon/Scripts/Actions/action_def.gd" id="11_o5oma"]
-[ext_resource type="Script" uid="uid://c284xg3j4logh" path="res://_Assets/Weapon/Scripts/Actions/action_event.gd" id="12_2v2p1"]
-
 [sub_resource type="Resource" id="Resource_mcvyo"]
 script = ExtResource("2_ry0qi")
 attachment = ExtResource("3_y71i0")
@@ -86,88 +83,6 @@ rack = "Rack"
 slide_bones = null
 body_bones = null
 metadata/_custom_type_script = "uid://drvmna7qr33n4"
-
-[sub_resource type="Resource" id="Resource_ceeie"]
-script = ExtResource("12_2v2p1")
-event_name = &"pull"
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_4hent"]
-script = ExtResource("12_2v2p1")
-event_name = &"peak"
-fraction = 0.45
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_t51ng"]
-script = ExtResource("12_2v2p1")
-event_name = &"release"
-fraction = 0.55
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_c0ndq"]
-script = ExtResource("12_2v2p1")
-event_name = &"closed"
-fraction = 1.0
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_t85nw"]
-script = ExtResource("11_o5oma")
-id = &"rack"
-clip_role = &"rack"
-fade_in = 0.0
-fade_out = 0.0
-events = Array[ExtResource("12_2v2p1")]([SubResource("Resource_ceeie"), SubResource("Resource_4hent"), SubResource("Resource_t51ng"), SubResource("Resource_c0ndq")])
-
-[sub_resource type="Resource" id="Resource_gftys"]
-script = ExtResource("12_2v2p1")
-event_name = &"mag_out"
-fraction = 0.3
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_mvn38"]
-script = ExtResource("12_2v2p1")
-event_name = &"mag_in"
-fraction = 0.85
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_2jnlp"]
-script = ExtResource("11_o5oma")
-id = &"loaded_reload"
-clip_role = &"reload_loaded"
-events = Array[ExtResource("12_2v2p1")]([SubResource("Resource_gftys"), SubResource("Resource_mvn38")])
-
-[sub_resource type="Resource" id="Resource_a8npj"]
-script = ExtResource("12_2v2p1")
-event_name = &"mag_out"
-fraction = 0.3
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_ptr1h"]
-script = ExtResource("12_2v2p1")
-event_name = &"mag_in"
-fraction = 0.85
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Resource_pbttx"]
-script = ExtResource("11_o5oma")
-id = &"empty_reload"
-clip_role = &"reload_empty"
-events = Array[ExtResource("12_2v2p1")]([SubResource("Resource_a8npj"), SubResource("Resource_ptr1h")])
-
-[sub_resource type="Resource" id="Resource_wcyqc"]
-script = ExtResource("11_o5oma")
-id = &"equip"
-clip_role = &"equip"
-fade_in = 0.0
-fade_out = 0.12
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_action"]
 animation = &"Rack"
@@ -306,7 +221,6 @@ script = ExtResource("5_c8wk2")
 weapon_animation_tree = NodePath("../AnimationTree")
 animation_player = NodePath("../Btr_m10/AnimationPlayer")
 clip_map = SubResource("Resource_m8xuj")
-actions = Array[ExtResource("11_o5oma")]([SubResource("Resource_t85nw"), SubResource("Resource_2jnlp"), SubResource("Resource_pbttx"), SubResource("Resource_wcyqc")])
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1277320455]
 root_node = NodePath("../Btr_m10")

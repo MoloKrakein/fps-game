@@ -6,9 +6,7 @@
 [ext_resource type="Resource" uid="uid://dq37t57tyb7v5" path="res://Resources/Attachments/Optics/red_dot.tres" id="3_k02rg"]
 [ext_resource type="Resource" uid="uid://bft80mdfaslva" path="res://Resources/Attachments/Optics/4x_scope.tres" id="4_2ib5x"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="4_rjpr8"]
-[ext_resource type="Script" uid="uid://c284xg3j4logh" path="res://_Assets/Weapon/Scripts/Actions/action_event.gd" id="5_evt01"]
 [ext_resource type="PackedScene" uid="uid://c0ugfy7fv16ij" path="res://Art/3D/Blender/Weapon/Pistol HM40/Husqvarna m40.glb" id="5_tdxsd"]
-[ext_resource type="Script" uid="uid://chw0y0ybqasl0" path="res://_Assets/Weapon/Scripts/Actions/action_def.gd" id="6_def01"]
 [ext_resource type="PackedScene" path="res://_Assets/Weapon/Rig/weapon_animation_rig.tscn" id="7_rig01"]
 [ext_resource type="Texture2D" uid="uid://c2qcunyo5bi4n" path="res://_Assets/VFX/Textures/muzzle_flash_sheet.png" id="8_flashtex"]
 [ext_resource type="Texture2D" uid="uid://c1amatg6j1arj" path="res://_Assets/VFX/Textures/gas_puff_sheet.png" id="9_gastex"]
@@ -64,88 +62,6 @@ particles_anim_loop = false
 [sub_resource type="QuadMesh" id="QuadMesh_blast"]
 material = SubResource("StandardMaterial3D_bwwb7")
 size = Vector2(0.4, 0.4)
-
-[sub_resource type="Resource" id="Event_rack_pull"]
-script = ExtResource("5_evt01")
-event_name = &"pull"
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rack_peak"]
-script = ExtResource("5_evt01")
-event_name = &"peak"
-fraction = 0.45
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rack_release"]
-script = ExtResource("5_evt01")
-event_name = &"release"
-fraction = 0.55
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rack_closed"]
-script = ExtResource("5_evt01")
-event_name = &"closed"
-fraction = 1.0
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="ActionDef_rack"]
-script = ExtResource("6_def01")
-id = &"rack"
-clip_role = &"rack"
-fade_in = 0.05
-fade_out = 0.1
-events = Array[ExtResource("5_evt01")]([SubResource("Event_rack_pull"), SubResource("Event_rack_peak"), SubResource("Event_rack_release"), SubResource("Event_rack_closed")])
-
-[sub_resource type="Resource" id="Event_rl_out"]
-script = ExtResource("5_evt01")
-event_name = &"mag_out"
-fraction = 0.3
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rl_in"]
-script = ExtResource("5_evt01")
-event_name = &"mag_in"
-fraction = 0.85
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="ActionDef_reload_loaded"]
-script = ExtResource("6_def01")
-id = &"loaded_reload"
-clip_role = &"reload_loaded"
-events = Array[ExtResource("5_evt01")]([SubResource("Event_rl_out"), SubResource("Event_rl_in")])
-
-[sub_resource type="Resource" id="Event_re_out"]
-script = ExtResource("5_evt01")
-event_name = &"mag_out"
-fraction = 0.3
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_re_in"]
-script = ExtResource("5_evt01")
-event_name = &"mag_in"
-fraction = 0.85
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="ActionDef_reload_empty"]
-script = ExtResource("6_def01")
-id = &"empty_reload"
-clip_role = &"reload_empty"
-events = Array[ExtResource("5_evt01")]([SubResource("Event_re_out"), SubResource("Event_re_in")])
-
-[sub_resource type="Resource" id="ActionDef_equip"]
-script = ExtResource("6_def01")
-id = &"equip"
-clip_role = &"equip"
-fade_in = 0.0
-fade_out = 0.12
 
 [node name="PistolModel" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("muzzle_socket", "ejection_socket", "optic_socket", "iron_sight_point", "ammo_display")]
 script = ExtResource("1_2kfvb")
@@ -217,7 +133,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04194942, 0.15890002, -0.11
 
 [node name="WeaponAnimation" parent="." unique_id=2133800285 node_paths=PackedStringArray("animation_player") instance=ExtResource("7_rig01")]
 animation_player = NodePath("../Husqvarna m40/AnimationPlayer")
-actions = Array[ExtResource("6_def01")]([SubResource("ActionDef_rack"), SubResource("ActionDef_reload_loaded"), SubResource("ActionDef_reload_empty"), SubResource("ActionDef_equip")])
 
 [node name="Magazine" type="Node3D" parent="." unique_id=2029134148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18483877, 0.083248034)

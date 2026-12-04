@@ -224,8 +224,8 @@ func add_recoil() -> void:
 	# Up to +40% recoil when fully exhausted.
 	var strength: float = 1.0 + _tiredness_factor() * 0.4
 	strength *= weapon.get_calculated_recoil_multiplier()
-	if is_aiming:
-		strength *= ctrl.recoil_ads_visual_multiplier
+	# if is_aiming:
+	# 	strength *= ctrl.recoil_ads_visual_multiplier
 	strength *= running_aim_multiplier
 	strength *= ctrl.recoil_multiplier
 

@@ -61,17 +61,9 @@ const NODE_HELD_OPEN_LAYER: StringName = &"HeldOpenLayer"
 ## clips that would animate a bone twice are always printed in debug builds.
 @export var audit_verbose: bool = false
 
-@export_category("Body motion and physics")
-## How fast the ADS body scaling eases in and out.
-@export_range(0.0, 1.0, 0.01, "suffix:s") var body_damping_blend_time: float = 0.12
-## Influence of spring bone physics (a SpringBoneSimulator3D under the skeleton) while an action
-## plays. 1 = unchanged. Lower it to calm jiggle during reloads.
-@export_range(0.0, 1.0, 0.01) var action_physics_influence: float = 1.0
-
 ## role -> resolved clip name ("" = not found)
 var _clips: Dictionary = {}
 var _warned_roles: Dictionary = {}
-var _skeleton: Skeleton3D
 var _slide_paths: Array[String] = []   # track paths of the slide bones, as written in the layer filter
 var _slide_driven: bool = false        # the current action's clip animates the slide bone
 var _shot_started: bool = false        # the ActionLayer has been seen playing since play_action()
@@ -79,12 +71,8 @@ var _shot_wait: float = 0.0            # seconds since play_action() while the s
 var _slide_bone_names: PackedStringArray = PackedStringArray()
 var _body_bones: PackedStringArray = PackedStringArray()
 var _body_bone_idx: PackedInt32Array = PackedInt32Array()
-var _damp_pos: float = 1.0         # body movement kept while scaling is fully on (1 = no change)
-var _damp_rot: float = 1.0         # body rotation kept
-var _damp_requested: bool = false  # the current action asked for body scaling
-var _damp_blend: float = 0.0       # 0 = clip as authored, 1 = fully scaled
 var _physics_nodes: Array[SkeletonModifier3D] = []
-var _physics_blend: float = 1.0
+var _active_action_id: StringName = &""
 var _part_cache: Dictionary = {}     # part name -> Node3D (or null)
 var _part_original: Dictionary = {}  # Node3D -> visibility before the action changed it
 var _warned_parts: Dictionary = {}
@@ -110,10 +98,9 @@ func _process(delta: float) -> void:
 	weapon_animation_tree.advance(dt)
 
 	# advance() has just written the animated pose into the skeleton, so what follows adjusts
-	# that pose before it is drawn.
+	# that pose before it is drawn. Action clips are not blended or transformed
+	# on the code side: the authored animation owns the final pose.
 	var active: bool = bool(weapon_animation_tree.get(action_active_param))
-	_update_body_scaling(dt, active)
-	_update_physics_influence(dt, active)
 	# The slide bone goes back to the code only after the shot has really played and ended. Right after
 	# play_action() the layer can still read "not active" for a frame, which must not count as "ended".
 	if active:
@@ -317,16 +304,10 @@ func _apply_action_filter() -> PackedStringArray:
 			root_bones.append(skeleton.get_bone_name(i))
 	var explicit_body: PackedStringArray = clip_map.body_bones if clip_map != null else PackedStringArray()
 	_body_bones = ClipResolver.resolve_body_bones(bones, explicit_body, slide_bones, root_bones)
-	_skeleton = skeleton
 	_slide_bone_names = slide_bones
 	_slide_paths.clear()
 	for bone: String in slide_bones:
 		_slide_paths.append("%s:%s" % [skeleton_path, bone])
-	_body_bone_idx.clear()
-	for bone: String in _body_bones:
-		var idx: int = skeleton.find_bone(bone)
-		if idx >= 0:
-			_body_bone_idx.append(idx)
 
 	# Spring bone physics under the skeleton, so it can be calmed while an action plays.
 	_physics_nodes.clear()
@@ -377,10 +358,9 @@ func _report(lines: PackedStringArray, critical_missing: PackedStringArray, no_s
 #region Actions (reload / rack / equip)
 ## Plays an action's clip through the ActionLayer. Returns false when the weapon has no
 ## clip for that role yet: the visual is skipped, gameplay timing is unaffected.
-## `speed` scales the clip (1.0 = authored speed).
-## `body_motion` scales the clip's movement (x) and rotation (y) of the weapon body bone, for
-## reloads while aiming down sights. Vector2.ONE leaves the clip as authored.
-func play_action(def: ActionDef, speed: float = 1.0, body_motion: Vector2 = Vector2.ONE) -> bool:
+## `speed` scales the clip (1.0 = authored speed). Body motion is intentionally
+## ignored; the clip remains exactly as authored.
+func play_action(def: ActionDef, speed: float = 1.0, _body_motion: Vector2 = Vector2.ONE) -> bool:
 	if weapon_animation_tree == null or def == null:
 		return false
 
@@ -401,15 +381,19 @@ func play_action(def: ActionDef, speed: float = 1.0, body_motion: Vector2 = Vect
 		return false
 
 	clip_node.animation = StringName(clip)
-	# A clip that animates the slide itself has no fades: they would blend the handle with the code's pose.
-	layer.fadein_time = 0.0 if def.drives_slide else def.fade_in
-	layer.fadeout_time = 0.0 if def.drives_slide else def.fade_out
+	_active_action_id = def.id
+	if def.id == &"empty_reload" or def.id == &"loaded_reload" or def.id == &"quick_reload":
+		# Reload clips own the complete pose and must never blend.
+		layer.fadein_time = 0.0
+		layer.fadeout_time = 0.0
+	else:
+		# Rack clips retain their OneShot fades, except clips that explicitly
+		# drive the slide/bolt so they remain in sole control of that bone.
+		layer.fadein_time = 0.0 if def.drives_slide else def.fade_in
+		layer.fadeout_time = 0.0 if def.drives_slide else def.fade_out
 	_shot_started = false
 	_shot_wait = 0.0
 	set_slide_driven(def.drives_slide)
-	_damp_pos = body_motion.x
-	_damp_rot = body_motion.y
-	_damp_requested = body_motion.x < 1.0 or body_motion.y < 1.0
 	set_action_speed(speed)
 	weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	return true
@@ -420,7 +404,10 @@ func end_action() -> void:
 	if weapon_animation_tree == null:
 		return
 	set_action_speed(1.0)
-	weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+	if _active_action_id == &"empty_reload" or _active_action_id == &"loaded_reload" or _active_action_id == &"quick_reload":
+		weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+	else:
+		weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
 
 
 ## Synchronizes the held-open clip's final frame with WeaponData.bolt_held_open.
@@ -431,39 +418,6 @@ func set_bolt_held_open(held: bool) -> void:
 		blend = 0.0
 	if weapon_animation_tree != null and weapon_animation_tree.get(held_open_blend_param) != null:
 		weapon_animation_tree.set(held_open_blend_param, blend)
-
-
-## Scales the clip's movement and rotation of the body bone(s) around their rest pose. The weapon
-## model is already placed at the aim by the procedural stance, so scaling the body's own motion
-## keeps the weapon near the aim while the other bones animate normally. Eases in and out.
-func _update_body_scaling(dt: float, active: bool) -> void:
-	var target: float = 1.0 if (active and _damp_requested) else 0.0
-	var step: float = dt / maxf(body_damping_blend_time, 0.001)
-	_damp_blend = move_toward(_damp_blend, target, step)
-	if _damp_blend <= 0.0001 or _skeleton == null:
-		return
-
-	var pos_scale: float = lerpf(1.0, _damp_pos, _damp_blend)
-	var rot_scale: float = lerpf(1.0, _damp_rot, _damp_blend)
-	for idx: int in _body_bone_idx:
-		var rest: Transform3D = _skeleton.get_bone_rest(idx)
-		var rest_pos: Vector3 = rest.origin
-		var rest_rot: Quaternion = rest.basis.get_rotation_quaternion()
-		var pos: Vector3 = _skeleton.get_bone_pose_position(idx)
-		var rot: Quaternion = _skeleton.get_bone_pose_rotation(idx)
-		_skeleton.set_bone_pose_position(idx, rest_pos + (pos - rest_pos) * pos_scale)
-		_skeleton.set_bone_pose_rotation(idx, rest_rot.slerp(rot, rot_scale))
-
-
-## Calms spring bone physics while an action plays (action_physics_influence).
-func _update_physics_influence(dt: float, active: bool) -> void:
-	if _physics_nodes.is_empty():
-		return
-	var target: float = action_physics_influence if active else 1.0
-	_physics_blend = move_toward(_physics_blend, target, dt * 6.0)
-	for node: SkeletonModifier3D in _physics_nodes:
-		if is_instance_valid(node):
-			node.influence = _physics_blend
 
 
 ## Lets the action layer apply the slide / charging handle bone too (the clip animates it), or hands it back

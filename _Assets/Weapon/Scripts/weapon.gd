@@ -62,7 +62,6 @@ enum WeaponAmmoType {
 @export_range(0,100) var accuracy: float = 100
 @export_range(0, 1) var spread_angle: float = 0.0
 @export var pellet_count: int = 1
-@export var reload_time: float = 2.0
 @export var fire_mode: WeaponFireMode = WeaponFireMode.SEMI_AUTO
 @export var can_change_fire_mode: bool = false
 @export var has_burst_mode: bool = false
@@ -72,6 +71,28 @@ enum WeaponAmmoType {
 @export var action_profile: WeaponActionProfile
 @export var ammo_type: WeaponAmmoType = WeaponAmmoType.LIGHT
 @export var projectile_speed: float = 50.0
+
+@export_group("Action Timing")
+## Total loaded-magazine reload time at neutral speed. Zero uses the authored clip length.
+@export var reload_time: float = 2.0
+## Total empty reload time. Zero uses the authored clip length.
+@export var empty_reload_time: float = 0.0
+## Double-tap reload time. Zero uses empty_reload_time, then the authored clip length.
+@export var quick_reload_time: float = 0.0
+## Seconds into a reload when the old magazine leaves. Zero disables this phase.
+@export var mag_out_time: float = 0.0
+## Seconds into a reload when ammunition transfers. Zero defaults to 70% of the action.
+@export var mag_in_time: float = 0.0
+## Duration of one shell insertion for per-shell reloads. Zero uses the authored clip length.
+@export var shell_time: float = 0.0
+## Pull / release phase durations for rack actions. Zero uses the 45/55 clip-length split.
+@export var rack_pull_time: float = 0.0
+@export var rack_time: float = 0.0
+@export var rack_hold_time: float = 0.0
+@export var rack_release_time: float = 0.0
+## Equip action duration. Zero uses the authored clip length.
+@export var equip_time: float = 0.0
+
 @export_group("Explosive Ammo")
 ## Explosive weapons detonate their projectile on the first collision.
 @export var explosion_radius: float = 4.0
@@ -284,19 +305,24 @@ func get_calculated_recoil_multiplier() -> float:
 func get_calculated_recoil() -> float:
 	return maxf(recoil_cam_pitch, 0.0) * get_calculated_recoil_multiplier()
 
-func get_calculated_reload_speed() -> float:
-	var final_reload_speed:float = reload_time
+func get_action_time_multiplier() -> float:
+	var multiplier: float = 1.0
 	if stats_component:
-		# reload speed multiplier (example: 0.8 means 20% faster reload, 1.2 means 20% slower reload)
-		final_reload_speed *= stats_component.get_stat("reload_speed", 1.0)
-		final_reload_speed /= maxf(stats_component.get_stat("weapon_handling", 1.0), 0.1)
+		multiplier *= stats_component.get_stat("reload_speed", 1.0)
+		multiplier /= maxf(stats_component.get_stat("weapon_handling", 1.0), 0.1)
 
 	if active_weapon_data_ref and active_weapon_data_ref.equipped_attachment_data:
-		for slot in active_weapon_data_ref.equipped_attachment_data:
-			var att = active_weapon_data_ref.equipped_attachment_data[slot]
+		for attachment: Attachment in active_weapon_data_ref.equipped_attachment_data.values():
+			var att: Attachment = attachment
 			if att and "reload_time_multiplier" in att:
-				final_reload_speed *= att.reload_time_multiplier
-	return maxf(_apply_equipped_stat_modifiers(&"reload_time_multiplier", final_reload_speed), 0.0)
+				multiplier *= att.reload_time_multiplier
+	return maxf(_apply_equipped_stat_modifiers(&"reload_time_multiplier", multiplier), 0.0)
+
+
+## Backward-compatible helper for callers that need the calculated reload duration.
+## New action code should use WeaponActions.resolve_duration().
+func get_calculated_reload_speed() -> float:
+	return maxf(reload_time * get_action_time_multiplier(), 0.0)
 
 
 func get_calculated_crit_chance() -> float:

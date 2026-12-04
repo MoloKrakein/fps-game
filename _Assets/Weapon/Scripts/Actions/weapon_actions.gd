@@ -103,7 +103,6 @@ func bind_animation(model_anim: WeaponAnimation) -> void:
 	timeline.stop()
 	_pending_slide = -1.0
 	_pending_lock = false
-	_apply_fov_blend(0.0)
 	if model_anim != null:
 		slide.apply = model_anim.set_slide_value
 	else:
@@ -215,26 +214,84 @@ func request_quick_reload() -> void:
 
 
 func get_reload_duration(reload_type: StringName) -> float:
-	var weapon: Weapon = ctrl.current_weapon
-	if weapon == null:
-		return 0.0
-
-	var calculated: float = weapon.get_calculated_reload_speed()
-	var duration: float = 0.0
-	if anim != null:
-		duration = anim.get_animation_length(String(reload_type))
-	if duration <= 0.0:
-		duration = calculated
-
-	if weapon.is_reload_per_bullet:
-		var capacity: int = weapon.get_calculated_magazine_capacity()
-		if capacity > 0:
-			duration = calculated / float(capacity)
-	elif weapon.reload_time > 0.0:
-		duration *= calculated / weapon.reload_time
+	var duration: float = resolve_duration(reload_type)
 	if reload_type == RELOAD_QUICK:
 		duration *= profile.quick_reload_time_multiplier
 	return duration
+
+
+## Resolve action timing once for the whole timeline. A Weapon value wins, then
+## profile timing, then the authored clip length. Reload skills/attachments are
+## applied here so every reload variant follows the same multiplier.
+func resolve_duration(action_id: StringName) -> float:
+	var weapon: Weapon = ctrl.current_weapon
+	var clip_length: float = anim.get_animation_length(String(action_id)) if anim != null else 0.0
+	var base_time: float = 0.0
+
+	if weapon == null:
+		return clip_length
+
+	match action_id:
+		RELOAD_LOADED:
+			base_time = weapon.reload_time
+			if weapon.is_reload_per_bullet:
+				var capacity: int = weapon.get_calculated_magazine_capacity()
+				base_time = weapon.shell_time if weapon.shell_time > 0.0 else (weapon.reload_time / float(maxi(capacity, 1)))
+		RELOAD_EMPTY:
+			base_time = weapon.empty_reload_time
+			if base_time <= 0.0:
+				base_time = weapon.reload_time
+				var empty_clip: float = anim.get_animation_length(String(RELOAD_EMPTY)) if anim != null else 0.0
+				var loaded_clip: float = anim.get_animation_length(String(RELOAD_LOADED)) if anim != null else 0.0
+				if empty_clip > 0.0 and loaded_clip > 0.0:
+					base_time *= empty_clip / loaded_clip
+		RELOAD_QUICK:
+			base_time = weapon.quick_reload_time
+			if base_time <= 0.0:
+				base_time = weapon.empty_reload_time
+			if base_time <= 0.0:
+				base_time = weapon.reload_time
+		RACK:
+			base_time = weapon.rack_time
+			if base_time <= 0.0:
+				base_time = weapon.rack_pull_time
+			if base_time <= 0.0:
+				base_time = profile.rack_time if profile.rack_time > 0.0 else ctrl.rack_lockout_time
+		RACK_HOLD:
+			base_time = weapon.rack_hold_time
+			if base_time <= 0.0:
+				base_time = weapon.rack_pull_time
+			if base_time <= 0.0:
+				base_time = profile.rack_hold_time if profile.rack_hold_time > 0.0 else (profile.rack_time if profile.rack_time > 0.0 else ctrl.rack_lockout_time)
+		RACK_RELEASE:
+			base_time = weapon.rack_release_time
+			if base_time <= 0.0:
+				base_time = profile.rack_release_time
+			if base_time <= 0.0:
+				base_time = (profile.rack_time if profile.rack_time > 0.0 else ctrl.rack_lockout_time) * 0.5
+		EQUIP:
+			base_time = weapon.equip_time
+
+	var multiplier: float = 1.0
+	var final_duration: float = 0.0
+	if action_id == RELOAD_LOADED or action_id == RELOAD_EMPTY or action_id == RELOAD_QUICK:
+		multiplier = weapon.get_action_time_multiplier()
+	if base_time > 0.0:
+		final_duration = base_time
+	elif clip_length > 0.0:
+		final_duration = clip_length
+	else:
+		final_duration = weapon.reload_time if action_id.begins_with("reload") else 0.0
+	final_duration = maxf(final_duration * multiplier, 0.0)
+
+	var speed: float = clip_length / final_duration if clip_length > 0.0 and final_duration > 0.0 else 1.0
+	print("[weapon action] ", action_id,
+		" clip=", snappedf(clip_length, 0.001),
+		"s base=", snappedf(base_time, 0.001),
+		" multiplier=", snappedf(multiplier, 0.001),
+		" duration=", snappedf(final_duration, 0.001),
+		" speed=", snappedf(speed, 0.001))
+	return final_duration
 
 
 func start_reload(reload_type: StringName, duration: float) -> void:
@@ -249,10 +306,9 @@ func start_reload(reload_type: StringName, duration: float) -> void:
 	var def: ActionDef = _get_def(reload_type)
 	_reload_base_speed = _clip_speed(String(reload_type), duration)
 	if anim != null:
-		anim.play_action(def, _reload_base_speed, _body_motion(false))
-	_apply_fov_blend(_fov_blend(false))
+		anim.play_action(def, _reload_base_speed)
 
-	timeline.start(def, duration)
+	timeline.start(def, duration, anim.get_animation_length(String(reload_type)) if anim != null else 0.0)
 	# The magazine seats at the mag_in event (the end of the reload if the card has none).
 	_mag_in_time = timeline.fraction_of(&"mag_in", timeline.fraction_of(&"shell_in", 1.0)) * duration
 
@@ -301,9 +357,8 @@ func start_rack() -> void:
 	_pending_slide = -1.0
 	_pending_lock = false
 	if anim != null:
-		anim.play_action(def, _clip_speed(String(rack_id), duration), _body_motion(true))
-	_apply_fov_blend(_fov_blend(true))
-	timeline.start(def, duration)
+		anim.play_action(def, _clip_speed(String(rack_id), duration))
+	timeline.start(def, duration, anim.get_animation_length(String(rack_id)) if anim != null else 0.0)
 
 
 func _on_rack_event(event_name: StringName) -> void:
@@ -371,7 +426,6 @@ func _clip_speed(clip_name: String, duration: float) -> float:
 
 ## Fade the action layer out (no-op if its clip already ended).
 func _end_clip() -> void:
-	_apply_fov_blend(0.0)
 	if anim != null:
 		anim.end_action()
 
@@ -418,13 +472,7 @@ func _next_rack_id() -> StringName:
 
 ## How long the next rack lasts (the controller uses it for the rack and fire lockout).
 func get_rack_duration() -> float:
-	var base: float = profile.rack_time if profile.rack_time > 0.0 else ctrl.rack_lockout_time
-	match _next_rack_id():
-		RACK_HOLD:
-			return profile.rack_hold_time if profile.rack_hold_time > 0.0 else base
-		RACK_RELEASE:
-			return profile.rack_release_time if profile.rack_release_time > 0.0 else base * 0.5
-	return base
+	return resolve_duration(_next_rack_id())
 
 
 func _is_rack(action: StringName) -> bool:
@@ -626,34 +674,6 @@ func _reset_active() -> void:
 #endregion
 
 
-## Keep the weapon body where the aim stance put it while this action plays? Decided once, when
-## the action starts. ADS and canted aim both set is_aiming.
-func _ads_enabled(is_rack: bool) -> bool:
-	if not ctrl.is_aiming:
-		return false
-	return profile.ads_rack_enabled if is_rack else profile.ads_reload_enabled
-
-
-## Scale of the weapon body's movement (x) and rotation (y) for this action. Vector2.ONE = as authored.
-func _body_motion(is_rack: bool) -> Vector2:
-	if not _ads_enabled(is_rack):
-		return Vector2.ONE
-	return Vector2(profile.ads_body_position_scale, profile.ads_body_rotation_scale)
-
-
-## How far the camera FOV is pulled back toward the hip FOV while this action plays.
-func _fov_blend(is_rack: bool) -> float:
-	return profile.ads_fov_blend if _ads_enabled(is_rack) else 0.0
-
-
-## Needs set_reload_fov_blend() in cam_effects.gd (see weapon_controller_changes.md).
-func _apply_fov_blend(blend: float) -> void:
-	var player: Object = ctrl.player
-	if player == null:
-		return
-	var cam: Object = player.cam_effects
-	if cam != null and cam.has_method(&"set_reload_fov_blend"):
-		cam.set_reload_fov_blend(blend)
 
 
 func _is_reload(action: StringName) -> bool:

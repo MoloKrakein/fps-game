@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://b4cku8crdkhvu" path="res://_Assets/Weapon/resources/generic_casing_prof.tres" id="3_fl0k3"]
 [ext_resource type="PackedScene" uid="uid://bisdgbfcek7ee" path="res://Art/Assets/Weapon/SMG/smg_model.tscn" id="3_mgcc5"]
 [ext_resource type="Resource" uid="uid://v4ajybjsbu3e" path="res://Resources/Audio/generic_weapon_sound_profile.tres" id="7_q08jq"]
+[ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="8_yrdhd"]
 
 [resource]
 script = ExtResource("1_a81bq")
@@ -20,16 +21,17 @@ recoil_cam_pitch = 0.94
 recoil_cam_yaw = 0.195
 recoil_cam_roll = 0.175
 recoil_cam_recovery_speed = 4.9350000000000005
-recoil_weapon_rise = 3.9699999999999998
+recoil_weapon_rise = 3.97
 recoil_fov_punch = -0.75
 fire_rate_rpm = 1300.0
 accuracy = 60.0
-reload_time = 2.4
 fire_mode = 1
 can_change_fire_mode = true
 is_open_bolt = true
 action_profile = ExtResource("1_3o3m0")
 projectile_speed = 2450.0
+reload_time = 2.4
+empty_reload_time = 2.8
 handling_weight = 0.3
 aim_ADS_position = Vector3(0, -0.211, -0.66)
 canted_sight_position = Vector3(0.235, -0.268, -0.67)

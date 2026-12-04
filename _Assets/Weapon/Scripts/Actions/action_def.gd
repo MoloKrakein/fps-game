@@ -50,11 +50,13 @@ const _DEFAULTS: Dictionary = {
 	},
 	&"rack_hold": {
 		"role": ClipResolver.ROLE_RACK_HOLD, "fade_in": 0.05, "fade_out": 0.1,
-		"events": {&"pull": 0.0, &"peak": 0.7, &"closed": 1.0},
+		"drives_slide": true,
+		"events": {&"pull": 0.0, &"peak": 0.9, &"closed": 1.0},
 	},
 	&"rack_release": {
 		"role": ClipResolver.ROLE_RACK_RELEASE, "fade_in": 0.0, "fade_out": 0.08,
-		"events": {&"release": 0.0, &"closed": 0.6},
+		"drives_slide": true,
+		"events": {&"release": 0.0, &"closed": 1.0},
 	},
 	&"quick_reload": {
 		"role": ClipResolver.ROLE_RELOAD_QUICK, "fade_in": 0.1, "fade_out": 0.15,
@@ -86,6 +88,8 @@ static func make_default(action_id: StringName) -> ActionDef:
 	def.clip_role = StringName(spec["role"])
 	def.fade_in = float(spec["fade_in"])
 	def.fade_out = float(spec["fade_out"])
+	if spec.has("drives_slide"):
+		def.drives_slide = bool(spec["drives_slide"])
 
 	var fractions: Dictionary = spec["events"]
 	for key: StringName in fractions:

@@ -6,6 +6,10 @@ class_name ActionEvent extends Resource
 ##   fraction = (event_frame - clip_start_frame) / (clip_end_frame - clip_start_frame)
 
 @export var event_name: StringName = &""
+## Prefer either `at_seconds` for time-based authoring or `at` / `fraction` for
+## clip-relative authoring. Existing resources continue to use `fraction`.
+@export var at_seconds: float = -1.0
+@export var at: float = -1.0
 @export_range(0.0, 1.0, 0.001) var fraction: float = 0.0
 
 @export_group("Part visibility")

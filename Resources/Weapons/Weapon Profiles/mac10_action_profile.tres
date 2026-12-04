@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_7pamc")
+reload_with_closed_bolt = 2
 ads_reload_enabled = true
 ads_body_position_scale = 0.0
 ads_body_rotation_scale = 0.31
