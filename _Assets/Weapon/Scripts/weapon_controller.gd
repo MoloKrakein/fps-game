@@ -620,11 +620,14 @@ func _bind_model_nodes(model: WeaponModel) -> void:
 	actions.bind_animation(weapon_animation_player)
 
 func switch_weapon(weapon_data: WeaponData) -> void:
-	if is_reloading or weapon_data == null or weapon_data.weapon == null:
+	if weapon_data == null or weapon_data.weapon == null or weapon_data == active_weapon_data:
 		return
 
+	reload.cancel_for_weapon_switch()
 	actions.on_weapon_switching()
 	shooter.flush_casing_tube()
+	if is_aiming:
+		send_state_event("onHipfire")
 	current_weapon = weapon_data.weapon
 	# Cache the active data immediately so per-frame code doesn't have to query a manager.
 	active_weapon_data = weapon_data
@@ -706,7 +709,9 @@ func update_weapon_ui() -> void:
 
 	_sync_cached_state_from_active_data()
 	if current_weapon != null:
-		EventBus.weapon_ammo_changed.emit(active_weapon_data.ammo_in_magazine, active_weapon_data.reserve_ammo)
+		EventBus.weapon_ammo_changed.emit(
+			active_weapon_data.ammo_in_magazine, active_weapon_data.reserve_ammo, 0.0
+		)
 		EventBus.weapon_chamber_status.emit(active_weapon_data.is_loaded)
 		EventBus.weapon_magazine_changed.emit(active_weapon_data.ammo_in_magazine, current_weapon.get_calculated_magazine_capacity())
 
@@ -715,7 +720,9 @@ func reload_timer_ui(reload_time: float) -> void:
 	if active_weapon_data == null:
 		return
 
-	EventBus.weapon_ammo_changed.emit(active_weapon_data.ammo_in_magazine, active_weapon_data.reserve_ammo, reload_time)
+	EventBus.weapon_ammo_changed.emit(
+		active_weapon_data.ammo_in_magazine, active_weapon_data.reserve_ammo, reload_time
+	)
 #endregion
 
 

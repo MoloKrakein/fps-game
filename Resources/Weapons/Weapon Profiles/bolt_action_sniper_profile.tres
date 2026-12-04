@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponActionProfile" format=3 uid="uid://b6o32fv6lipoy"]
+
+[ext_resource type="Script" uid="uid://45ljaim4pd2t" path="res://_Assets/Weapon/Scripts/Actions/weapon_action_profile.gd" id="1_j26ug"]
+
+[resource]
+script = ExtResource("1_j26ug")
+cycle_mode = 1
+empty_reload_style = 1
+ads_reload_enabled = true
+ads_rack_enabled = true
+rack_time = 0.51
+rack_holds_bolt_open = true
+metadata/_custom_type_script = "uid://45ljaim4pd2t"

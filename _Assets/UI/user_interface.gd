@@ -24,6 +24,7 @@ func _ready() -> void:
 	EventBus.player_health_changed.connect(set_health_value)
 	EventBus.player_armor_changed.connect(set_armor_value)
 	EventBus.weapon_ammo_changed.connect(set_ammo_values)
+	EventBus.weapon_reload_cancelled.connect(_on_reload_cancelled)
 	EventBus.weapon_chamber_status.connect(set_chamber_visual)
 	EventBus.change_visibility_of_crosshair.connect(set_crosshair_visibility)
 	EventBus.weapon_2d_ammo_visibility_changed.connect(set_2d_ammo_visibility)
@@ -132,6 +133,13 @@ func set_ammo_values(current_ammo: int = 0, reserved_ammo: int = 0, reload_time:
 		set_reload_timer_value(reload_time)
 
 		
+func _on_reload_cancelled() -> void:
+	if reload_tween and reload_tween.is_valid():
+		reload_tween.kill()
+	if reload_timer_bar:
+		reload_timer_bar.value = 0.0
+
+
 func set_reload_timer_value(reload_time: float) -> void:
 	if not reload_timer_bar: return
 	

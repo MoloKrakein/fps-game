@@ -24,7 +24,7 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_ffg4n"]
 material = SubResource("StandardMaterial3D_gas")
-size = Vector2(0.09, 0.09)
+size = Vector2(0.04, 0.04)
 
 [node name="EjectionGas" type="GPUParticles3D" unique_id=43295143]
 transform = Transform3D(0.08, 0, 0, 0, 0.08, 0, 0, 0, 0.08, 0, 0, 0)
@@ -39,12 +39,14 @@ side = 0
 custom_direction = Vector3(0, 0, 0)
 side_lift = 0.5
 duration = 0.6000000000000001
-tempo = 3.1
+tempo = 1.95
 reach = 0.0
 spread_degrees = 0.0
-drift_up = 1.28
 puffs_per_shot = 1
 delay = 0.004
-opacity = 0.28
+opacity = 0.39
 color = Color(0.92, 0.94, 1, 0.30588236)
-size = 0.69
+size = 0.565
+grow_from = 1.0
+fade_in_duration = 0.005
+fade_out_start_alpha = 1.0

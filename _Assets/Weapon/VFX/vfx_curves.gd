@@ -5,15 +5,19 @@ static var _cache: Dictionary = {}
 
 
 ## Alpha over a particle's life: quick fade in, a short hold, then fade out.
-static func fade_ramp(fade_in: float = 0.06, hold_until: float = 0.4) -> GradientTexture1D:
-	var key: String = "fade_%s_%s" % [fade_in, hold_until]
+static func fade_ramp(
+		fade_in: float = 0.06,
+		hold_until: float = 0.4,
+		hold_alpha: float = 0.7
+) -> GradientTexture1D:
+	var key: String = "fade_%s_%s_%s" % [fade_in, hold_until, hold_alpha]
 	if _cache.has(key):
 		return _cache[key]
 	var gradient := Gradient.new()                      # starts with two points: offset 0 and offset 1
 	gradient.set_color(0, Color(1, 1, 1, 0))
 	gradient.set_color(1, Color(1, 1, 1, 0))
 	gradient.add_point(fade_in, Color(1, 1, 1, 1))
-	gradient.add_point(hold_until, Color(1, 1, 1, 0.7))
+	gradient.add_point(hold_until, Color(1, 1, 1, hold_alpha))
 	var tex := GradientTexture1D.new()
 	tex.gradient = gradient
 	_cache[key] = tex

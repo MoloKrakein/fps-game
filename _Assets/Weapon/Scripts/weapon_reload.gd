@@ -81,6 +81,19 @@ func _cancel_double_tap() -> void:
 	_tap_timer = 0.0
 
 
+func cancel_for_weapon_switch() -> void:
+	_cancel_double_tap()
+	_queued_shell_reloads = 0
+	if not ctrl.is_reloading:
+		return
+
+	EventBus.weapon_reload_cancelled.emit()
+	ctrl.actions.cancel_reload()
+	if ctrl.is_reloading:
+		ctrl.is_reloading = false
+		ctrl.send_state_event("onReloadFinish")
+
+
 ## The quick reload. The reloading state picks the quick reload variant for it, which uses the
 ## weapon's quick reload clip, or its empty reload clip when it has none.
 func dump_magazine_and_reload() -> void:

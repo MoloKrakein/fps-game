@@ -56,13 +56,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func equip_weapon(slot: int) -> void:
-	var weapon_data = weapons.get(slot)
-	if player.weapon_controller.is_reloading or player.weapon_controller.is_aiming:
+	if slot == current_weap_slot:
 		return
-	if weapon_data and weapon_data.is_unlocked:
+
+	var weapon_data: WeaponData = weapons.get(slot)
+	var controller: WeaponController = player.weapon_controller
+	if weapon_data == controller.active_weapon_data:
+		return
+	if controller.is_aiming and not controller.is_reloading:
+		return
+	if weapon_data and weapon_data.is_unlocked and weapon_data.weapon != null:
 		current_weap_slot = slot
-		player.weapon_controller.switch_weapon(weapon_data)
-		EventBus.weapon_ammo_changed.emit(weapon_data.ammo_in_magazine, weapon_data.reserve_ammo)
+		controller.switch_weapon(weapon_data)
+		EventBus.weapon_ammo_changed.emit(
+			weapon_data.ammo_in_magazine, weapon_data.reserve_ammo, 0.0
+		)
 		
 
 
@@ -94,7 +102,9 @@ func unlock_weapon(slot: int, weapon_resource: Weapon) -> void:
 		weapons[slot].fire_mode = weapon_resource.fire_mode
 		weapons[slot].reserve_ammo = weapon_resource.max_ammo
 		_sync_player_stats_loadout()
-		EventBus.weapon_ammo_changed.emit(weapons[slot].ammo_in_magazine, weapons[slot].reserve_ammo)
+		EventBus.weapon_ammo_changed.emit(
+			weapons[slot].ammo_in_magazine, weapons[slot].reserve_ammo, 0.0
+		)
 
 # func initialize_starting_weapon(weapon_data: WeaponData) -> void:
 # 	for slot in range(1, 10):
