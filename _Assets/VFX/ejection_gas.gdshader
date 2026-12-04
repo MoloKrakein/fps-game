@@ -8,7 +8,8 @@ instance uniform float vent_direction = 1.0;
 
 uniform float turbulence = 4.0;
 uniform float softness = 0.18;
-uniform float fade_power = 1.25;
+uniform float fade_in_time : hint_range(0.0, 0.2) = 0.015;
+uniform float fade_power = 0.8;
 
 varying float particle_age;
 varying float particle_seed;
@@ -44,8 +45,7 @@ float fbm(vec2 p) {
 void vertex() {
 	particle_age = clamp(INSTANCE_CUSTOM.y, 0.0, 1.0);
 	particle_seed = INSTANCE_CUSTOM.x;
-	float growth = mix(0.22, 1.0, pow(particle_age, 0.62));
-	VERTEX.xy *= gas_size * growth;
+	VERTEX.xy *= gas_size;
 
 	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(
 		INV_VIEW_MATRIX[0],
@@ -83,7 +83,7 @@ void fragment() {
 	body = max(body, source * (1.0 - smoothstep(-0.78, -0.42, q.x)));
 
 	float edge = 1.0 - smoothstep(0.78, 1.0, length(q));
-	float fade_in = smoothstep(0.0, 0.06, age);
+	float fade_in = smoothstep(0.0, max(fade_in_time, 0.001), age);
 	float fade_out = pow(1.0 - age, fade_power);
 	float alpha = body * edge * fade_in * fade_out * gas_opacity;
 

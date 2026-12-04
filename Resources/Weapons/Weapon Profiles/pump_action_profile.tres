@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1_h7xfm")
 cycle_mode = 1
-pin_body_in_ads_rack = true
+empty_reload_style = 1
 rack_time = 0.23
 metadata/_custom_type_script = "uid://45ljaim4pd2t"

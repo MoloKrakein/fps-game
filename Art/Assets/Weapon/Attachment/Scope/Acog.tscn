@@ -65,20 +65,21 @@ render_priority = 0
 shader = ExtResource("3_8g36r")
 shader_parameter/reticle_texture = SubResource("ViewportTexture_6f8o3")
 shader_parameter/scope_texture = SubResource("ViewportTexture_qr0ht")
-shader_parameter/scope_radius = 0.05
+shader_parameter/scope_radius = 4.55
 shader_parameter/lens_mask_center = Vector2(0.5, 0.5)
 shader_parameter/lens_mask_radius = 0.5
 shader_parameter/lens_mask_scale = Vector2(1, 1)
-shader_parameter/lens_mask_softness = 0.01
-shader_parameter/reticle_depth = 1.09
-shader_parameter/parallax_factor = 0.126000005985
-shader_parameter/view_edge_fade_factor = 0.1110000052725
+shader_parameter/lens_mask_softness = 0.0
+shader_parameter/reticle_depth = 2.245
+shader_parameter/parallax_factor = 0.30000001192093
+shader_parameter/view_edge_fade_factor = 0.1930000091675
 shader_parameter/eyebox_position = 0.15
-shader_parameter/eyebox_tolerance = 0.99
-shader_parameter/eyebox_fade_distance = 0.05
+shader_parameter/eyebox_tolerance = 0.425
+shader_parameter/eyebox_fade_distance = 0.335
 shader_parameter/shadow_inner_radius = 1.0
 shader_parameter/shadow_fade_factor = 0.21
 shader_parameter/shadow_movement_factor = 1.0
+shader_parameter/z_clip_scale = 1.0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_bhunq"]
 resource_local_to_scene = true
@@ -113,11 +114,16 @@ use_hdr_2d = true
 [node name="Node2D" parent="display/ReticleView" unique_id=1434229546 instance=ExtResource("2_xkwwo")]
 
 [node name="ScopeView" type="SubViewport" parent="display" unique_id=323996123]
+handle_input_locally = false
 use_hdr_2d = true
+scaling_3d_mode = 1
+oversampling = false
 
 [node name="Camera3D" type="Camera3D" parent="display/ScopeView" unique_id=1578499935]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19237578, -0.24950984)
+keep_aspect = 0
 fov = 9.1
+size = 0.6
 
 [node name="RemoteTransform3D" type="RemoteTransform3D" parent="display" unique_id=2089060351]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.19237578, -0.24950984)

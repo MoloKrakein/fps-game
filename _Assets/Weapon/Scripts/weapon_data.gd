@@ -12,8 +12,8 @@ class_name WeaponData extends Resource
 ## Open-bolt weapons: the bolt is cocked open and the gun can fire. Racking sets it, and the last
 ## round clears it. Ignored by closed-bolt weapons and by profiles set to ALWAYS_READY.
 @export var bolt_open:bool = true
-## Charging-handle guns (WeaponActionProfile.rack_holds_bolt_open): the bolt is held back after a rack
-## until the player racks again. The gun cannot fire while this is set.
+## Two-stage actions (WeaponActionProfile.rack_holds_bolt_open): the bolt is held back after the first
+## rack until the player releases it with the next rack. The gun cannot fire while this is set.
 @export var bolt_held_open:bool = false
 @export var fire_mode:Weapon.WeaponFireMode = Weapon.WeaponFireMode.SEMI_AUTO
 

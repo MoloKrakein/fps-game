@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Attachment" format=3 uid="uid://cef1hmkmjbwsw"]
+
+[ext_resource type="PackedScene" uid="uid://du0fv3as73y7o" path="res://Art/Assets/Weapon/Attachment/Scope/Sniper_Scope.tscn" id="1_6kuiw"]
+[ext_resource type="Script" uid="uid://byjrogv1mqm35" path="res://_Assets/Weapon/attachment/Scripts/attachment.gd" id="2_w3y10"]
+[ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="3_2eri3"]
+
+[resource]
+script = ExtResource("2_w3y10")
+attachment_name = "4X Scope"
+attachment_model = ExtResource("1_6kuiw")
+is_optic = true
+override_ads_fov = 20.0
+metadata/_custom_type_script = "uid://byjrogv1mqm35"

@@ -47,6 +47,9 @@ enum VentSide { RIGHT, LEFT, BOTH }
 @export var size: float = 1.0
 ## Size at birth compared with the final size (0.4 = starts at 40%).
 @export_range(0.1, 1.0, 0.05) var grow_from: float = 0.4
+@export_range(0.0, 0.2, 0.005) var fade_in_duration: float = 0.06
+@export_range(0.0, 1.0, 0.01) var fade_out_start: float = 0.4
+@export_range(0.0, 1.0, 0.05) var fade_out_start_alpha: float = 0.7
 
 var _material: ParticleProcessMaterial
 var _burst_tween: Tween
@@ -153,7 +156,11 @@ func _apply() -> void:
 	_material.scale_max = size * 1.2
 	_material.scale_curve = VfxCurves.grow_curve(grow_from)
 	_material.color = Color(color.r, color.g, color.b, color.a * opacity)
-	_material.color_ramp = VfxCurves.fade_ramp()
+	_material.color_ramp = VfxCurves.fade_ramp(
+		fade_in_duration,
+		fade_out_start,
+		fade_out_start_alpha
+	)
 	# the flipbook plays once over the particle's life
 	_material.anim_speed_min = 1.0
 	_material.anim_speed_max = 1.0

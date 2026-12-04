@@ -11,6 +11,7 @@ var reload_tween: Tween
 
 func _ready() -> void:
 	EventBus.weapon_ammo_changed.connect(set_ammo_values)
+	EventBus.weapon_reload_cancelled.connect(_on_reload_cancelled)
 	EventBus.weapon_chamber_status.connect(set_chamber_visual)
 	EventBus.weapon_magazine_changed.connect(set_bullet_bar_values)
 	# check if the variables are loaded correctly
@@ -36,6 +37,13 @@ func set_ammo_values(current_ammo: int = 0, reserved_ammo: int = 0, reload_time:
 		reserved_ammo_label.text = str(reserved_ammo)
 	if reload_timer_bar and reload_time > 0.0:
 		set_reload_timer_value(reload_time)
+
+
+func _on_reload_cancelled() -> void:
+	if reload_tween and reload_tween.is_valid():
+		reload_tween.kill()
+	if reload_timer_bar:
+		reload_timer_bar.value = 0.0
 
 
 func set_hud_visible(is_visible: bool) -> void:

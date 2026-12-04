@@ -16,4 +16,5 @@ width = 4.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=582376170]
 position = Vector2(256, 258)
+scale = Vector2(0.73, 0.73)
 texture = ExtResource("1_ws0e7")

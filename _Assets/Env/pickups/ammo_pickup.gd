@@ -23,7 +23,9 @@ func apply_pickup(player: PlayerController) -> void:
 	var ammo_to_add = min(space_available, maxi(0, roundi(ammo_amount * pickup_multiplier)))
 
 	weapon_data.reserve_ammo += ammo_to_add
-	EventBus.weapon_ammo_changed.emit(weapon_data.ammo_in_magazine, weapon_data.reserve_ammo)
+	EventBus.weapon_ammo_changed.emit(
+		weapon_data.ammo_in_magazine, weapon_data.reserve_ammo, 0.0
+	)
 	if player.player_stats != null and player.player_stats.has_flag("field_repair"):
 		var health: HealthComponent = player.health_component
 		if health.current_armor < health.armor_value:

@@ -191,6 +191,7 @@ vertical_alignment = 1
 uppercase = true
 
 [node name="AmmoContainer" type="PanelContainer" parent="." unique_id=386732142]
+visible = false
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0

@@ -2,11 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://cxldhac5r7ynr" path="res://Art/Assets/Weapon/Projectile/bullet_22.tscn" id="1_ayddn"]
 [ext_resource type="Script" uid="uid://djccd7pdwygtl" path="res://_Assets/Weapon/Scripts/weapon.gd" id="1_w7rt3"]
+[ext_resource type="Resource" uid="uid://v4ajybjsbu3e" path="res://Resources/Audio/generic_weapon_sound_profile.tres" id="3_j4jhx"]
+[ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="4_ribjy"]
 
 [resource]
 script = ExtResource("1_w7rt3")
 weapon_name = "npc_gun"
-mags_ammo = 40
+mags_ammo = 9999
 max_ammo = 999
 is_hitscan = false
 fire_rate_rpm = 300.0

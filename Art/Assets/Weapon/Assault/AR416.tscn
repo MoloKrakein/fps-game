@@ -112,8 +112,8 @@ size = Vector2(0.2, 0.2)
 
 [sub_resource type="Resource" id="Resource_o08ba"]
 script = ExtResource("14_614sg")
-slide_bones = null
-body_bones = null
+slide_bones = PackedStringArray()
+body_bones = PackedStringArray()
 metadata/_custom_type_script = "uid://drvmna7qr33n4"
 
 [sub_resource type="Resource" id="Resource_bwwb7"]
@@ -148,6 +148,7 @@ script = ExtResource("15_ex8ux")
 id = &"rack"
 fade_in = 0.03
 fade_out = 0.07
+drives_slide = true
 events = Array[ExtResource("16_oh2wu")]([SubResource("Resource_bwwb7"), SubResource("Resource_egbc5"), SubResource("Resource_ffg4n"), SubResource("Resource_xaoo8")])
 
 [sub_resource type="Resource" id="Resource_v2um4"]

@@ -7,7 +7,7 @@ class_name ActionDef extends Resource
 ## writes the clip and the fades into the single ActionLayer right before an action plays.
 ##
 ## Action ids used by the code: &"rack", &"rack_hold", &"rack_release", &"empty_reload", &"loaded_reload",
-## &"quick_reload", &"equip". The rack_hold / rack_release cards are for charging-handle guns (rack_holds_bolt_open).
+## &"quick_reload", &"equip". The rack_hold / rack_release cards are for any weapon with rack_holds_bolt_open enabled.
 ## A weapon with no &"quick_reload" card reuses its &"empty_reload" card for the quick reload.
 ## An action with no ActionDef uses make_default(), so weapons can be migrated one at a time.
 

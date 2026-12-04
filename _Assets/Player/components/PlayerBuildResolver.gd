@@ -846,6 +846,10 @@ func _make_demo_skills() -> Array[SkillNodeData]:
 				skill.basic_point_cost = 1
 				skill.ace_point_cost = 2
 				skill.description = descriptions[min(tier, descriptions.size() - 1)][branch]
+				if branch == SkillNodeData.Branch.AGILITY and tier == 3 and choice == 0:
+					skill.description = (
+						"Manual-cycle weapons automatically chamber their next round when switched away."
+					)
 				skill.basic_stat_modifiers = [_skill_modifier(branch, tier + 1, choice, false)]
 				skill.ace_stat_modifiers = [_skill_modifier(branch, tier + 1, choice, true)]
 				result.append(skill)
@@ -876,9 +880,10 @@ func _skill_modifier(branch: int, tier: int, choice: int, ace: bool) -> StatModi
 						modifier.multipliers[&"spread_multiplier"] = 0.9 if not ace else 0.75
 						modifier.multipliers[&"recoil_stability"] = 0.95 if not ace else 0.85
 				4:
-					modifier.rule_flags.append(
-						&"agility_overdrive" if choice == 0 else &"mobile_crit"
-					)
+					if choice == 0:
+						modifier.rule_flags.append_array([&"agility_overdrive", &"quickdraw_cycle"])
+					else:
+						modifier.rule_flags.append(&"mobile_crit")
 					modifier.flat_modifiers[&"movement_speed"] = 0.05 * scale
 		SkillNodeData.Branch.ARMOR:
 			match tier:

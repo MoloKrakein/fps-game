@@ -62,6 +62,23 @@ filters, and a new action (inspect, jam clear) is one state plus two transitions
 
 The animation never decides game state. Time and events do.
 
+### Two-stage held-open racks
+
+Set `rack_holds_bolt_open` on a weapon's `WeaponActionProfile` to use two rack presses
+(for a bolt-action, also set `cycle_mode` to `MANUAL`):
+the first opens the action and ejects any chambered round or spent case, then holds it open;
+the second releases it and chambers from the magazine. Reloading remains allowed while held,
+and chambering waits until the release action's `closed` event. This option also works with
+manual-cycle bolt actions. Leave it off for pump shotguns to preserve their usual one-press rack.
+Active reload cannot bypass the release rack in this mode.
+
+Add `rack_hold` and `rack_release` `ActionDef` cards to the model. Set `held_open_pose` in its
+`WeaponClipMap` to the authored still/open pose clip. The rig holds its final frame on the
+bolt/handle bones while reload clips continue animating the rest of the model. Match that pose
+to the opening clip's final frame and release clip's first frame so the mechanism remains
+connected through the cycle. The pose is restored from `WeaponData.bolt_held_open` when the
+model is rebound.
+
 ## 3. Names the code depends on (do not rename)
 
 | In the scene | Code uses |
