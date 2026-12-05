@@ -10,6 +10,9 @@ var _card_options: Array[OptionButton] = []
 var _wildcard_option: OptionButton
 var _skill_options: Dictionary = {}
 var _stats_list: VBoxContainer
+var _stat_labels: Dictionary = {}
+var _stat_changed_states: Dictionary = {}
+var _sorted_stat_names: Array[String] = []
 var _flags_label: Label
 var _effects_label: Label
 var _stat_name_input: LineEdit
@@ -54,12 +57,14 @@ func toggle() -> void:
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_apply_pause_setting()
+	_connect_build_signals()
 	_refresh_all()
 
 
 func close_menu() -> void:
 	if not visible:
 		return
+	_disconnect_build_signals()
 	get_tree().paused = _was_tree_paused
 	Input.mouse_mode = _previous_mouse_mode
 	hide()
@@ -85,11 +90,26 @@ func _bind_build() -> bool:
 	resolver = found_resolver as PlayerBuildResolver
 	player_stats = found_stats
 	resolver.bind_player(found_player)
-	if not resolver.build_changed.is_connected(_refresh_all):
-		resolver.build_changed.connect(_refresh_all)
-	if not player_stats.stats_changed.is_connected(_refresh_stats):
-		player_stats.stats_changed.connect(_refresh_stats)
 	return true
+
+
+func _connect_build_signals() -> void:
+	if resolver != null and not resolver.build_changed.is_connected(_refresh_selection):
+		resolver.build_changed.connect(_refresh_selection)
+	if resolver != null and not resolver.build_changed.is_connected(_refresh_effects):
+		resolver.build_changed.connect(_refresh_effects)
+	if player_stats != null and not player_stats.stats_changed.is_connected(_refresh_stats_table):
+		player_stats.stats_changed.connect(_refresh_stats_table)
+
+
+func _disconnect_build_signals() -> void:
+	if resolver != null:
+		if resolver.build_changed.is_connected(_refresh_selection):
+			resolver.build_changed.disconnect(_refresh_selection)
+		if resolver.build_changed.is_connected(_refresh_effects):
+			resolver.build_changed.disconnect(_refresh_effects)
+	if player_stats != null and player_stats.stats_changed.is_connected(_refresh_stats_table):
+		player_stats.stats_changed.disconnect(_refresh_stats_table)
 
 
 func _build_ui() -> void:
@@ -302,18 +322,16 @@ func _on_card_selected(index: int, slot: int) -> void:
 	var card_id: StringName = _card_options[slot].get_item_metadata(index)
 	if card_id == &"":
 		resolver.clear_card_slot(slot)
-	else:
-		resolver.select_card(slot, card_id)
-	_refresh_all()
+	elif not resolver.select_card(slot, card_id):
+		_refresh_selection()
 
 
 func _on_wildcard_selected(index: int) -> void:
 	var wildcard_id: StringName = _wildcard_option.get_item_metadata(index)
 	if wildcard_id == &"":
 		resolver.clear_wildcard()
-	else:
-		resolver.select_wildcard(wildcard_id)
-	_refresh_all()
+	elif not resolver.select_wildcard(wildcard_id):
+		_refresh_selection()
 
 
 func _on_skill_rank_selected(index: int, node_id: StringName, option: OptionButton) -> void:
@@ -327,7 +345,6 @@ func _on_grant_all_skills() -> void:
 
 func _on_reset_build() -> void:
 	resolver.reset_build()
-	_refresh_all()
 
 
 func _on_set_stat() -> void:
@@ -370,7 +387,15 @@ func _apply_pause_setting() -> void:
 
 
 func _refresh_all() -> void:
-	if resolver == null or player_stats == null:
+	if not visible or resolver == null or player_stats == null:
+		return
+	_refresh_selection()
+	_refresh_effects()
+	_refresh_stats_table()
+
+
+func _refresh_selection() -> void:
+	if not visible or resolver == null:
 		return
 	for slot: int in range(_card_options.size()):
 		var selected_id: StringName = (
@@ -384,29 +409,58 @@ func _refresh_all() -> void:
 		var option: OptionButton = _skill_options[skill_id]
 		var rank: int = resolver.get_skill_rank(skill_id)
 		option.select(rank)
-	_refresh_stats()
 
 
-func _refresh_stats(_stats: Dictionary = {}) -> void:
-	if player_stats == null or _stats_list == null:
+func _refresh_stats_table(_stats: Dictionary = {}) -> void:
+	if not visible or player_stats == null or _stats_list == null:
 		return
-	for child: Node in _stats_list.get_children():
-		child.queue_free()
-	var stat_names: Array[String] = []
+	var current_names: Array[String] = []
+	var current_name_set: Dictionary = {}
 	for key: Variant in player_stats.stats:
-		stat_names.append(String(key))
-	stat_names.sort()
-	for stat_name: String in stat_names:
+		var stat_name: String = String(key)
+		current_names.append(stat_name)
+		current_name_set[stat_name] = true
+	var names_changed: bool = current_names.size() != _sorted_stat_names.size()
+	if not names_changed:
+		for stat_name: String in current_names:
+			if not _sorted_stat_names.has(stat_name):
+				names_changed = true
+				break
+	if names_changed:
+		_sorted_stat_names = current_names
+		_sorted_stat_names.sort()
+		for known_stat_name: String in _stat_labels:
+			if not current_name_set.has(known_stat_name):
+				var stale_label: Label = _stat_labels[known_stat_name]
+				stale_label.hide()
+				_stat_changed_states.erase(known_stat_name)
+		for index: int in range(_sorted_stat_names.size()):
+			var stat_name: String = _sorted_stat_names[index]
+			if not _stat_labels.has(stat_name):
+				var stat_label := Label.new()
+				_stat_labels[stat_name] = stat_label
+				_stats_list.add_child(stat_label)
+			var label: Label = _stat_labels[stat_name]
+			label.show()
+			_stats_list.move_child(label, index)
+	for stat_name: String in _sorted_stat_names:
+		if not current_name_set.has(stat_name):
+			var removed_label: Label = _stat_labels[stat_name]
+			removed_label.hide()
+			_stat_changed_states.erase(stat_name)
+			continue
 		var base: float = player_stats.get_base_stat_value(stat_name)
 		var current: float = player_stats.get_stat(stat_name, base)
 		var delta: float = current - base
-		var row := Label.new()
-		row.text = "%s  %.3f → %.3f  (%+.3f)" % [stat_name, base, current, delta]
-		row.add_theme_color_override(
-			"font_color",
-			Color("#f0c879") if not is_zero_approx(delta) else Color("#c1d5df")
-		)
-		_stats_list.add_child(row)
+		var label: Label = _stat_labels[stat_name]
+		label.text = "%s  %.3f → %.3f  (%+.3f)" % [stat_name, base, current, delta]
+		var is_changed: bool = not is_zero_approx(delta)
+		if not _stat_changed_states.has(stat_name) or _stat_changed_states[stat_name] != is_changed:
+			label.add_theme_color_override(
+				"font_color",
+				Color("#f0c879") if is_changed else Color("#c1d5df")
+			)
+			_stat_changed_states[stat_name] = is_changed
 
 	var flags: Array[String] = []
 	for key: Variant in player_stats.active_flags:
@@ -415,6 +469,10 @@ func _refresh_stats(_stats: Dictionary = {}) -> void:
 	flags.sort()
 	_flags_label.text = ", ".join(flags) if not flags.is_empty() else "No active flags."
 
+
+func _refresh_effects() -> void:
+	if not visible or resolver == null or _effects_label == null:
+		return
 	var effect_lines: PackedStringArray = []
 	for effect: PerkEffect in resolver.get_active_effects():
 		var last_trigger := (
@@ -432,9 +490,9 @@ func _refresh_stats(_stats: Dictionary = {}) -> void:
 
 
 func _refresh_runtime() -> void:
-	if resolver == null:
+	if not visible or resolver == null:
 		return
-	_refresh_stats()
+	_refresh_effects()
 
 
 func _select_metadata(option: OptionButton, value: StringName) -> void:

@@ -27,6 +27,7 @@ var signature_cooldown_left: float = 0.0
 var _signature_cooldown_max: float = 0.0
 var _temporary_modifiers: Dictionary = {}
 var _temporary_modifier_sequence: int = 0
+var _refresh_queued: bool = false
 var _active_effects: Array[PerkEffect] = []
 var _effects_by_key: Dictionary = {}
 var _perk_context: PerkContext
@@ -72,7 +73,7 @@ func _process(delta: float) -> void:
 	if not expired_sources.is_empty():
 		for source_id: StringName in expired_sources:
 			_temporary_modifiers.erase(source_id)
-		_refresh_player_stats()
+		_request_refresh()
 
 
 func bind_player_stats(stats: PlayerStats) -> void:
@@ -367,7 +368,7 @@ func apply_temp_modifier(
 			"stacks": 1,
 			"max_stacks": stack_limit,
 		}
-	_refresh_player_stats()
+	_request_refresh()
 
 
 func _bind_player() -> void:
@@ -383,6 +384,7 @@ func _bind_player_after_ready() -> void:
 
 
 func _refresh_player_stats() -> void:
+	_refresh_queued = false
 	var perk_modifiers: Array[StatModifier] = []
 	var skill_modifiers: Array[StatModifier] = []
 	var desired_effects: Dictionary = {}
@@ -430,6 +432,19 @@ func _refresh_player_stats() -> void:
 		player_stats.set_build_modifiers(perk_modifiers, skill_modifiers)
 	_reconcile_effects(desired_effects)
 	build_changed.emit()
+
+
+func _request_refresh() -> void:
+	if _refresh_queued:
+		return
+	_refresh_queued = true
+	call_deferred("_flush_queued_refresh")
+
+
+func _flush_queued_refresh() -> void:
+	if not _refresh_queued:
+		return
+	_refresh_player_stats()
 
 
 func _add_desired_effect(

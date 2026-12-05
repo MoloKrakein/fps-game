@@ -38,12 +38,14 @@ func toggle() -> void:
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
+	_connect_build_signal()
 	_refresh()
 
 
 func close_menu() -> void:
 	if not visible:
 		return
+	_disconnect_build_signal()
 	get_tree().paused = _was_tree_paused
 	Input.mouse_mode = _previous_mouse_mode
 	hide()
@@ -69,9 +71,17 @@ func _ensure_player_stats() -> bool:
 	if _player_stats != stats:
 		_player_stats = stats
 		resolver.bind_player_stats(stats)
+	return true
+
+
+func _connect_build_signal() -> void:
 	if not resolver.build_changed.is_connected(_refresh):
 		resolver.build_changed.connect(_refresh)
-	return true
+
+
+func _disconnect_build_signal() -> void:
+	if resolver.build_changed.is_connected(_refresh):
+		resolver.build_changed.disconnect(_refresh)
 
 
 func _build_ui() -> void:
@@ -282,7 +292,7 @@ func _on_slot_selected(slot: int) -> void:
 func _on_card_selected(card_id: StringName) -> void:
 	if not resolver.select_card(_selected_slot, card_id):
 		_feedback.text = "Could not select that card."
-	_refresh()
+		_refresh()
 
 
 func _on_wildcard_selected(index: int) -> void:
@@ -291,13 +301,12 @@ func _on_wildcard_selected(index: int) -> void:
 		resolver.clear_wildcard()
 	elif not resolver.select_wildcard(wildcard_id):
 		_feedback.text = "Could not select that wildcard."
-	_refresh()
+		_refresh()
 
 
 func _on_clear_slot_pressed() -> void:
 	resolver.clear_card_slot(_selected_slot)
 	_feedback.text = ""
-	_refresh()
 
 
 func _on_skill_pressed(node_id: StringName) -> void:
@@ -305,18 +314,16 @@ func _on_skill_pressed(node_id: StringName) -> void:
 		_feedback.text = "This node is locked, already owned, or you need more skill points."
 	else:
 		_feedback.text = ""
-	_refresh()
 
 
 func _on_reset_pressed() -> void:
-	resolver.reset_build()
 	_selected_slot = 0
 	_feedback.text = "Build reset."
-	_refresh()
+	resolver.reset_build()
 
 
 func _refresh() -> void:
-	if resolver == null:
+	if not visible or resolver == null:
 		return
 	for slot: int in range(_slot_buttons.size()):
 		var card: CardData = resolver.card_slots[slot]
