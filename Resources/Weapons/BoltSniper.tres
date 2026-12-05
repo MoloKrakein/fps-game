@@ -21,7 +21,6 @@ recoil_cam_yaw = 0.75
 recoil_cam_roll = 0.3
 recoil_cam_recovery_speed = 15.0
 recoil_weapon_kick = 0.06
-recoil_weapon_rise = 24.0
 accuracy = 94.355
 action_profile = ExtResource("8_profile")
 projectile_speed = 899.0

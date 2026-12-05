@@ -12,3 +12,4 @@ enum Branch { AGILITY, ARMOR, FIELDCRAFT }
 @export_multiline var description: String = ""
 @export var basic_stat_modifiers: Array[StatModifier] = []
 @export var ace_stat_modifiers: Array[StatModifier] = []
+@export var ace_replaces_basic: bool = false

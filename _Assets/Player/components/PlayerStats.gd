@@ -2,6 +2,15 @@ class_name PlayerStats extends Node
 
 signal stats_changed(stats: Dictionary)
 
+const DODGE_OVERFLOW_MOVE_FACTOR: float = 0.5 # TUNE in debug menu
+const DODGE_OVERFLOW_RELOAD_FACTOR: float = 0.5 # TUNE in debug menu
+const STAT_CAPS: Dictionary = {
+	&"dodge_chance": Vector2(0.0, 0.55),
+	&"dodge_chance_idle": Vector2(0.0, 0.55),
+	&"dodge_chance_moving": Vector2(0.0, 0.55),
+	&"crit_chance": Vector2(0.0, 0.45),
+}
+
 const BASE_STATS: Dictionary = {
 	"max_health": 100.0,
 	"max_armor": 50.0,
@@ -79,6 +88,34 @@ func _process(delta: float) -> void:
 
 func get_stat(stat_name: String, default_value: float = 1.0) -> float:
 	return float(stats.get(stat_name, default_value))
+
+
+func get_base_stat_value(stat_name: String) -> float:
+	var base_swiftness: float = clampf(100.0 - _get_loadout_weight(), 0.0, 100.0)
+	match stat_name:
+		"max_health":
+			return base_health
+		"max_armor":
+			return armor_rig.armor_value if armor_rig else base_armor
+		"armor_regeneration_delay":
+			return base_armor_regeneration_delay
+		"armor_regeneration_rate":
+			return base_armor_regeneration_rate
+		"loadout_weight":
+			return _get_loadout_weight()
+		"armor_weight":
+			return armor_rig.loadout_weight if armor_rig else 0.0
+		"swiftness":
+			return base_swiftness
+		"movement_speed":
+			return lerpf(0.85, 1.20, base_swiftness / 100.0)
+		"stamina_drain_multiplier":
+			return maxf(0.1, 1.0 - base_swiftness * 0.004)
+		"stamina_recovery_multiplier":
+			return 1.0 + base_swiftness * 0.004
+		"dodge_chance", "dodge_chance_idle", "dodge_chance_moving":
+			return 0.0
+	return float(BASE_STATS.get(stat_name, 0.0))
 
 
 func set_stats(stat_name: String, value: float) -> void:
@@ -203,11 +240,7 @@ func recalculate_stats() -> void:
 			(base_value + float(flat.get(stat_name, 0.0))) * float(multipliers.get(stat_name, 1.0))
 		)
 
-	var loadout_weight: float = armor_rig.loadout_weight if armor_rig else 0.0
-	for weapon_data: WeaponData in equipped_weapons:
-		if weapon_data == null or weapon_data.weapon == null:
-			continue
-		loadout_weight += weapon_data.weapon.get_loadout_weight(weapon_data)
+	var loadout_weight: float = _get_loadout_weight()
 	var swiftness: float = clampf(
 		100.0 - loadout_weight + float(flat.get("swiftness", 0.0)), 0.0, 100.0
 	)
@@ -235,11 +268,11 @@ func recalculate_stats() -> void:
 		idle_dodge += 0.10 if dodge_enabled else 0.0
 	var is_moving_dodge: bool = _is_sprinting or _is_sliding or _is_vaulting
 	var dodge: float = moving_dodge if is_moving_dodge else idle_dodge
-	var dodge_overflow: float = maxf(dodge - 0.55, 0.0)
-	resolved["dodge_chance"] = minf(dodge, 0.55)
-	resolved["dodge_chance_idle"] = minf(idle_dodge, 0.55)
-	resolved["dodge_chance_moving"] = minf(moving_dodge, 0.55)
-	move_speed += dodge_overflow * 50.0
+	var dodge_cap: Vector2 = STAT_CAPS[&"dodge_chance"]
+	var dodge_overflow: float = maxf(dodge - dodge_cap.y, 0.0)
+	resolved["dodge_chance"] = dodge
+	resolved["dodge_chance_idle"] = idle_dodge
+	resolved["dodge_chance_moving"] = moving_dodge
 
 	var crit_chance: float = float(resolved.get("crit_chance", 0.05))
 	if bool(flags.get("crit_swiftness_enabled", false)):
@@ -248,17 +281,19 @@ func recalculate_stats() -> void:
 		crit_chance += 0.08
 	if bool(flags.get("crit_while_bullet_time", false)) and _is_in_bullet_time:
 		crit_chance += 0.08
-	resolved["crit_chance"] = clampf(crit_chance, 0.0, 0.45)
+	resolved["crit_chance"] = crit_chance
 	if _is_mounted and bool(flags.get("mounted_poise", false)):
 		resolved["damage_mitigation"] = float(resolved.get("damage_mitigation", 0.0)) + 0.05
 	if _is_mounted and bool(flags.get("anchored_poise", false)):
 		resolved["recoil_stability"] = float(resolved.get("recoil_stability", 1.0)) * 0.9
 	if bool(flags.get("mobile_crit", false)) and (_is_sprinting or _is_sliding):
-		resolved["crit_chance"] = minf(float(resolved["crit_chance"]) + 0.05, 0.45)
+		resolved["crit_chance"] = float(resolved["crit_chance"]) + 0.05
 
+	move_speed += dodge_overflow * DODGE_OVERFLOW_MOVE_FACTOR
 	resolved["movement_speed"] = move_speed
 	resolved["reload_speed"] = maxf(
-		0.1, float(resolved.get("reload_speed", 1.0)) - dodge_overflow * 50.0
+		0.1,
+		float(resolved.get("reload_speed", 1.0)) - dodge_overflow * DODGE_OVERFLOW_RELOAD_FACTOR
 	)
 	resolved["stamina_drain_multiplier"] = maxf(
 		0.1,
@@ -280,6 +315,11 @@ func recalculate_stats() -> void:
 
 	for stat_name: String in _manual_stat_overrides:
 		resolved[stat_name] = _manual_stat_overrides[stat_name]
+	for stat_name: StringName in STAT_CAPS:
+		var stat_key: String = String(stat_name)
+		if resolved.has(stat_key):
+			var cap: Vector2 = STAT_CAPS[stat_name]
+			resolved[stat_key] = clampf(float(resolved[stat_key]), cap.x, cap.y)
 	for flag_name: Variant in flags:
 		active_flags[flag_name] = bool(flags[flag_name])
 	for flag_name: Variant in active_flags.keys():
@@ -288,6 +328,15 @@ func recalculate_stats() -> void:
 
 	stats = resolved
 	stats_changed.emit(stats.duplicate())
+
+
+func _get_loadout_weight() -> float:
+	var loadout_weight: float = armor_rig.loadout_weight if armor_rig else 0.0
+	for weapon_data: WeaponData in equipped_weapons:
+		if weapon_data == null or weapon_data.weapon == null:
+			continue
+		loadout_weight += weapon_data.weapon.get_loadout_weight(weapon_data)
+	return loadout_weight
 
 
 func _collect_modifiers(

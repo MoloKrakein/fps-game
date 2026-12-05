@@ -1,3 +1,4 @@
+@tool
 class_name PlayerBuildResolver extends Node
 
 signal build_changed
@@ -5,44 +6,73 @@ signal signature_cooldown_changed(remaining: float, maximum: float)
 
 const SKILLS_PER_TIER: int = 2
 const LINK_META: StringName = &"perk_link_until"
+const LEGACY_DECK_EFFECT_SCRIPT: Script = preload(
+	"res://_Assets/Player/components/effects/LegacyDeckEffect.gd"
+)
 
 @export_range(0, 100) var starting_skill_points: int = 18
 @export var player_stats: PlayerStats
 @export var player: PlayerController
 @export var perk_decks: Array[PerkDeckData] = []
 @export var skill_nodes: Array[SkillNodeData] = []
+@export var cards: Array[CardData] = []
+@export var wildcards: Array[WildcardData] = []
 
 var perk_slots: Array[PerkDeckData] = [null, null, null]
+var card_slots: Array[CardData] = [null, null, null]
+var wildcard_slot: WildcardData
+var _wildcard_random_bonus: StatModifier
 var purchased_skill_ranks: Dictionary = {}
 var signature_cooldown_left: float = 0.0
 var _signature_cooldown_max: float = 0.0
-var _temporary_stat_modifiers: Array[StatModifier] = []
-var _temporary_modifier_time: float = 0.0
+var _temporary_modifiers: Dictionary = {}
+var _temporary_modifier_sequence: int = 0
+var _active_effects: Array[PerkEffect] = []
+var _effects_by_key: Dictionary = {}
+var _perk_context: PerkContext
+var _legacy_stumble_focus_frame: int = -1
+var _legacy_stumble_focus_enemy_ids: Dictionary = {}
+var wildcard_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
 	add_to_group(&"player_build_resolver")
 	if perk_decks.is_empty():
 		perk_decks = _make_deck_roster()
+	if cards.is_empty():
+		cards = _cards_from_legacy_decks(perk_decks)
 	if skill_nodes.is_empty():
 		skill_nodes = _make_demo_skills()
+	if wildcards.is_empty():
+		wildcards = _make_demo_wildcards()
+	wildcard_rng.randomize()
 	_bind_player()
-	_connect_combat_events()
 	_refresh_player_stats()
 	call_deferred("_bind_player_after_ready")
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if get_tree().paused:
 		return
+	for effect: PerkEffect in _active_effects:
+		effect.tick(delta)
 	if signature_cooldown_left > 0.0:
 		signature_cooldown_left = maxf(signature_cooldown_left - delta, 0.0)
 		signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
-	if _temporary_modifier_time > 0.0:
-		_temporary_modifier_time = maxf(_temporary_modifier_time - delta, 0.0)
-		if _temporary_modifier_time == 0.0:
-			_temporary_stat_modifiers.clear()
-			_refresh_player_stats()
+	var expired_sources: Array[StringName] = []
+	for source_id: StringName in _temporary_modifiers:
+		var temporary: Dictionary = _temporary_modifiers[source_id]
+		temporary["remaining"] = maxf(float(temporary["remaining"]) - delta, 0.0)
+		if float(temporary["remaining"]) == 0.0:
+			expired_sources.append(source_id)
+	if not expired_sources.is_empty():
+		for source_id: StringName in expired_sources:
+			_temporary_modifiers.erase(source_id)
+		_refresh_player_stats()
 
 
 func bind_player_stats(stats: PlayerStats) -> void:
@@ -57,24 +87,65 @@ func bind_player(new_player: PlayerController) -> void:
 	_refresh_player_stats()
 
 
+# LEGACY: keeps the existing BuildMenu and external callers working during migration.
 func select_perk(slot: int, deck_id: StringName) -> bool:
 	if slot < 0 or slot >= perk_slots.size():
 		return false
-	if slot > 0 and perk_slots[slot - 1] == null:
-		return false
 	var deck := get_deck(deck_id)
-	if deck == null:
+	var card := get_card(deck_id)
+	if deck == null or card == null:
 		return false
 	perk_slots[slot] = deck
+	card_slots[slot] = card
 	_refresh_player_stats()
 	return true
 
 
+# LEGACY: card slots are the source of truth; this method mirrors their state.
 func clear_perk_slot(slot: int) -> void:
 	if slot < 0 or slot >= perk_slots.size():
 		return
-	for index: int in range(slot, perk_slots.size()):
-		perk_slots[index] = null
+	perk_slots[slot] = null
+	card_slots[slot] = null
+	_refresh_player_stats()
+
+
+func select_card(slot: int, card_id: StringName) -> bool:
+	if slot < 0 or slot >= card_slots.size():
+		return false
+	var card: CardData = get_card(card_id)
+	if card == null:
+		return false
+	card_slots[slot] = card
+	perk_slots[slot] = get_deck(card_id)
+	_refresh_player_stats()
+	return true
+
+
+func clear_card_slot(slot: int) -> void:
+	if slot < 0 or slot >= card_slots.size():
+		return
+	card_slots[slot] = null
+	perk_slots[slot] = null
+	_refresh_player_stats()
+
+
+func select_wildcard(wildcard_id: StringName) -> bool:
+	for wildcard: WildcardData in wildcards:
+		if wildcard != null and wildcard.wildcard_id == wildcard_id:
+			if wildcard.penalty_modifiers.is_empty():
+				push_warning("Wildcard %s has no penalty modifiers." % wildcard_id)
+				return false
+			wildcard_slot = wildcard
+			_wildcard_random_bonus = _roll_wildcard_bonus(wildcard)
+			_refresh_player_stats()
+			return true
+	return false
+
+
+func clear_wildcard() -> void:
+	wildcard_slot = null
+	_wildcard_random_bonus = null
 	_refresh_player_stats()
 
 
@@ -85,42 +156,52 @@ func get_deck(deck_id: StringName) -> PerkDeckData:
 	return null
 
 
+func get_card(card_id: StringName) -> CardData:
+	for card: CardData in cards:
+		if card != null and card.card_id == card_id:
+			return card
+	return null
+
+
+# LEGACY: use card_slots for new code.
 func get_slot_deck(slot: int) -> PerkDeckData:
 	if slot < 0 or slot >= perk_slots.size():
 		return null
 	return perk_slots[slot]
 
 
+# LEGACY: old perk event handlers use tier counts; tiers now count card copies.
 func get_deck_tier(deck_id: StringName) -> int:
 	var tier := 0
-	for deck: PerkDeckData in perk_slots:
-		if deck != null and deck.deck_id == deck_id:
+	for card: CardData in card_slots:
+		if card != null and card.card_id == deck_id:
 			tier += 1
 	return tier
 
 
+# LEGACY: use card_slots to inspect a selected card's position.
 func get_slot_tier(slot: int) -> int:
-	var deck := get_slot_deck(slot)
-	if deck == null:
+	var card: CardData = card_slots[slot] if slot >= 0 and slot < card_slots.size() else null
+	if card == null:
 		return 0
 	var tier := 0
 	for index: int in range(slot + 1):
-		var earlier_deck := perk_slots[index]
-		if earlier_deck != null and earlier_deck.deck_id == deck.deck_id:
+		var earlier_card: CardData = card_slots[index]
+		if earlier_card != null and earlier_card.card_id == card.card_id:
 			tier += 1
 	return tier
 
 
 func get_active_gadget_name() -> String:
-	var role_deck := perk_slots[0]
-	if role_deck == null:
-		return "Select a Slot I role deck"
-	return role_deck.signature_gadget_name
+	var entry: SlotEntry = card_slots[0].get_entry(0) if card_slots[0] else null
+	if entry == null or entry.gadget == null:
+		return "No Slot I gadget"
+	return entry.gadget.gadget_name
 
 
 func get_active_gadget_scene() -> PackedScene:
-	var role_deck := perk_slots[0]
-	return role_deck.role_gadget_scene if role_deck != null else null
+	var entry: SlotEntry = card_slots[0].get_entry(0) if card_slots[0] else null
+	return entry.gadget.scene if entry != null and entry.gadget != null else null
 
 
 func activate_signature(user: PlayerController = null) -> bool:
@@ -128,19 +209,23 @@ func activate_signature(user: PlayerController = null) -> bool:
 		bind_player(user)
 	if not is_instance_valid(player):
 		_bind_player()
-	if not is_instance_valid(player) or perk_slots[0] == null:
+	if not is_instance_valid(player) or card_slots[0] == null:
 		return false
 	if signature_cooldown_left > 0.0:
 		return false
 
-	var deck: PerkDeckData = perk_slots[0]
-	var tier: int = get_deck_tier(deck.deck_id)
-	var radius: float = deck.gadget_radius * (1.0 + 0.25 * float(maxi(tier - 1, 0)))
-	_apply_signature_effect(deck, tier, radius)
-	signature_cooldown_left = maxf(deck.gadget_cooldown * (1.0 - 0.15 * float(tier - 1)), 1.0)
+	var card: CardData = card_slots[0]
+	var entry: SlotEntry = card.get_entry(0)
+	if entry == null or entry.gadget == null:
+		return false
+	var tier: int = get_deck_tier(card.card_id)
+	var gadget_values: Vector2 = _get_gadget_values(card, entry.gadget)
+	if not _apply_signature_effect(entry.gadget.effect_id, tier, gadget_values.y):
+		return false
+	signature_cooldown_left = maxf(gadget_values.x, 1.0)
 	_signature_cooldown_max = signature_cooldown_left
 	signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
-	EventBus.on_gadget_activated.emit(player, deck.deck_id)
+	EventBus.on_gadget_activated.emit(player, card.card_id)
 	return true
 
 
@@ -203,10 +288,85 @@ func purchase_skill_rank(node_id: StringName) -> bool:
 
 func reset_build() -> void:
 	perk_slots = [null, null, null]
+	card_slots = [null, null, null]
+	wildcard_slot = null
+	_wildcard_random_bonus = null
 	purchased_skill_ranks.clear()
 	signature_cooldown_left = 0.0
-	_temporary_modifier_time = 0.0
-	_temporary_stat_modifiers.clear()
+	_temporary_modifiers.clear()
+	_refresh_player_stats()
+
+
+func debug_set_skill_rank(node_id: StringName, rank: int) -> bool:
+	if get_skill_node(node_id) == null:
+		return false
+	purchased_skill_ranks[node_id] = clampi(rank, 0, 2)
+	if int(purchased_skill_ranks[node_id]) == 0:
+		purchased_skill_ranks.erase(node_id)
+	_refresh_player_stats()
+	return true
+
+
+func debug_grant_all_skills() -> void:
+	for skill: SkillNodeData in skill_nodes:
+		if skill != null:
+			purchased_skill_ranks[skill.node_id] = 2
+	_refresh_player_stats()
+
+
+func debug_reset_signature_cooldown() -> void:
+	signature_cooldown_left = 0.0
+	signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
+
+
+func debug_activate_signature() -> bool:
+	return activate_signature(player)
+
+
+func set_debug_seed(seed_value: int) -> void:
+	wildcard_rng.seed = seed_value
+	if wildcard_slot != null:
+		_wildcard_random_bonus = _roll_wildcard_bonus(wildcard_slot)
+		_refresh_player_stats()
+
+
+func claim_legacy_stumble_focus(enemy: Node) -> bool:
+	if enemy == null:
+		return false
+	var frame: int = Engine.get_process_frames()
+	if frame != _legacy_stumble_focus_frame:
+		_legacy_stumble_focus_frame = frame
+		_legacy_stumble_focus_enemy_ids.clear()
+	var enemy_id: int = enemy.get_instance_id()
+	if _legacy_stumble_focus_enemy_ids.has(enemy_id):
+		return false
+	_legacy_stumble_focus_enemy_ids[enemy_id] = true
+	return true
+
+
+func get_active_effects() -> Array[PerkEffect]:
+	return _active_effects.duplicate()
+
+
+func apply_temp_modifier(
+	source_id: StringName, modifier: StatModifier, duration: float, max_stacks: int = 1
+) -> void:
+	if modifier == null or duration <= 0.0:
+		push_warning("Temporary modifiers require a modifier and a positive duration.")
+		return
+	var stack_limit: int = maxi(max_stacks, 1)
+	if _temporary_modifiers.has(source_id):
+		var temporary: Dictionary = _temporary_modifiers[source_id]
+		temporary["stacks"] = mini(int(temporary["stacks"]) + 1, stack_limit)
+		temporary["remaining"] = duration
+		temporary["max_stacks"] = stack_limit
+	else:
+		_temporary_modifiers[source_id] = {
+			"modifier": modifier,
+			"remaining": duration,
+			"stacks": 1,
+			"max_stacks": stack_limit,
+		}
 	_refresh_player_stats()
 
 
@@ -222,59 +382,116 @@ func _bind_player_after_ready() -> void:
 	_refresh_player_stats()
 
 
-func _connect_combat_events() -> void:
-	var connections: Array[Array] = [
-		[EventBus.on_hit_dealt, _on_hit_dealt],
-		[EventBus.on_crit_hit, _on_crit_hit],
-		[EventBus.on_armor_broken, _on_armor_broken],
-		[EventBus.on_enemy_stumbled, _on_enemy_stumbled],
-		[EventBus.on_enemy_fallen, _on_enemy_fallen],
-		[EventBus.on_enemy_killed, _on_enemy_killed],
-		[EventBus.on_damage_taken, _on_damage_taken],
-		[EventBus.on_armor_regen_started, _on_armor_regen_started],
-		[EventBus.on_bullet_time_toggled, _on_bullet_time_toggled],
-		[EventBus.on_dive_or_slide, _on_dive_or_slide],
-		[EventBus.on_vault, _on_vault],
-		[EventBus.on_prop_thrown, _on_prop_thrown],
-	]
-	for connection: Array in connections:
-		var event_signal: Signal = connection[0]
-		var callback: Callable = connection[1]
-		if not event_signal.is_connected(callback):
-			event_signal.connect(callback)
-
-
 func _refresh_player_stats() -> void:
 	var perk_modifiers: Array[StatModifier] = []
 	var skill_modifiers: Array[StatModifier] = []
-	var resolved_deck_tiers: Dictionary = {}
+	var desired_effects: Dictionary = {}
 
-	for slot: int in range(perk_slots.size()):
-		var deck := perk_slots[slot]
-		if deck == null:
+	for slot: int in range(card_slots.size()):
+		var card: CardData = card_slots[slot]
+		if card == null:
 			continue
-		var tier: int = int(resolved_deck_tiers.get(deck.deck_id, 0)) + 1
-		resolved_deck_tiers[deck.deck_id] = tier
-		perk_modifiers.append_array(deck.get_modifiers_for_tier(tier))
+		var entry: SlotEntry = card.get_entry(slot)
+		if entry != null:
+			perk_modifiers.append_array(entry.modifiers)
+			_add_desired_effect(desired_effects, card.card_id, entry.effect)
+
+	var seen_pair_cards: Dictionary = {}
+	for card: CardData in card_slots:
+		if card == null or seen_pair_cards.has(card.card_id):
+			continue
+		seen_pair_cards[card.card_id] = true
+		if card.pair_bonus != null and get_deck_tier(card.card_id) >= 2:
+			perk_modifiers.append_array(card.pair_bonus.modifiers)
+			_add_desired_effect(desired_effects, card.card_id, card.pair_bonus.effect)
+
+	if wildcard_slot != null:
+		perk_modifiers.append_array(wildcard_slot.bonus_modifiers)
+		if _wildcard_random_bonus != null:
+			perk_modifiers.append(_wildcard_random_bonus)
+		perk_modifiers.append_array(wildcard_slot.penalty_modifiers)
+		_add_desired_effect(desired_effects, wildcard_slot.wildcard_id, wildcard_slot.effect)
 
 	for skill: SkillNodeData in skill_nodes:
 		if skill == null:
 			continue
 		var rank := get_skill_rank(skill.node_id)
-		if rank >= 1:
+		if rank == 1 or (rank >= 2 and not skill.ace_replaces_basic):
 			skill_modifiers.append_array(skill.basic_stat_modifiers)
 		if rank >= 2:
 			skill_modifiers.append_array(skill.ace_stat_modifiers)
-	perk_modifiers.append_array(_temporary_stat_modifiers)
+	for source_id: StringName in _temporary_modifiers:
+		var temporary: Dictionary = _temporary_modifiers[source_id]
+		var modifier: StatModifier = temporary["modifier"]
+		for _stack: int in range(int(temporary["stacks"])):
+			perk_modifiers.append(modifier)
 
 	if is_instance_valid(player_stats):
 		player_stats.set_build_modifiers(perk_modifiers, skill_modifiers)
+	_reconcile_effects(desired_effects)
 	build_changed.emit()
 
 
-func _apply_signature_effect(deck: PerkDeckData, tier: int, radius: float) -> void:
+func _add_desired_effect(
+	desired_effects: Dictionary, source_id: StringName, effect: PerkEffect
+) -> void:
+	if effect != null:
+		var key: StringName = StringName("%s:%s" % [source_id, effect.effect_id])
+		desired_effects[key] = effect
+
+
+func _reconcile_effects(desired_effects: Dictionary) -> void:
+	if _perk_context == null:
+		_perk_context = PerkContext.new(player, player_stats, self)
+	else:
+		_perk_context.player = player
+		_perk_context.player_stats = player_stats
+
+	for key: StringName in _effects_by_key.keys():
+		if not desired_effects.has(key):
+			var removed: PerkEffect = _effects_by_key[key]
+			removed.deactivate()
+			_effects_by_key.erase(key)
+
+	for key: StringName in desired_effects:
+		if _effects_by_key.has(key):
+			continue
+		var effect: PerkEffect = (desired_effects[key] as PerkEffect).duplicate(true) as PerkEffect
+		effect.activate(_perk_context)
+		_effects_by_key[key] = effect
+
+	_active_effects.clear()
+	for effect: PerkEffect in _effects_by_key.values():
+		_active_effects.append(effect)
+
+
+func _get_gadget_values(card: CardData, gadget: GadgetDef) -> Vector2:
+	var modifiers: Array[StatModifier] = []
+	for slot: int in range(1, card_slots.size()):
+		if card_slots[slot] != null and card_slots[slot].card_id == card.card_id:
+			var entry: SlotEntry = card.get_entry(slot)
+			if entry != null:
+				modifiers.append_array(entry.gadget_modifiers)
+	var cooldown: float = StatModifier.apply_to_value(
+		&"gadget_cooldown_multiplier", gadget.cooldown, modifiers
+	)
+	var radius: float = StatModifier.apply_to_value(&"gadget_radius_multiplier", gadget.radius, modifiers)
+	return Vector2(cooldown, radius)
+
+
+func _roll_wildcard_bonus(wildcard: WildcardData) -> StatModifier:
+	var valid_options: Array[StatModifier] = []
+	for modifier: StatModifier in wildcard.random_bonus_options:
+		if modifier != null:
+			valid_options.append(modifier)
+	if valid_options.is_empty():
+		return null
+	return valid_options[wildcard_rng.randi_range(0, valid_options.size() - 1)]
+
+
+func _apply_signature_effect(effect_id: StringName, tier: int, radius: float) -> bool:
 	var enemies := _get_enemies_in_radius(radius)
-	match deck.signature_effect:
+	match effect_id:
 		&"momentum_dash":
 			var direction: Vector3 = -player.global_transform.basis.z
 			player.velocity.x += direction.x * (5.0 + float(tier))
@@ -331,6 +548,10 @@ func _apply_signature_effect(deck: PerkDeckData, tier: int, radius: float) -> vo
 			_apply_temporary_modifier(
 				_make_modifier({"dodge_chance": 0.12, "crit_chance": 0.08}), 2.0 + float(tier)
 			)
+		_:
+			push_warning("Unsupported signature gadget effect: %s" % effect_id)
+			return false
+	return true
 
 
 func _get_enemies_in_radius(radius: float) -> Array[BaseEnemy]:
@@ -381,9 +602,8 @@ func _restore_player_armor(amount: float) -> void:
 
 
 func _apply_temporary_modifier(modifier: StatModifier, duration: float) -> void:
-	_temporary_stat_modifiers = [modifier]
-	_temporary_modifier_time = duration
-	_refresh_player_stats()
+	_temporary_modifier_sequence += 1
+	apply_temp_modifier(StringName("legacy_temp_%d" % _temporary_modifier_sequence), modifier, duration)
 
 
 func _restore_focus(amount: float) -> void:
@@ -392,175 +612,6 @@ func _restore_focus(amount: float) -> void:
 	var bullet_time := player.get_node_or_null("Component/BulletTime") as BulletTime
 	if bullet_time != null:
 		bullet_time.add_focus(amount)
-
-
-func _on_hit_dealt(attacker: Node, target: Node, _damage: float) -> void:
-	if attacker != player or target == null:
-		return
-	if get_deck_tier(&"DECK_06") > 0 and target is BaseEnemy:
-		target.set_meta(LINK_META, Time.get_ticks_msec() + 8000)
-	if target.has_meta(LINK_META) and int(target.get_meta(LINK_META)) >= Time.get_ticks_msec():
-		var target_health := _find_health(target)
-		if target_health != null:
-			target_health.take_damage_with_info(DamageInfo.new(3.0, player, "linked"))
-		if get_deck_tier(&"DECK_06") >= 2:
-			_restore_focus(1.0)
-
-
-func _on_crit_hit(attacker: Node, target: Node, _damage: float) -> void:
-	if attacker != player:
-		return
-	if get_deck_tier(&"DECK_03") > 0:
-		_restore_player_armor(2.0 + get_deck_tier(&"DECK_03"))
-	if get_deck_tier(&"DECK_09") > 0:
-		_restore_focus(1.0)
-	if get_deck_tier(&"DECK_02") >= 3 and target is BaseEnemy:
-		_restore_focus(2.0)
-		var enemy := target as BaseEnemy
-		if enemy is NormalEnemy:
-			(enemy as NormalEnemy).stumble_cooldown_left = maxf(
-				(enemy as NormalEnemy).stumble_cooldown_left - 0.25, 0.0
-			)
-		if enemy.morale != null:
-			enemy.morale.shock = clampf(enemy.morale.shock + 0.1, 0.0, 1.0)
-	if target is BaseEnemy and (target as BaseEnemy).is_broken():
-		if get_deck_tier(&"DECK_02") > 0:
-			_restore_focus(2.0)
-
-
-func _on_armor_broken(target: Node, attacker: Node) -> void:
-	if attacker != player:
-		return
-	if get_deck_tier(&"DECK_11") > 0 and target is BaseEnemy:
-		_apply_enemy_suppression(target as BaseEnemy, 0.25)
-		if get_deck_tier(&"DECK_11") >= 3:
-			_damage_enemy(target as BaseEnemy, 10.0, 4.0)
-	if get_deck_tier(&"DECK_04") > 0:
-		_restore_player_armor(4.0)
-	if get_deck_tier(&"DECK_11") >= 3:
-		_restore_player_armor(4.0)
-
-
-func _on_enemy_stumbled(enemy: Node, attacker: Node) -> void:
-	if attacker != player:
-		return
-	if get_deck_tier(&"DECK_03") > 0:
-		_restore_player_armor(3.0)
-	if (
-		get_deck_tier(&"DECK_07") > 0
-		or get_deck_tier(&"DECK_10") > 0
-		or get_deck_tier(&"DECK_12") >= 2
-	):
-		_restore_focus(2.0)
-	if get_deck_tier(&"DECK_06") >= 2 and enemy is BaseEnemy:
-		for nearby: BaseEnemy in _get_enemies_in_radius(6.0):
-			if nearby != enemy:
-				_apply_enemy_suppression(nearby, 0.12)
-	if get_deck_tier(&"DECK_13") > 0 and enemy is BaseEnemy and (enemy as BaseEnemy).is_broken():
-		_apply_temporary_modifier(
-			_make_modifier({"damage_modifier": 0.08 * float(get_deck_tier(&"DECK_13"))}), 2.0
-		)
-
-
-func _on_enemy_fallen(enemy: Node, attacker: Node) -> void:
-	if attacker != player or not enemy is BaseEnemy:
-		return
-	var fallen_enemy := enemy as BaseEnemy
-	if get_deck_tier(&"DECK_10") >= 3:
-		for nearby: BaseEnemy in _get_enemies_in_radius(6.0):
-			if nearby != fallen_enemy:
-				_apply_enemy_suppression(nearby, 0.2)
-				_damage_enemy(nearby, 10.0, 0.75)
-	if get_deck_tier(&"DECK_07") >= 3:
-		for nearby: BaseEnemy in _get_enemies_in_radius(5.0):
-			if nearby != fallen_enemy:
-				_damage_enemy(nearby, 10.0, 0.75)
-
-
-func _on_enemy_killed(enemy: Node, attacker: Node) -> void:
-	if attacker != player:
-		return
-	if get_deck_tier(&"DECK_13") > 0:
-		_restore_focus(5.0 + float(get_deck_tier(&"DECK_13")) * 2.0)
-		_restore_player_armor(3.0)
-	if get_deck_tier(&"DECK_06") >= 3:
-		_restore_focus(4.0)
-	if get_deck_tier(&"DECK_13") >= 2:
-		for nearby: BaseEnemy in _get_enemies_in_radius(6.0):
-			if nearby != enemy:
-				_apply_enemy_suppression(nearby, 0.2)
-	if get_deck_tier(&"DECK_06") >= 3 and enemy != null:
-		for nearby: BaseEnemy in _get_enemies_in_radius(6.0):
-			if nearby != enemy:
-				_apply_enemy_suppression(nearby, 0.2)
-
-
-func _on_damage_taken(target: Node, damage: float, _armor_damage: float) -> void:
-	if target != player:
-		return
-	var grit_tier: int = get_deck_tier(&"DECK_08")
-	if grit_tier > 0:
-		for enemy: BaseEnemy in _get_enemies_in_radius(3.0):
-			_apply_enemy_suppression(enemy, 0.08)
-	if grit_tier >= 2 and damage >= 20.0:
-		player.increase_tiredness(-3.0 * float(grit_tier))
-	if grit_tier >= 3 and damage >= 35.0:
-		_apply_temporary_modifier(_make_modifier({"crit_chance": 0.05}), 2.0)
-
-
-func _on_armor_regen_started(target: Node) -> void:
-	if target == player and get_deck_tier(&"DECK_03") >= 3:
-		_apply_temporary_modifier(_make_modifier({"damage_modifier": 0.08}), 3.0)
-
-
-func _on_bullet_time_toggled(user: Node, active: bool) -> void:
-	if user != player or active or get_deck_tier(&"DECK_12") == 0:
-		return
-	for enemy: BaseEnemy in _get_enemies_in_radius(8.0):
-		_apply_enemy_suppression(enemy, 0.25)
-	_restore_focus(3.0 * float(get_deck_tier(&"DECK_12")))
-
-
-func _on_dive_or_slide(user: Node) -> void:
-	if user != player:
-		return
-	var momentum_tier: int = get_deck_tier(&"DECK_00")
-	if momentum_tier > 0:
-		_restore_focus(2.0)
-		if momentum_tier >= 2:
-			player.increase_tiredness(-5.0)
-		EventBus.on_objective_tick.emit(player, null)
-		if momentum_tier >= 3:
-			_apply_temporary_modifier(
-				_make_modifier({"crit_chance": 0.05, "movement_speed": 0.05}), 2.0
-			)
-	var breacher_tier: int = get_deck_tier(&"DECK_07")
-	if breacher_tier > 0:
-		for enemy: BaseEnemy in _get_enemies_in_radius(2.5):
-			_damage_enemy(enemy, 10.0 + 5.0 * float(breacher_tier), 1.5)
-
-
-func _on_vault(user: Node) -> void:
-	if user == player and get_deck_tier(&"DECK_00") > 0:
-		_restore_focus(2.0)
-
-
-func _on_prop_thrown(user: Node, _prop: Node) -> void:
-	if user == player and get_deck_tier(&"DECK_06") > 0:
-		for enemy: BaseEnemy in _get_enemies_in_radius(6.0):
-			_apply_enemy_suppression(enemy, 0.15)
-
-
-func _find_health(target: Node) -> HealthComponent:
-	var current: Node = target
-	while current != null:
-		if current is HealthComponent:
-			return current as HealthComponent
-		var health := current.get_node_or_null("HealthComponent") as HealthComponent
-		if health != null:
-			return health
-		current = current.get_parent()
-	return null
 
 
 func _has_basic_skill_in_tier(branch: SkillNodeData.Branch, tier: int) -> bool:
@@ -788,6 +839,102 @@ func _make_deck_roster() -> Array[PerkDeckData]:
 	decks.append(deck)
 
 	return decks
+
+
+func _cards_from_legacy_decks(decks: Array[PerkDeckData]) -> Array[CardData]:
+	var result: Array[CardData] = []
+	for deck: PerkDeckData in decks:
+		if deck == null:
+			continue
+		var card := CardData.new()
+		card.card_id = deck.deck_id
+		card.display_name = deck.display_name
+		card.arcana_tag = deck.archetype_tag
+		card.role_summary = deck.role_summary
+		for slot: int in range(3):
+			var entry := SlotEntry.new()
+			entry.role = slot as SlotEntry.Role
+			entry.summary = deck.get_tier_summary(slot + 1)
+			entry.modifiers.assign(deck.get_modifiers_for_tier(slot + 1))
+			card.slot_entries.append(entry)
+		var identity: SlotEntry = card.get_entry(0)
+		identity.gadget = GadgetDef.new()
+		identity.gadget.gadget_name = deck.signature_gadget_name
+		identity.gadget.effect_id = deck.signature_effect
+		identity.gadget.cooldown = deck.gadget_cooldown
+		identity.gadget.radius = deck.gadget_radius
+		identity.gadget.scene = deck.role_gadget_scene
+		var support: SlotEntry = card.get_entry(1)
+		support.gadget_modifiers.append(
+			_make_modifier(
+				{}, {&"gadget_cooldown_multiplier": 0.85, &"gadget_radius_multiplier": 1.25}
+			)
+		)
+		var payoff: SlotEntry = card.get_entry(2)
+		payoff.gadget_modifiers.append(
+			_make_modifier(
+				{}, {&"gadget_cooldown_multiplier": 0.8235294, &"gadget_radius_multiplier": 1.2}
+			)
+		)
+		card.pair_bonus = null
+		var deck_effect: PerkEffect = _make_deck_effect(deck.deck_id)
+		if deck_effect != null:
+			for slot: int in range(3):
+				card.get_entry(slot).effect = deck_effect
+		result.append(card)
+	return result
+
+
+func _make_deck_effect(deck_id: StringName) -> PerkEffect:
+	var effect: PerkEffect
+	match deck_id:
+		&"DECK_03":
+			effect = RegenAcceleratorEffect.new()
+		&"DECK_09":
+			effect = PhantomSlipEffect.new()
+		&"DECK_13":
+			effect = ExecutionReaverEffect.new()
+		_:
+			effect = LEGACY_DECK_EFFECT_SCRIPT.new() as PerkEffect
+			effect.set(&"deck_id", deck_id)
+	effect.effect_id = deck_id
+	effect.internal_cooldown = 0.1
+	return effect
+
+
+func _make_demo_wildcards() -> Array[WildcardData]:
+	var result: Array[WildcardData] = []
+	var wildcard := WildcardData.new()
+	wildcard.wildcard_id = &"wildcard_overclock"
+	wildcard.display_name = "Overclock"
+	wildcard.summary = "Deal more damage and gain a random boost, but take more damage."
+	wildcard.bonus_modifiers.append(_make_modifier({"damage_modifier": 0.1}))
+	wildcard.random_bonus_options.append(_make_modifier({"movement_speed": 0.05}))
+	wildcard.random_bonus_options.append(_make_modifier({"crit_chance": 0.03}))
+	wildcard.random_bonus_options.append(_make_modifier({"reload_speed": 0.05}))
+	wildcard.penalty_modifiers.append(_make_modifier({"damage_reduction": -0.05}))
+	result.append(wildcard)
+
+	wildcard = WildcardData.new()
+	wildcard.wildcard_id = &"wildcard_fortified"
+	wildcard.display_name = "Fortified"
+	wildcard.summary = "Gain armor and a random boost at the cost of movement speed."
+	wildcard.bonus_modifiers.append(_make_modifier({"max_armor": 20.0}))
+	wildcard.random_bonus_options.append(_make_modifier({"damage_reduction": 0.03}))
+	wildcard.random_bonus_options.append(_make_modifier({"armor_regeneration_rate": 1.0}))
+	wildcard.penalty_modifiers.append(_make_modifier({"movement_speed": -0.08}))
+	result.append(wildcard)
+
+	wildcard = WildcardData.new()
+	wildcard.wildcard_id = &"wildcard_focus"
+	wildcard.display_name = "Focused"
+	wildcard.summary = "Improve critical chance and gain a random boost, but reduce armor recovery."
+	wildcard.bonus_modifiers.append(_make_modifier({"crit_chance": 0.05}))
+	wildcard.random_bonus_options.append(_make_modifier({"damage_modifier": 0.05}))
+	wildcard.random_bonus_options.append(_make_modifier({"recoil_stability": 0.05}))
+	wildcard.penalty_modifiers.append(_make_modifier({"armor_regeneration_rate": -1.0}))
+	result.append(wildcard)
+	return result
 
 
 func _make_demo_skills() -> Array[SkillNodeData]:

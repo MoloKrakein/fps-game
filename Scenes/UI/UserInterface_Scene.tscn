@@ -8,6 +8,7 @@
 [ext_resource type="FontFile" uid="uid://n4l4ux5ylwuv" path="res://Art/UI/fonts/ibm plex mono/IBMPlexMono-Regular.ttf" id="6_a3ewi"]
 [ext_resource type="PackedScene" uid="uid://c60g3sobumipj" path="res://_Assets/UI/ammo_ui_scene.tscn" id="7_ksybn"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/BuildMenu_Scene.tscn" id="8_build_menu"]
+[ext_resource type="Script" path="res://_Assets/UI/DebugBuildMenu.gd" id="9_debug_build_menu"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_o08ba"]
 texture = ExtResource("3_p2qy6")
@@ -210,5 +211,15 @@ offset_transform_enabled = true
 offset_transform_position = Vector2(0, -6.36)
 
 [node name="BuildMenu" parent="." unique_id=1024368858 instance=ExtResource("8_build_menu")]
+
+[node name="DebugBuildMenu" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("9_debug_build_menu")
 
 [editable path="AmmoContainer/Control2"]
