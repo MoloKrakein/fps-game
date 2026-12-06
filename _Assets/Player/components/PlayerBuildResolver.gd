@@ -18,7 +18,6 @@ const LEGACY_DECK_EFFECT_SCRIPT: Script = preload(
 @export var cards: Array[CardData] = []
 @export var wildcards: Array[WildcardData] = []
 
-var perk_slots: Array[PerkDeckData] = [null, null, null]
 var card_slots: Array[CardData] = [null, null, null]
 var wildcard_slot: WildcardData
 var _wildcard_random_bonus: StatModifier
@@ -40,12 +39,15 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group(&"player_build_resolver")
-	if perk_decks.is_empty():
-		perk_decks = _make_deck_roster()
 	if cards.is_empty():
-		cards = _cards_from_legacy_decks(perk_decks)
+		cards = _load_card_resources()
+		if cards.is_empty():
+			perk_decks = _make_deck_roster()
+			cards = _cards_from_legacy_decks(perk_decks)
 	if skill_nodes.is_empty():
-		skill_nodes = _make_demo_skills()
+		skill_nodes = _load_skill_resources()
+		if skill_nodes.is_empty():
+			skill_nodes = _make_demo_skills()
 	if wildcards.is_empty():
 		wildcards = _make_demo_wildcards()
 	wildcard_rng.randomize()
@@ -88,29 +90,6 @@ func bind_player(new_player: PlayerController) -> void:
 	_refresh_player_stats()
 
 
-# LEGACY: keeps the existing BuildMenu and external callers working during migration.
-func select_perk(slot: int, deck_id: StringName) -> bool:
-	if slot < 0 or slot >= perk_slots.size():
-		return false
-	var deck := get_deck(deck_id)
-	var card := get_card(deck_id)
-	if deck == null or card == null:
-		return false
-	perk_slots[slot] = deck
-	card_slots[slot] = card
-	_refresh_player_stats()
-	return true
-
-
-# LEGACY: card slots are the source of truth; this method mirrors their state.
-func clear_perk_slot(slot: int) -> void:
-	if slot < 0 or slot >= perk_slots.size():
-		return
-	perk_slots[slot] = null
-	card_slots[slot] = null
-	_refresh_player_stats()
-
-
 func select_card(slot: int, card_id: StringName) -> bool:
 	if slot < 0 or slot >= card_slots.size():
 		return false
@@ -118,7 +97,6 @@ func select_card(slot: int, card_id: StringName) -> bool:
 	if card == null:
 		return false
 	card_slots[slot] = card
-	perk_slots[slot] = get_deck(card_id)
 	_refresh_player_stats()
 	return true
 
@@ -127,7 +105,6 @@ func clear_card_slot(slot: int) -> void:
 	if slot < 0 or slot >= card_slots.size():
 		return
 	card_slots[slot] = null
-	perk_slots[slot] = null
 	_refresh_player_stats()
 
 
@@ -164,31 +141,55 @@ func get_card(card_id: StringName) -> CardData:
 	return null
 
 
-# LEGACY: use card_slots for new code.
-func get_slot_deck(slot: int) -> PerkDeckData:
-	if slot < 0 or slot >= perk_slots.size():
-		return null
-	return perk_slots[slot]
+func _load_card_resources() -> Array[CardData]:
+	var loaded: Array[CardData] = []
+	var directory := DirAccess.open("res://Resources/Cards")
+	if directory == null:
+		return loaded
+	directory.list_dir_begin()
+	var file_name: String = directory.get_next()
+	while not file_name.is_empty():
+		if not directory.current_is_dir() and file_name.ends_with(".tres"):
+			var resource: Resource = load("res://Resources/Cards/%s" % file_name)
+			var card: CardData = resource as CardData
+			if card != null:
+				loaded.append(card)
+		file_name = directory.get_next()
+	directory.list_dir_end()
+	loaded.sort_custom(
+		func(a: CardData, b: CardData) -> bool:
+			return String(a.card_id) < String(b.card_id)
+	)
+	return loaded
 
 
-# LEGACY: old perk event handlers use tier counts; tiers now count card copies.
+func _load_skill_resources() -> Array[SkillNodeData]:
+	var loaded: Array[SkillNodeData] = []
+	var directory := DirAccess.open("res://Resources/Skills")
+	if directory == null:
+		return loaded
+	directory.list_dir_begin()
+	var file_name: String = directory.get_next()
+	while not file_name.is_empty():
+		if not directory.current_is_dir() and file_name.ends_with(".tres"):
+			var resource: Resource = load("res://Resources/Skills/%s" % file_name)
+			var skill: SkillNodeData = resource as SkillNodeData
+			if skill != null:
+				loaded.append(skill)
+		file_name = directory.get_next()
+	directory.list_dir_end()
+	loaded.sort_custom(
+		func(a: SkillNodeData, b: SkillNodeData) -> bool:
+			return String(a.node_id) < String(b.node_id)
+	)
+	return loaded
+
+
+# Card copy count is retained for UI and pair bonus checks.
 func get_deck_tier(deck_id: StringName) -> int:
 	var tier := 0
 	for card: CardData in card_slots:
 		if card != null and card.card_id == deck_id:
-			tier += 1
-	return tier
-
-
-# LEGACY: use card_slots to inspect a selected card's position.
-func get_slot_tier(slot: int) -> int:
-	var card: CardData = card_slots[slot] if slot >= 0 and slot < card_slots.size() else null
-	if card == null:
-		return 0
-	var tier := 0
-	for index: int in range(slot + 1):
-		var earlier_card: CardData = card_slots[index]
-		if earlier_card != null and earlier_card.card_id == card.card_id:
 			tier += 1
 	return tier
 
@@ -288,7 +289,6 @@ func purchase_skill_rank(node_id: StringName) -> bool:
 
 
 func reset_build() -> void:
-	perk_slots = [null, null, null]
 	card_slots = [null, null, null]
 	wildcard_slot = null
 	_wildcard_random_bonus = null
@@ -396,7 +396,7 @@ func _refresh_player_stats() -> void:
 		var entry: SlotEntry = card.get_entry(slot)
 		if entry != null:
 			perk_modifiers.append_array(entry.modifiers)
-			_add_desired_effect(desired_effects, card.card_id, entry.effect)
+			_add_desired_effect(desired_effects, card.card_id, slot, entry.effect)
 
 	var seen_pair_cards: Dictionary = {}
 	for card: CardData in card_slots:
@@ -405,14 +405,14 @@ func _refresh_player_stats() -> void:
 		seen_pair_cards[card.card_id] = true
 		if card.pair_bonus != null and get_deck_tier(card.card_id) >= 2:
 			perk_modifiers.append_array(card.pair_bonus.modifiers)
-			_add_desired_effect(desired_effects, card.card_id, card.pair_bonus.effect)
+			_add_desired_effect(desired_effects, card.card_id, -1, card.pair_bonus.effect)
 
 	if wildcard_slot != null:
 		perk_modifiers.append_array(wildcard_slot.bonus_modifiers)
 		if _wildcard_random_bonus != null:
 			perk_modifiers.append(_wildcard_random_bonus)
 		perk_modifiers.append_array(wildcard_slot.penalty_modifiers)
-		_add_desired_effect(desired_effects, wildcard_slot.wildcard_id, wildcard_slot.effect)
+		_add_desired_effect(desired_effects, wildcard_slot.wildcard_id, -1, wildcard_slot.effect)
 
 	for skill: SkillNodeData in skill_nodes:
 		if skill == null:
@@ -448,10 +448,12 @@ func _flush_queued_refresh() -> void:
 
 
 func _add_desired_effect(
-	desired_effects: Dictionary, source_id: StringName, effect: PerkEffect
+	desired_effects: Dictionary, source_id: StringName, slot_index: int, effect: PerkEffect
 ) -> void:
 	if effect != null:
-		var key: StringName = StringName("%s:%s" % [source_id, effect.effect_id])
+		var key: StringName = StringName(
+			"%s:%d:%s" % [source_id, slot_index, effect.effect_id]
+		)
 		desired_effects[key] = effect
 
 
@@ -472,6 +474,11 @@ func _reconcile_effects(desired_effects: Dictionary) -> void:
 		if _effects_by_key.has(key):
 			continue
 		var effect: PerkEffect = (desired_effects[key] as PerkEffect).duplicate(true) as PerkEffect
+		var key_parts: PackedStringArray = String(key).split(":")
+		if key_parts.size() >= 2:
+			var slot_index: int = key_parts[1].to_int()
+			if slot_index >= 0 and "slot_index" in effect:
+				effect.set(&"slot_index", slot_index)
 		effect.activate(_perk_context)
 		_effects_by_key[key] = effect
 
@@ -783,7 +790,7 @@ func _make_deck_roster() -> Array[PerkDeckData]:
 
 	deck = _make_deck(&"DECK_09", "Flank & Swiftness Crit", "Phantom Slip", &"phantom_slip")
 	deck.tier_1_modifiers.append(
-		_make_modifier({}, {}, [&"dodge_enabled", &"crit_swiftness_enabled", &"phantom_slip"])
+		_make_modifier({"dodge_chance": 0.10}, {}, [&"crit_swiftness_enabled", &"phantom_slip"])
 	)
 	deck.tier_2_modifiers.append(
 		_make_modifier({"spread_multiplier": 0.9}, {}, [&"flank_awareness_break"])
@@ -858,13 +865,34 @@ func _make_deck_roster() -> Array[PerkDeckData]:
 
 func _cards_from_legacy_decks(decks: Array[PerkDeckData]) -> Array[CardData]:
 	var result: Array[CardData] = []
+	var major_arcana: Dictionary = {
+		&"DECK_00": ["The Fool", "0 - The Fool"],
+		&"DECK_01": ["The Magician", "I - The Magician"],
+		&"DECK_02": ["The High Priestess", "II - The High Priestess"],
+		&"DECK_03": ["The Empress", "III - The Empress"],
+		&"DECK_04": ["The Emperor", "IV - The Emperor"],
+		&"DECK_05": ["The Hierophant", "V - The Hierophant"],
+		&"DECK_06": ["The Lovers", "VI - The Lovers"],
+		&"DECK_07": ["The Chariot", "VII - The Chariot"],
+		&"DECK_08": ["Strength", "VIII - Strength"],
+		&"DECK_09": ["The Hermit", "IX - The Hermit"],
+		&"DECK_10": ["Wheel of Fortune", "X - Wheel of Fortune"],
+		&"DECK_11": ["Justice", "XI - Justice"],
+		&"DECK_12": ["The Hanged Man", "XII - The Hanged Man"],
+		&"DECK_13": ["Death", "XIII - Death"],
+	}
 	for deck: PerkDeckData in decks:
 		if deck == null:
 			continue
 		var card := CardData.new()
 		card.card_id = deck.deck_id
-		card.display_name = deck.display_name
-		card.arcana_tag = deck.archetype_tag
+		if major_arcana.has(deck.deck_id):
+			var arcana: Array = major_arcana[deck.deck_id]
+			card.display_name = String(arcana[0])
+			card.arcana_tag = String(arcana[1])
+		else:
+			card.display_name = deck.display_name
+			card.arcana_tag = deck.archetype_tag
 		card.role_summary = deck.role_summary
 		for slot: int in range(3):
 			var entry := SlotEntry.new()
@@ -913,7 +941,32 @@ func _make_deck_effect(deck_id: StringName) -> PerkEffect:
 			effect = LEGACY_DECK_EFFECT_SCRIPT.new() as PerkEffect
 			effect.set(&"deck_id", deck_id)
 	effect.effect_id = deck_id
-	effect.internal_cooldown = 0.1
+	effect.internal_cooldown = 0.5
+	match deck_id:
+		&"DECK_01":
+			effect.effect_traits = {&"is_manual_cycle": 1.0, &"handling": 0.5}
+		&"DECK_02":
+			effect.effect_traits = {&"shot_weight": 0.7, &"penetration": 0.6}
+		&"DECK_03":
+			effect.effect_traits = {&"magazine": 0.7}
+		&"DECK_04":
+			effect.effect_traits = {&"handling": 0.8}
+		&"DECK_05":
+			effect.effect_traits = {&"cadence": 0.5}
+		&"DECK_06":
+			effect.effect_traits = {&"shot_weight": 0.6}
+		&"DECK_07":
+			effect.effect_traits = {&"handling": 0.4, &"cadence": 0.3}
+		&"DECK_08":
+			effect.effect_traits = {&"handling": 0.7}
+		&"DECK_09":
+			effect.effect_traits = {&"cadence": 0.2, &"shot_weight": 0.3}
+		&"DECK_10":
+			effect.effect_traits = {&"shot_weight": 0.5}
+		&"DECK_11":
+			effect.effect_traits = {&"penetration": 0.7}
+		&"DECK_12":
+			effect.effect_traits = {&"cadence": 0.4}
 	return effect
 
 
@@ -956,6 +1009,12 @@ func _make_demo_skills() -> Array[SkillNodeData]:
 	var result: Array[SkillNodeData] = []
 	var titles: Array = [
 		[
+			["Recoil Discipline", "Quick Cycling"],
+			["Weapon Handling", "Reload Rhythm"],
+			["Measured Trigger", "Handling Mastery"],
+			["Melee Edge", "Precision Strike"],
+		],
+		[
 			["Kinetic Conditioning", "Swiftness Training"],
 			["Evasive Footwork", "Efficient Sprint"],
 			["Fluid Handling", "Concentrated Aim"],
@@ -976,6 +1035,7 @@ func _make_demo_skills() -> Array[SkillNodeData]:
 	]
 	var descriptions: Array = [
 		[
+			"Improves weapon handling and recoil.",
 			"Improves stamina efficiency and loadout swiftness.",
 			"Improves armor sustain and impact response.",
 			"Improves objective utility and combat recovery.",
@@ -984,19 +1044,22 @@ func _make_demo_skills() -> Array[SkillNodeData]:
 			"Gain an additional stat bonus when this node is Aced.",
 			"Gain an additional stat bonus when this node is Aced.",
 			"Gain an additional stat bonus when this node is Aced.",
+			"Gain an additional stat bonus when this node is Aced.",
 		],
 		[
+			"Builds on lower-tier weapon and melee tuning.",
 			"Builds on lower-tier mobility and handling.",
 			"Builds on lower-tier armor and stagger tuning.",
 			"Builds on lower-tier fieldcraft utility.",
 		],
 		[
-			"Tier 4 specialization node.",
-			"Tier 4 specialization node.",
+			"Tier 4 Swords specialization node.",
+			"Tier 4 Wands specialization node.",
+			"Tier 4 Pentacles specialization node.",
 			"Tier 4 specialization node.",
 		],
 	]
-	for branch: int in range(3):
+	for branch: int in range(4):
 		for tier: int in range(4):
 			for choice: int in range(SKILLS_PER_TIER):
 				var node_id := StringName("skill_%d_%d_%d" % [branch, tier + 1, choice + 1])
@@ -1008,7 +1071,7 @@ func _make_demo_skills() -> Array[SkillNodeData]:
 				skill.basic_point_cost = 1
 				skill.ace_point_cost = 2
 				skill.description = descriptions[min(tier, descriptions.size() - 1)][branch]
-				if branch == SkillNodeData.Branch.AGILITY and tier == 3 and choice == 0:
+				if branch == SkillNodeData.Branch.WANDS and tier == 3 and choice == 0:
 					skill.description = (
 						"Manual-cycle weapons automatically chamber their next round when switched away."
 					)
@@ -1022,7 +1085,26 @@ func _skill_modifier(branch: int, tier: int, choice: int, ace: bool) -> StatModi
 	var modifier := StatModifier.new()
 	var scale: float = 1.5 if ace else 1.0
 	match branch:
-		SkillNodeData.Branch.AGILITY:
+		SkillNodeData.Branch.SWORDS:
+			match tier:
+				1:
+					if choice == 0:
+						modifier.multipliers[&"recoil_stability"] = 0.95 if not ace else 0.85
+					else:
+						modifier.flat_modifiers[&"reload_speed"] = 0.05 * scale
+				2:
+					if choice == 0:
+						modifier.flat_modifiers[&"weapon_handling"] = 0.08 * scale
+					else:
+						modifier.multipliers[&"spread_multiplier"] = 0.95 if not ace else 0.85
+				3:
+					modifier.multipliers[&"recoil_multiplier"] = 0.95 if not ace else 0.85
+					if choice == 1:
+						modifier.flat_modifiers[&"melee_damage_modifier"] = 0.08 * scale
+				4:
+					modifier.flat_modifiers[&"melee_speed"] = 0.05 * scale
+					modifier.flat_modifiers[&"melee_reach"] = 0.05 * scale
+		SkillNodeData.Branch.WANDS:
 			match tier:
 				1:
 					if choice == 0:
@@ -1032,7 +1114,6 @@ func _skill_modifier(branch: int, tier: int, choice: int, ace: bool) -> StatModi
 				2:
 					if choice == 0:
 						modifier.flat_modifiers[&"dodge_chance"] = 0.04 * scale
-						modifier.rule_flags.append(&"dodge_enabled")
 					else:
 						modifier.multipliers[&"reload_speed"] = 0.95 if not ace else 0.85
 				3:
@@ -1043,11 +1124,11 @@ func _skill_modifier(branch: int, tier: int, choice: int, ace: bool) -> StatModi
 						modifier.multipliers[&"recoil_stability"] = 0.95 if not ace else 0.85
 				4:
 					if choice == 0:
-						modifier.rule_flags.append_array([&"agility_overdrive", &"quickdraw_cycle"])
+						modifier.flat_modifiers[&"dodge_chance"] = 0.05 * scale
 					else:
-						modifier.rule_flags.append(&"mobile_crit")
+						modifier.flat_modifiers[&"crit_chance"] = 0.03 * scale
 					modifier.flat_modifiers[&"movement_speed"] = 0.05 * scale
-		SkillNodeData.Branch.ARMOR:
+		SkillNodeData.Branch.PENTACLES:
 			match tier:
 				1:
 					if choice == 0:
@@ -1069,7 +1150,7 @@ func _skill_modifier(branch: int, tier: int, choice: int, ace: bool) -> StatModi
 						modifier.flat_modifiers[&"damage_mitigation"] = 0.03 * scale
 					else:
 						modifier.multipliers[&"fall_damage_scale"] = 0.9 if not ace else 0.75
-		SkillNodeData.Branch.FIELDCRAFT:
+		SkillNodeData.Branch.CUPS:
 			match tier:
 				1:
 					if choice == 0:

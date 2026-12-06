@@ -98,6 +98,9 @@ func _process(delta: float) -> void:
 	if _weapon == null or _weapon.current_weapon_model == null:
 		amount = 0.0
 		return
+	if _weapon.melee.phase != WeaponMelee.Phase.NONE:
+		amount = 0.0
+		return
 
 	var model: Node3D = _weapon.current_weapon_model
 	_aim_scale = lerpf(_aim_scale, ads_strength if _weapon.is_aiming else 1.0, 1.0 - exp(-12.0 * delta))

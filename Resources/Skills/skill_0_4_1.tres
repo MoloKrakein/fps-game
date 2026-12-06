@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillNodeData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+
+[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
+flat_modifiers = {
+&"melee_speed": 0.05,
+&"melee_reach": 0.05
+}
+[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
+flat_modifiers = {
+&"melee_speed": 0.07500000000000001,
+&"melee_reach": 0.07500000000000001
+}
+
+[resource]
+script = ExtResource("skill_script")
+node_id = &"skill_0_4_1"
+display_name = "Melee Edge"
+branch = 0
+tier = 4
+basic_point_cost = 1
+ace_point_cost = 2
+description = "Improves weapon handling and recoil."
+basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
+ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
+ace_replaces_basic = false

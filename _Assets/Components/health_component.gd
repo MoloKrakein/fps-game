@@ -30,6 +30,11 @@ var _armor_regen_event_sent: bool = false
 func take_damage_with_info(info: DamageInfo) -> void:
 	if not is_alive:
 		return
+	if info.is_execution:
+		current_health = 0.0
+		health_changed.emit(current_health, max_health)
+		_handle_death()
+		return
 	var final_damage: float = maxf(info.raw_damage, 0.0)
 	var armor_before_damage: float = current_armor
 
@@ -42,6 +47,7 @@ func take_damage_with_info(info: DamageInfo) -> void:
 			), 0.0, 1.0)
 			if evasion > 0.0 and randf() < evasion:
 				attack_dodged.emit()
+				EventBus.on_attack_dodged.emit(info.attacker, info)
 				return # negate the damage if evasion is successful
 
 		var mitigation_percentage: float = clampf(

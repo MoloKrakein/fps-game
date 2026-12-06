@@ -41,3 +41,13 @@ func apply_temp_modifier(
 	source_id: StringName, modifier: StatModifier, duration: float, max_stacks: int = 1
 ) -> void:
 	resolver.apply_temp_modifier(source_id, modifier, duration, max_stacks)
+
+
+func get_active_weapon() -> Weapon:
+	if not is_instance_valid(player) or player.weapon_controller == null:
+		return null
+	return player.weapon_controller.current_weapon
+
+
+func get_weapon_fit(traits: Dictionary[StringName, float]) -> float:
+	return WeaponTraits.fit(traits, get_active_weapon())

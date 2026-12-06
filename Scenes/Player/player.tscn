@@ -44,6 +44,8 @@
 [ext_resource type="Script" uid="uid://cc54bsgitj271" path="res://_Assets/Player/States/prone_state.gd" id="41_prone"]
 [ext_resource type="Script" uid="uid://ddt2t533jgyjl" path="res://_Assets/Player/States/diving_state.gd" id="42_diving"]
 [ext_resource type="Script" uid="uid://bfiywiawv4lyq" path="res://_Assets/Player/components/bullet_time.gd" id="50_bullettime"]
+[ext_resource type="Resource" path="res://Resources/Melee/combat_knife.tres" id="60_melee_profile"]
+[ext_resource type="Script" path="res://_Assets/Weapon/Scripts/States/weap_melee_state.gd" id="61_melee_state"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_o08ba"]
 
@@ -203,6 +205,7 @@ tiredness_cost = 30.0
 [node name="WeaponController" type="Node" parent="Component" unique_id=1548420683 node_paths=PackedStringArray("weapon_model_parent", "weapon_state_chart", "shoot_position", "casing_position", "camera", "cam_rig")]
 script = ExtResource("24_qr1w5")
 current_weapon = ExtResource("33_1agin")
+melee_profile = ExtResource("60_melee_profile")
 weapon_model_parent = NodePath("../../CameraController/Cam")
 weapon_state_chart = NodePath("../../WeaponStateChart")
 shoot_position = NodePath("../../CameraController/Cam/ShootPos")
@@ -510,10 +513,19 @@ script = ExtResource("8_06tpx")
 [node name="ReloadState" type="Node" parent="WeaponStateChart/Root/Trigger" unique_id=1097449954]
 script = ExtResource("8_06tpx")
 
+[node name="MeleeState" type="Node" parent="WeaponStateChart/Root/Trigger" unique_id=1873450301]
+script = ExtResource("8_06tpx")
+
 [node name="OnReloadFinish" type="Node" parent="WeaponStateChart/Root/Trigger/ReloadState" unique_id=326207974]
 script = ExtResource("9_7g0yx")
 to = NodePath("../../IdleState")
 event = &"onReloadFinish"
+delay_in_seconds = "0.0"
+
+[node name="OnMeleeFinish" type="Node" parent="WeaponStateChart/Root/Trigger/MeleeState" unique_id=1873450302]
+script = ExtResource("9_7g0yx")
+to = NodePath("../../IdleState")
+event = &"onMeleeFinish"
 delay_in_seconds = "0.0"
 
 [node name="OnIdle" type="Node" parent="WeaponStateChart/Root/Trigger" unique_id=1258442477]
@@ -538,6 +550,12 @@ delay_in_seconds = "0.0"
 script = ExtResource("9_7g0yx")
 to = NodePath("../ReloadState")
 event = &"onReload"
+delay_in_seconds = "0.0"
+
+[node name="OnMelee" type="Node" parent="WeaponStateChart/Root/Trigger" unique_id=1873450303]
+script = ExtResource("9_7g0yx")
+to = NodePath("../MeleeState")
+event = &"onMelee"
 delay_in_seconds = "0.0"
 
 [node name="Sight" type="Node" parent="WeaponStateChart/Root" unique_id=243993872]
@@ -600,6 +618,9 @@ script = ExtResource("24_rukb4")
 [node name="ReloadState" type="Node" parent="WeaponStateMachine/Trigger" unique_id=1196378006]
 script = ExtResource("26_1agin")
 
+[node name="MeleeState" type="Node" parent="WeaponStateMachine/Trigger" unique_id=1873450304]
+script = ExtResource("61_melee_state")
+
 [node name="Sight" type="Node" parent="WeaponStateMachine" unique_id=1107421997]
 
 [node name="HipfireState" type="Node" parent="WeaponStateMachine/Sight" unique_id=1580461824]
@@ -646,6 +667,7 @@ script = ExtResource("28_2jnj1")
 [connection signal="state_entered" from="WeaponStateChart/Root/Trigger/EmptyState" to="WeaponStateMachine/Trigger/EmptyState" method="_on_empty_state_state_entered"]
 [connection signal="state_physics_processing" from="WeaponStateChart/Root/Trigger/EmptyState" to="WeaponStateMachine/Trigger/EmptyState" method="_on_empty_state_state_physics_processing"]
 [connection signal="state_entered" from="WeaponStateChart/Root/Trigger/ReloadState" to="WeaponStateMachine/Trigger/ReloadState" method="_on_reload_state_state_entered"]
+[connection signal="state_entered" from="WeaponStateChart/Root/Trigger/MeleeState" to="WeaponStateMachine/Trigger/MeleeState" method="_on_melee_state_state_entered"]
 [connection signal="state_entered" from="WeaponStateChart/Root/Sight/HipfireState" to="WeaponStateMachine/Sight/HipfireState" method="_on_hipfire_state_state_entered"]
 [connection signal="state_physics_processing" from="WeaponStateChart/Root/Sight/HipfireState" to="WeaponStateMachine/Sight/HipfireState" method="_on_hipfire_state_state_physics_processing"]
 [connection signal="state_entered" from="WeaponStateChart/Root/Sight/AimingState/AimDownState" to="WeaponStateMachine/Sight/AimingState/ADSState" method="_on_aim_down_state_state_entered"]

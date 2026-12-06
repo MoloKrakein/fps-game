@@ -1,7 +1,7 @@
 extends Control
 
 const SLOT_NAMES: Array[String] = ["SLOT I / IDENTITY", "SLOT II / SUPPORT", "SLOT III / PAYOFF"]
-const BRANCH_NAMES: Array[String] = ["SWIFTNESS & AGILITY", "ARMOR & STAGGER", "FIELDCRAFT"]
+const BRANCH_NAMES: Array[String] = ["SWORDS", "WANDS", "PENTACLES", "CUPS"]
 
 var resolver: PlayerBuildResolver
 var _selected_slot: int = 0
@@ -420,13 +420,13 @@ func _refresh() -> void:
 	if _player_stats != null:
 		_stats_summary.text = (
 			(
-				"ARMOR  %.0f     SWIFTNESS  %.0f     DODGE (MOVE)  %.0f%%     CRIT  %.0f%%"
+				"ARMOR  %.0f     SWIFTNESS  %.0f     DODGE  %.0f%%     CRIT  %.0f%%"
 				+ "\nIMPACT  %.2f     RELOAD  %.2f     DAMAGE  %.2f     ACTIVE SKILLS  %d"
 			)
 			% [
 				_player_stats.get_stat("max_armor", 0.0),
 				_player_stats.get_stat("swiftness", 0.0),
-				_player_stats.get_stat("dodge_chance_moving", 0.0) * 100.0,
+				_player_stats.get_stat("dodge_chance", 0.0) * 100.0,
 				_player_stats.get_stat("crit_chance", 0.0) * 100.0,
 				_player_stats.get_stat("impact_multiplier", 1.0),
 				_player_stats.get_stat("reload_speed", 1.0),

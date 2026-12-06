@@ -3,6 +3,7 @@ class_name LegacyDeckEffect extends PerkEffect
 const LINK_META: StringName = &"perk_link_until"
 
 @export var deck_id: StringName
+@export var slot_index: int = -1
 
 var _temporary_modifier_sequence: int = 0
 
@@ -238,7 +239,11 @@ func _on_prop_thrown(user: Node, _prop: Node) -> void:
 
 
 func _get_tier() -> int:
-	return ctx.resolver.get_deck_tier(deck_id) if ctx != null else 0
+	if ctx == null:
+		return 0
+	if slot_index >= 0:
+		return slot_index + 1
+	return ctx.resolver.get_deck_tier(deck_id)
 
 
 func _apply_temporary_modifier(modifier: StatModifier, duration: float) -> void:

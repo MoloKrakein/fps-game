@@ -11,10 +11,9 @@ signal intensity_changed(intensity: float)
 signal focus_changed(current: float, maximum: float)
 
 @export_group("Input")
-## Defaults to the existing alternate-aim action, preserving the debug toggle button.
-## The action is registered at runtime if it does not exist, so project.godot stays untouched.
+## Fallback key for the alternate-aim action when project.godot does not define it.
 @export var input_action: StringName = &"combat_alt_aim"
-@export var default_key: Key = KEY_F
+@export var default_key: Key = KEY_ALT
 ## false = hold to stay in bullet time, true = press to toggle.
 @export var toggle_mode: bool = true
 

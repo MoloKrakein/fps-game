@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/CardData.gd" id="card_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/LegacyDeckEffect.gd" id="effect_script"]
+
+[sub_resource type="Resource" script=ExtResource("gadget_script") id="gadget_0"]
+gadget_name = "Disruption pulse"
+effect_id = &"disruption_pulse"
+cooldown = 18.0
+radius = 7.0
+[sub_resource type="Resource" script=ExtResource("effect_script") id="effect_0"]
+effect_id = &"DECK_01"
+deck_id = &"DECK_01"
+internal_cooldown = 0.5
+slot_index = 0
+[sub_resource type="Resource" script=ExtResource("slot_script") id="slot_0"]
+role = 0
+summary = "Identity effect"
+modifiers = Array[StatModifier]([])
+effect = SubResource("effect_0")
+gadget = SubResource("gadget_0")
+[sub_resource type="Resource" script=ExtResource("effect_script") id="effect_1"]
+effect_id = &"DECK_01"
+deck_id = &"DECK_01"
+internal_cooldown = 0.5
+slot_index = 1
+[sub_resource type="Resource" script=ExtResource("slot_script") id="slot_1"]
+role = 1
+summary = "Support effect"
+modifiers = Array[StatModifier]([])
+effect = SubResource("effect_1")
+[sub_resource type="Resource" script=ExtResource("effect_script") id="effect_2"]
+effect_id = &"DECK_01"
+deck_id = &"DECK_01"
+internal_cooldown = 0.5
+slot_index = 2
+[sub_resource type="Resource" script=ExtResource("slot_script") id="slot_2"]
+role = 2
+summary = "Payoff effect"
+modifiers = Array[StatModifier]([])
+effect = SubResource("effect_2")
+
+[resource]
+script = ExtResource("card_script")
+card_id = &"DECK_01"
+display_name = "The Magician"
+arcana_tag = "I - The Magician"
+role_summary = "Identity, support and payoff entries for The Magician."
+slot_entries = Array[SlotEntry]([SubResource("slot_0"), SubResource("slot_1"), SubResource("slot_2")])

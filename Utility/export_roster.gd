@@ -6,8 +6,10 @@ const OUTPUT_DIR: String = "res://Resources/Cards"
 
 func _run() -> void:
 	var resolver := PlayerBuildResolver.new()
-	var decks: Array[PerkDeckData] = resolver._make_deck_roster()
-	var cards: Array[CardData] = resolver._cards_from_legacy_decks(decks)
+	var cards: Array[CardData] = resolver._load_card_resources()
+	if cards.is_empty():
+		var decks: Array[PerkDeckData] = resolver._make_deck_roster()
+		cards = resolver._cards_from_legacy_decks(decks)
 	var absolute_dir: String = ProjectSettings.globalize_path(OUTPUT_DIR)
 	var mkdir_error: Error = DirAccess.make_dir_recursive_absolute(absolute_dir)
 	if mkdir_error != OK and mkdir_error != ERR_ALREADY_EXISTS:

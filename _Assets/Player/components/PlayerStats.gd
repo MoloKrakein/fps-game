@@ -2,12 +2,8 @@ class_name PlayerStats extends Node
 
 signal stats_changed(stats: Dictionary)
 
-const DODGE_OVERFLOW_MOVE_FACTOR: float = 0.5 # TUNE in debug menu
-const DODGE_OVERFLOW_RELOAD_FACTOR: float = 0.5 # TUNE in debug menu
 const STAT_CAPS: Dictionary = {
 	&"dodge_chance": Vector2(0.0, 0.55),
-	&"dodge_chance_idle": Vector2(0.0, 0.55),
-	&"dodge_chance_moving": Vector2(0.0, 0.55),
 	&"crit_chance": Vector2(0.0, 0.45),
 }
 
@@ -35,6 +31,12 @@ const BASE_STATS: Dictionary = {
 	"weapon_handling": 1.0,
 	"spread_multiplier": 1.0,
 	"armor_penetration_bonus": 0.0,
+	"melee_damage_modifier": 1.0,
+	"melee_speed": 1.0,
+	"melee_reach": 1.0,
+	"melee_damage": 1.0,
+	"melee_charge_time": 1.0,
+	"melee_knockdown": 0.0,
 	"fall_damage_scale": 1.0,
 	"objective_interaction_speed": 1.0,
 	"ammo_pickup_multiplier": 1.0,
@@ -53,14 +55,11 @@ const BASE_STATS: Dictionary = {
 @export var base_armor_regeneration_rate: float = 5.0
 @export var armor_rig: ArmorRigResource
 
-@export_category("Skills and Perks")
-@export var perk_deck_slots: Array[StatModifier] = []
-
 var stats: Dictionary = {}
 var active_flags: Dictionary = {}
 var equipped_weapons: Array[WeaponData] = []
+var _melee_loadout_weight: float = 0.0
 
-var _skill_ranks: Dictionary = {}
 var _build_perk_modifiers: Array[StatModifier] = []
 var _build_skill_modifiers: Array[StatModifier] = []
 var _manual_stat_overrides: Dictionary = {}
@@ -71,19 +70,8 @@ var _is_vaulting: bool = false
 var _is_aiming: bool = false
 var _is_mounted: bool = false
 var _is_in_bullet_time: bool = false
-var _post_action_dodge_time: float = 0.0
-
-
 func _ready() -> void:
 	recalculate_stats()
-
-
-func _process(delta: float) -> void:
-	if _post_action_dodge_time <= 0.0:
-		return
-	_post_action_dodge_time = maxf(0.0, _post_action_dodge_time - delta)
-	if _post_action_dodge_time == 0.0:
-		recalculate_stats()
 
 
 func get_stat(stat_name: String, default_value: float = 1.0) -> float:
@@ -113,7 +101,7 @@ func get_base_stat_value(stat_name: String) -> float:
 			return maxf(0.1, 1.0 - base_swiftness * 0.004)
 		"stamina_recovery_multiplier":
 			return 1.0 + base_swiftness * 0.004
-		"dodge_chance", "dodge_chance_idle", "dodge_chance_moving":
+		"dodge_chance":
 			return 0.0
 	return float(BASE_STATS.get(stat_name, 0.0))
 
@@ -132,25 +120,6 @@ func set_flag(flag_name: String, value: bool) -> void:
 	recalculate_stats()
 
 
-func set_skill_rank(skill: SkillResource, rank: SkillResource.SkillSet) -> void:
-	if skill == null or rank == SkillResource.SkillSet.LOCKED:
-		if skill != null:
-			_skill_ranks.erase(skill)
-	else:
-		_skill_ranks[skill] = rank
-	recalculate_stats()
-
-
-func set_perk_deck_slot(slot: int, perk: StatModifier) -> void:
-	if slot < 0 or slot >= 3:
-		push_warning("Perk deck slot must be between 0 and 2.")
-		return
-	while perk_deck_slots.size() < 3:
-		perk_deck_slots.append(null)
-	perk_deck_slots[slot] = perk
-	recalculate_stats()
-
-
 func set_build_modifiers(
 	perk_modifiers: Array[StatModifier], skill_modifiers: Array[StatModifier]
 ) -> void:
@@ -166,6 +135,11 @@ func set_armor_rig(rig: ArmorRigResource) -> void:
 
 func set_loadout_weapons(weapon_data_list: Array[WeaponData]) -> void:
 	equipped_weapons = weapon_data_list.duplicate()
+	recalculate_stats()
+
+
+func set_melee_loadout_weight(weight: float) -> void:
+	_melee_loadout_weight = maxf(weight, 0.0)
 	recalculate_stats()
 
 
@@ -188,8 +162,7 @@ func set_combat_state(aiming: bool, mounted: bool, in_bullet_time: bool) -> void
 
 
 func notify_slide_or_vault() -> void:
-	_post_action_dodge_time = 1.5
-	recalculate_stats()
+	pass
 
 
 func modify_damage(base_damage: float) -> float:
@@ -213,24 +186,8 @@ func recalculate_stats() -> void:
 	if armor_rig:
 		_collect_modifiers(armor_rig.stat_modifiers, flat, multipliers, flags)
 
-	for slot: int in range(mini(perk_deck_slots.size(), 3)):
-		var perk: StatModifier = perk_deck_slots[slot]
-		if perk:
-			var slot_modifiers: Array[StatModifier] = [perk]
-			_collect_modifiers(slot_modifiers, flat, multipliers, flags)
 	_collect_modifiers(_build_perk_modifiers, flat, multipliers, flags)
 	_collect_modifiers(_build_skill_modifiers, flat, multipliers, flags)
-
-	for skill: SkillResource in _skill_ranks:
-		var rank: int = int(_skill_ranks[skill])
-		if rank >= SkillResource.SkillSet.BASIC:
-			_collect_legacy_effects(skill.basic_stats_changes, skill.basic_rule_flags, flat, flags)
-			_collect_modifiers(skill.basic_stat_modifiers, flat, multipliers, flags)
-		if rank >= SkillResource.SkillSet.ADVANCED:
-			_collect_legacy_effects(
-				skill.advanced_stats_changes, skill.advanced_rule_flags, flat, flags
-			)
-			_collect_modifiers(skill.advanced_stat_modifiers, flat, multipliers, flags)
 	flags.merge(_manual_flags, true)
 
 	var resolved: Dictionary = {}
@@ -259,20 +216,9 @@ func recalculate_stats() -> void:
 		+ float(resolved.get("evasion_chance", 0.0))
 		+ float(flat.get("dodge_chance", 0.0))
 	)
-	var dodge_enabled: bool = bool(flags.get("dodge_enabled", false)) or base_dodge > 0.0
-	if dodge_enabled:
-		base_dodge += maxf(swiftness - 50.0, 0.0) * 0.004
-	var idle_dodge: float = base_dodge
-	var moving_dodge: float = base_dodge + (0.15 if dodge_enabled else 0.0)
-	if _post_action_dodge_time > 0.0:
-		idle_dodge += 0.10 if dodge_enabled else 0.0
-	var is_moving_dodge: bool = _is_sprinting or _is_sliding or _is_vaulting
-	var dodge: float = moving_dodge if is_moving_dodge else idle_dodge
 	var dodge_cap: Vector2 = STAT_CAPS[&"dodge_chance"]
-	var dodge_overflow: float = maxf(dodge - dodge_cap.y, 0.0)
+	var dodge: float = clampf(base_dodge, dodge_cap.x, dodge_cap.y)
 	resolved["dodge_chance"] = dodge
-	resolved["dodge_chance_idle"] = idle_dodge
-	resolved["dodge_chance_moving"] = moving_dodge
 
 	var crit_chance: float = float(resolved.get("crit_chance", 0.05))
 	if bool(flags.get("crit_swiftness_enabled", false)):
@@ -286,15 +232,8 @@ func recalculate_stats() -> void:
 		resolved["damage_mitigation"] = float(resolved.get("damage_mitigation", 0.0)) + 0.05
 	if _is_mounted and bool(flags.get("anchored_poise", false)):
 		resolved["recoil_stability"] = float(resolved.get("recoil_stability", 1.0)) * 0.9
-	if bool(flags.get("mobile_crit", false)) and (_is_sprinting or _is_sliding):
-		resolved["crit_chance"] = float(resolved["crit_chance"]) + 0.05
-
-	move_speed += dodge_overflow * DODGE_OVERFLOW_MOVE_FACTOR
 	resolved["movement_speed"] = move_speed
-	resolved["reload_speed"] = maxf(
-		0.1,
-		float(resolved.get("reload_speed", 1.0)) - dodge_overflow * DODGE_OVERFLOW_RELOAD_FACTOR
-	)
+	resolved["reload_speed"] = maxf(0.1, float(resolved.get("reload_speed", 1.0)))
 	resolved["stamina_drain_multiplier"] = maxf(
 		0.1,
 		(
@@ -331,7 +270,9 @@ func recalculate_stats() -> void:
 
 
 func _get_loadout_weight() -> float:
-	var loadout_weight: float = armor_rig.loadout_weight if armor_rig else 0.0
+	var loadout_weight: float = _melee_loadout_weight
+	if armor_rig != null:
+		loadout_weight += armor_rig.loadout_weight
 	for weapon_data: WeaponData in equipped_weapons:
 		if weapon_data == null or weapon_data.weapon == null:
 			continue
@@ -355,18 +296,7 @@ func _collect_modifiers(
 			flags[String(flag_name)] = true
 
 
-func _collect_legacy_effects(
-	changes: Dictionary, rule_flags: Array, flat: Dictionary, flags: Dictionary
-) -> void:
-	for stat_name: Variant in changes:
-		var key: String = String(stat_name)
-		flat[key] = float(flat.get(key, 0.0)) + float(changes[stat_name])
-	for flag_name: Variant in rule_flags:
-		flags[String(flag_name)] = true
-
-
 func reset_stats() -> void:
-	_skill_ranks.clear()
 	_manual_stat_overrides.clear()
 	_manual_flags.clear()
 	_is_sprinting = false
@@ -375,5 +305,4 @@ func reset_stats() -> void:
 	_is_aiming = false
 	_is_mounted = false
 	_is_in_bullet_time = false
-	_post_action_dodge_time = 0.0
 	recalculate_stats()

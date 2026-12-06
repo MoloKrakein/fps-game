@@ -18,7 +18,7 @@ func deactivate() -> void:
 
 
 func _on_enemy_stumbled(enemy: Node, attacker: Node) -> void:
-	var tier: int = ctx.resolver.get_deck_tier(&"DECK_13")
+	var tier: int = slot_index + 1 if slot_index >= 0 else ctx.resolver.get_deck_tier(&"DECK_13")
 	if (
 		not can_fire()
 		or attacker != ctx.player
@@ -37,7 +37,7 @@ func _on_enemy_stumbled(enemy: Node, attacker: Node) -> void:
 
 
 func _on_enemy_killed(enemy: Node, attacker: Node) -> void:
-	var tier: int = ctx.resolver.get_deck_tier(&"DECK_13")
+	var tier: int = slot_index + 1 if slot_index >= 0 else ctx.resolver.get_deck_tier(&"DECK_13")
 	if not can_fire() or attacker != ctx.player or tier <= 0:
 		return
 	mark_fired()

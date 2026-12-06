@@ -24,7 +24,7 @@ func deactivate() -> void:
 func _on_crit_hit(attacker: Node, _target: Node, _damage: float) -> void:
 	if not can_fire() or attacker != ctx.player:
 		return
-	var tier: int = ctx.resolver.get_deck_tier(&"DECK_03")
+	var tier: int = slot_index + 1 if slot_index >= 0 else ctx.resolver.get_deck_tier(&"DECK_03")
 	if tier <= 0:
 		return
 	mark_fired()
@@ -32,7 +32,8 @@ func _on_crit_hit(attacker: Node, _target: Node, _damage: float) -> void:
 
 
 func _on_enemy_stumbled(_enemy: Node, attacker: Node) -> void:
-	if not can_fire() or attacker != ctx.player or ctx.resolver.get_deck_tier(&"DECK_03") <= 0:
+	var tier: int = slot_index + 1 if slot_index >= 0 else ctx.resolver.get_deck_tier(&"DECK_03")
+	if not can_fire() or attacker != ctx.player or tier <= 0:
 		return
 	mark_fired()
 	ctx.restore_armor(3.0)
@@ -42,7 +43,7 @@ func _on_armor_regen_started(target: Node) -> void:
 	if (
 		not can_fire()
 		or target != ctx.player
-		or ctx.resolver.get_deck_tier(&"DECK_03") < 3
+		or (slot_index + 1 if slot_index >= 0 else ctx.resolver.get_deck_tier(&"DECK_03")) < 3
 	):
 		return
 	mark_fired()

@@ -123,6 +123,7 @@ func _on_bullet_time_activated() -> void:
 
 func _on_bullet_time_deactivated() -> void:
 	EventBus.on_bullet_time_toggled.emit(self, false)
+	EventBus.on_bullet_time_ended.emit()
 
 
 func _on_health_component_armor_changed(new_armor: float, max_armor: float) -> void:
@@ -288,8 +289,6 @@ func _handle_tiredness(delta: float, is_moving: bool) -> void:
 
 func _stamina_drain_multiplier() -> float:
 	var multiplier: float = player_stats.get_stat("stamina_drain_multiplier", 1.0) if player_stats else 1.0
-	if is_sprinting and player_stats != null and player_stats.has_flag("agility_overdrive"):
-		multiplier *= 0.8
 	return multiplier
 
 func _stamina_recovery_multiplier() -> float:
@@ -509,6 +508,8 @@ func _on_aiming_state_state_entered() -> void:
 func _on_player_dead() -> void:
 	# Disable player input and movement
 	disable_movement()
+	if weapon_controller != null and weapon_controller.melee != null:
+		weapon_controller.melee.cancel()
 	var bullet_time: BulletTime = get_node_or_null("Component/BulletTime") as BulletTime
 	if bullet_time != null:
 		bullet_time.cancel_immediately()

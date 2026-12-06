@@ -851,6 +851,14 @@ func is_broken() -> bool:
 	return morale != null and morale.is_broken()
 
 
+func can_be_executed() -> bool:
+	if "is_stumbling" in self and bool(get(&"is_stumbling")):
+		return true
+	if "is_fallen" in self and bool(get(&"is_fallen")):
+		return true
+	return is_broken() or is_incapacitated()
+
+
 func can_flank() -> bool:
 	return morale == null or morale.can_flank()
 

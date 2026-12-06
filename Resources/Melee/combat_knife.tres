@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MeleeProfile" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://_Assets/Weapon/Scripts/Melee/melee_profile.gd" id="1_profile"]
+[ext_resource type="PackedScene" path="res://_Assets/Weapon/Melee/combat_knife.tscn" id="2_model"]
+[ext_resource type="Resource" path="res://Resources/Melee/combat_knife_sounds.tres" id="3_sound_profile"]
+
+[resource]
+script = ExtResource("1_profile")
+knife_model = ExtResource("2_model")
+sound_profile = ExtResource("3_sound_profile")

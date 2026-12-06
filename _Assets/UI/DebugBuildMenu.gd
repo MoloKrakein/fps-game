@@ -2,6 +2,7 @@ extends Control
 
 var resolver: PlayerBuildResolver
 var player_stats: PlayerStats
+var player: PlayerController
 
 var _previous_mouse_mode: Input.MouseMode = Input.MOUSE_MODE_CAPTURED
 var _was_tree_paused: bool = false
@@ -15,6 +16,7 @@ var _stat_changed_states: Dictionary = {}
 var _sorted_stat_names: Array[String] = []
 var _flags_label: Label
 var _effects_label: Label
+var _weapon_traits_label: Label
 var _stat_name_input: LineEdit
 var _stat_value_input: LineEdit
 var _flag_name_input: LineEdit
@@ -89,6 +91,7 @@ func _bind_build() -> bool:
 		return false
 	resolver = found_resolver as PlayerBuildResolver
 	player_stats = found_stats
+	player = found_player
 	resolver.bind_player(found_player)
 	return true
 
@@ -259,6 +262,10 @@ func _build_stats_and_tools(parent: HBoxContainer) -> void:
 	_effects_label = Label.new()
 	_effects_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(_effects_label)
+	_add_heading(column, "EQUIPPED WEAPON TRAITS")
+	_weapon_traits_label = Label.new()
+	_weapon_traits_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(_weapon_traits_label)
 
 	_add_heading(column, "DEBUG TOOLS")
 	var stat_row := HBoxContainer.new()
@@ -392,6 +399,7 @@ func _refresh_all() -> void:
 	_refresh_selection()
 	_refresh_effects()
 	_refresh_stats_table()
+	_refresh_weapon_traits()
 
 
 func _refresh_selection() -> void:
@@ -493,6 +501,30 @@ func _refresh_runtime() -> void:
 	if not visible or resolver == null:
 		return
 	_refresh_effects()
+	_refresh_weapon_traits()
+
+
+func _refresh_weapon_traits() -> void:
+	if not visible or resolver == null or player == null or _weapon_traits_label == null:
+		return
+	var weapon_controller: WeaponController = player.weapon_controller
+	var weapon: Weapon = weapon_controller.current_weapon if weapon_controller != null else null
+	if weapon == null:
+		_weapon_traits_label.text = "No equipped weapon."
+		return
+	var traits: Array[String] = [
+		"shot_weight=%.2f" % WeaponTraits.shot_weight(weapon),
+		"cadence=%.2f" % WeaponTraits.cadence(weapon),
+		"manual=%s" % ("yes" if WeaponTraits.is_manual_cycle(weapon) > 0.0 else "no"),
+		"handling=%.2f" % WeaponTraits.handling(weapon),
+		"penetration=%.2f" % WeaponTraits.penetration(weapon),
+		"magazine=%.2f" % WeaponTraits.magazine(weapon),
+	]
+	var lines: PackedStringArray = ["%s  |  %s" % [weapon.weapon_name, ", ".join(traits)]]
+	for effect: PerkEffect in resolver.get_active_effects():
+		var fit: float = WeaponTraits.fit(effect.effect_traits, weapon)
+		lines.append("%s fit=%.2f" % [effect.effect_id, fit])
+	_weapon_traits_label.text = "\n".join(lines)
 
 
 func _select_metadata(option: OptionButton, value: StringName) -> void:

@@ -131,6 +131,7 @@ const TIREDNESS_PER_SHOT: float = 1.5
 
 @export_group("Weapon Handling")
 @export var rack_lockout_time: float = 0.5
+@export var melee_profile: MeleeProfile
 #endregion
 
 
@@ -141,6 +142,7 @@ var shooter: WeaponShooter
 var reload: WeaponReload
 var attachments: WeaponAttachments
 var actions: WeaponActions
+var melee: WeaponMelee
 
 # Cached data (avoids digging through singletons every frame)
 var active_weapon_data: WeaponData
@@ -167,6 +169,7 @@ var _rack_timer: float = 0.0
 var current_fire_mode: Weapon.WeaponFireMode
 var shots_fired_this_trigger: int = 0
 var trigger_held: bool = false
+var _weapon_pull_fired: bool = false
 var burst_shots_remaining: int = 0
 
 # Stance (tweened when aiming, read by the animator)
@@ -198,6 +201,7 @@ func _init() -> void:
 	reload = WeaponReload.new(self)
 	attachments = WeaponAttachments.new(self)
 	actions = WeaponActions.new(self)
+	melee = WeaponMelee.new(self)
 	attachments.changed.connect(_refresh_muzzle_effects)
 	attachments.changed.connect(_on_attachments_changed)
 
@@ -217,6 +221,11 @@ func _ready() -> void:
 		current_fire_mode = current_weapon.fire_mode
 		is_loaded = current_ammo > 0
 
+	melee.set_profile(melee_profile)
+	if player_stats_component != null:
+		player_stats_component.set_melee_loadout_weight(
+			melee_profile.loadout_weight if melee_profile != null else 0.0
+		)
 	call_deferred("update_weapon_ui")
 
 
@@ -234,6 +243,7 @@ func _process(delta: float) -> void:
 
 	reload.process(delta)
 	actions.process(delta)
+	melee.process(delta)
 	animator.apply_offsets(delta)
 	_handle_combat_input()
 
@@ -242,6 +252,10 @@ func _process(delta: float) -> void:
 
 
 func _handle_combat_input() -> void:
+	if melee.phase != WeaponMelee.Phase.NONE:
+		return
+	if Input.is_action_just_pressed("combat_melee"):
+		melee.request()
 	if Input.is_action_just_pressed("combat_switch_fire_mode"):
 		toggle_fire_mode()
 	if Input.is_action_just_pressed("combat_rack_gun"):
@@ -329,6 +343,7 @@ func has_ammo() -> bool:
 #region Trigger & fire mode
 func start_trigger() -> void:
 	trigger_held = true
+	_weapon_pull_fired = false
 	if current_fire_mode == Weapon.WeaponFireMode.BURST and burst_shots_remaining <= 0:
 		burst_shots_remaining = get_burst_shot_count()
 	if weapon_animation_player != null:
@@ -346,6 +361,7 @@ func stop_trigger() -> void:
 func reset_trigger() -> void:
 	shots_fired_this_trigger = 0
 	burst_shots_remaining = 0
+	_weapon_pull_fired = false
 
 
 func toggle_fire_mode() -> void:
@@ -416,6 +432,8 @@ func fire_weapon() -> void:
 	if not can_fire():
 		return
 
+	var is_first_shot_of_pull: bool = not _weapon_pull_fired
+	_weapon_pull_fired = true
 	fire_timer = current_weapon.get_fire_interval_seconds()
 	_register_shot()
 	_apply_recoil()
@@ -428,6 +446,15 @@ func fire_weapon() -> void:
 	if player != null:
 		player.increase_tiredness(TIREDNESS_PER_SHOT)
 
+	if is_first_shot_of_pull:
+		EventBus.on_weapon_fired.emit(
+			current_weapon,
+			{
+				"pellet_count": current_weapon.pellet_count,
+				"damage": current_weapon.get_calculated_damage(),
+				"trigger_held": trigger_held,
+			}
+		)
 	_play_fire_feedback()
 	_cycle_weapon()
 
@@ -623,6 +650,8 @@ func switch_weapon(weapon_data: WeaponData) -> void:
 	if weapon_data == null or weapon_data.weapon == null or weapon_data == active_weapon_data:
 		return
 
+	var from_weapon: Weapon = current_weapon
+	melee.cancel()
 	reload.cancel_for_weapon_switch()
 	actions.on_weapon_switching()
 	shooter.flush_casing_tube()
@@ -639,6 +668,7 @@ func switch_weapon(weapon_data: WeaponData) -> void:
 
 	# Inject stats into the weapon for damage calculations
 	current_weapon.stats_component = player_stats_component
+	current_weapon.active_weapon_data_ref = active_weapon_data
 
 	# An empty weapon leaves the trigger chart in EmptyState. Weapon swapping
 	# must re-arm the chart for the newly selected weapon.
@@ -646,6 +676,7 @@ func switch_weapon(weapon_data: WeaponData) -> void:
 
 	spawn_weapon_model(weapon_data.weapon)
 	update_weapon_ui()
+	EventBus.on_weapon_swapped.emit(player, from_weapon, weapon_data.weapon)
 
 
 func get_weapon_position() -> Vector3:

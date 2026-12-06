@@ -4,6 +4,8 @@ signal triggered(effect_id: StringName, timestamp: float, cooldown: float)
 
 @export var effect_id: StringName
 @export var internal_cooldown: float = 0.0
+@export var effect_traits: Dictionary[StringName, float] = {}
+@export var slot_index: int = -1
 
 var ctx: PerkContext
 var cooldown_remaining: float = 0.0

@@ -47,3 +47,12 @@ signal on_damage_taken(player: Node, damage: float, armor_damage: float)
 signal on_armor_depleted(player: Node)
 signal on_armor_regen_started(player: Node)
 signal on_objective_tick(player: Node, objective: Node)
+signal on_attack_dodged(attacker: Node, damage_info: DamageInfo)
+signal on_weapon_swapped(player: Node, from_weapon: Weapon, to_weapon: Weapon)
+signal on_weapon_fired(weapon: Weapon, shot_info: Dictionary)
+signal on_perfect_reload(weapon: Weapon)
+signal on_mount_changed(mounted: bool)
+signal on_bullet_time_ended
+signal on_melee_swing_started
+signal on_melee_hit(target: Node, damage: float, charged: bool)
+signal on_melee_kill(enemy: Node)

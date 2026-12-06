@@ -14,7 +14,8 @@ func deactivate() -> void:
 
 
 func _on_crit_hit(attacker: Node, _target: Node, _damage: float) -> void:
-	if not can_fire() or attacker != ctx.player or ctx.resolver.get_deck_tier(&"DECK_09") <= 0:
+	var tier: int = slot_index + 1 if slot_index >= 0 else ctx.resolver.get_deck_tier(&"DECK_09")
+	if not can_fire() or attacker != ctx.player or tier <= 0:
 		return
 	mark_fired()
 	ctx.restore_focus(1.0)

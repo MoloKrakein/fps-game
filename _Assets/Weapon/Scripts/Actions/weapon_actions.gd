@@ -678,6 +678,7 @@ func _perform_active_hit() -> void:
 		anim.set_action_speed(_reload_base_speed * profile.active_speedup)
 
 	active_reload_result.emit(true)
+	EventBus.on_perfect_reload.emit(ctrl.current_weapon)
 
 
 ## Opens / closes the window flag for the HUD and detects a missed window.
