@@ -505,14 +505,14 @@ func enable_movement() -> void:
 func _on_aiming_state_state_entered() -> void:
 	pass # Replace with function body.
 
-func _on_player_dead() -> void:
-	# Disable player input and movement
-	disable_movement()
-	if weapon_controller != null and weapon_controller.melee != null:
-		weapon_controller.melee.cancel()
-	var bullet_time: BulletTime = get_node_or_null("Component/BulletTime") as BulletTime
-	if bullet_time != null:
-		bullet_time.cancel_immediately()
+#func _on_player_dead() -> void:
+	## Disable player input and movement
+	#disable_movement()
+	#if weapon_controller != null and weapon_controller.melee != null:
+		#weapon_controller.melee.cancel()
+	#var bullet_time: BulletTime = get_node_or_null("Component/BulletTime") as BulletTime
+	#if bullet_time != null:
+		#bullet_time.cancel_immediately()
 
 
 #region Debugging

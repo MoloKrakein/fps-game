@@ -1,28 +1,28 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_i6ql8"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_y8ann"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-flat_modifiers = {
-&"dodge_chance": 0.05,
-&"movement_speed": 0.05
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-flat_modifiers = {
+[sub_resource type="Resource" id="Resource_8uh2g"]
+script = ExtResource("1_i6ql8")
+flat_modifiers = Dictionary[StringName, float]({
 &"dodge_chance": 0.07500000000000001,
 &"movement_speed": 0.07500000000000001
-}
+})
+
+[sub_resource type="Resource" id="Resource_bd22w"]
+script = ExtResource("1_i6ql8")
+flat_modifiers = Dictionary[StringName, float]({
+&"dodge_chance": 0.05,
+&"movement_speed": 0.05
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_y8ann")
 node_id = &"skill_1_4_1"
 display_name = "Quickdraw Specialist"
 branch = 1
 tier = 4
-basic_point_cost = 1
-ace_point_cost = 2
 description = "Manual-cycle weapons automatically chamber their next round when switched away."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+basic_stat_modifiers = Array[ExtResource("1_i6ql8")]([SubResource("Resource_bd22w")])
+ace_stat_modifiers = Array[ExtResource("1_i6ql8")]([SubResource("Resource_8uh2g")])

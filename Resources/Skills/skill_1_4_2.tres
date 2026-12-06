@@ -1,28 +1,28 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_dne10"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_dphmh"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-flat_modifiers = {
-&"crit_chance": 0.03,
-&"movement_speed": 0.05
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-flat_modifiers = {
+[sub_resource type="Resource" id="Resource_0cwsr"]
+script = ExtResource("1_dne10")
+flat_modifiers = Dictionary[StringName, float]({
 &"crit_chance": 0.045,
 &"movement_speed": 0.07500000000000001
-}
+})
+
+[sub_resource type="Resource" id="Resource_2o4tm"]
+script = ExtResource("1_dne10")
+flat_modifiers = Dictionary[StringName, float]({
+&"crit_chance": 0.03,
+&"movement_speed": 0.05
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_dphmh")
 node_id = &"skill_1_4_2"
 display_name = "Mobile Overdrive"
 branch = 1
 tier = 4
-basic_point_cost = 1
-ace_point_cost = 2
-description = "Improves stamina efficiency and loadout swiftness."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+description = "Tier 4 Wands specialization node."
+basic_stat_modifiers = Array[ExtResource("1_dne10")]([SubResource("Resource_2o4tm")])
+ace_stat_modifiers = Array[ExtResource("1_dne10")]([SubResource("Resource_0cwsr")])

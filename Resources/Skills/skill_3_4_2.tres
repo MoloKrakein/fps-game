@@ -1,26 +1,28 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_cpmlw"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_qji8n"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-flat_modifiers = {
-&"armor_regeneration_rate": 0.5
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-flat_modifiers = {
+[sub_resource type="Resource" id="Resource_pgg54"]
+script = ExtResource("1_cpmlw")
+flat_modifiers = Dictionary[StringName, float]({
 &"armor_regeneration_rate": 0.75
-}
+})
+rule_flags = Array[StringName]([&"team_sustain"])
+
+[sub_resource type="Resource" id="Resource_q8xec"]
+script = ExtResource("1_cpmlw")
+flat_modifiers = Dictionary[StringName, float]({
+&"armor_regeneration_rate": 0.5
+})
+rule_flags = Array[StringName]([&"team_sustain"])
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_qji8n")
 node_id = &"skill_3_4_2"
 display_name = "Team Sustain"
 branch = 3
 tier = 4
-basic_point_cost = 1
-ace_point_cost = 2
-description = "Improves objective utility and combat recovery."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+description = "Tier 4 specialization node."
+basic_stat_modifiers = Array[ExtResource("1_cpmlw")]([SubResource("Resource_q8xec")])
+ace_stat_modifiers = Array[ExtResource("1_cpmlw")]([SubResource("Resource_pgg54")])

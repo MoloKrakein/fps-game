@@ -1,28 +1,28 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_1nj8w"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_hhnqi"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-multipliers = {
-&"spread_multiplier": 0.9,
-&"recoil_stability": 0.95
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-multipliers = {
-&"spread_multiplier": 0.75,
-&"recoil_stability": 0.85
-}
+[sub_resource type="Resource" id="Resource_f7skl"]
+script = ExtResource("1_1nj8w")
+multipliers = Dictionary[StringName, float]({
+&"recoil_stability": 0.85,
+&"spread_multiplier": 0.75
+})
+
+[sub_resource type="Resource" id="Resource_usxa5"]
+script = ExtResource("1_1nj8w")
+multipliers = Dictionary[StringName, float]({
+&"recoil_stability": 0.95,
+&"spread_multiplier": 0.9
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_hhnqi")
 node_id = &"skill_1_3_2"
 display_name = "Concentrated Aim"
 branch = 1
 tier = 3
-basic_point_cost = 1
-ace_point_cost = 2
-description = "Improves stamina efficiency and loadout swiftness."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+description = "Builds on lower-tier mobility and handling."
+basic_stat_modifiers = Array[ExtResource("1_1nj8w")]([SubResource("Resource_usxa5")])
+ace_stat_modifiers = Array[ExtResource("1_1nj8w")]([SubResource("Resource_f7skl")])

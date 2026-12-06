@@ -1,26 +1,25 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_5salc"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_nbnl7"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-flat_modifiers = {
-&"armor_regeneration_delay": -0.25
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-flat_modifiers = {
+[sub_resource type="Resource" id="Resource_6rmkj"]
+script = ExtResource("1_5salc")
+flat_modifiers = Dictionary[StringName, float]({
 &"armor_regeneration_delay": -0.375
-}
+})
+
+[sub_resource type="Resource" id="Resource_gnkou"]
+script = ExtResource("1_5salc")
+flat_modifiers = Dictionary[StringName, float]({
+&"armor_regeneration_delay": -0.25
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_nbnl7")
 node_id = &"skill_2_1_2"
 display_name = "Armor Recovery"
 branch = 2
-tier = 1
-basic_point_cost = 1
-ace_point_cost = 2
 description = "Improves armor sustain and impact response."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+basic_stat_modifiers = Array[ExtResource("1_5salc")]([SubResource("Resource_gnkou")])
+ace_stat_modifiers = Array[ExtResource("1_5salc")]([SubResource("Resource_6rmkj")])

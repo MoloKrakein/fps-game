@@ -1,26 +1,25 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_titfq"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_cq4k8"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-multipliers = {
-&"recoil_multiplier": 0.95
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-multipliers = {
+[sub_resource type="Resource" id="Resource_yx0jm"]
+script = ExtResource("1_titfq")
+multipliers = Dictionary[StringName, float]({
 &"recoil_multiplier": 0.85
-}
+})
+
+[sub_resource type="Resource" id="Resource_bu4d5"]
+script = ExtResource("1_titfq")
+multipliers = Dictionary[StringName, float]({
+&"recoil_multiplier": 0.95
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_cq4k8")
 node_id = &"skill_0_3_1"
 display_name = "Measured Trigger"
-branch = 0
 tier = 3
-basic_point_cost = 1
-ace_point_cost = 2
-description = "Improves weapon handling and recoil."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+description = "Builds on lower-tier weapon and melee tuning."
+basic_stat_modifiers = Array[ExtResource("1_titfq")]([SubResource("Resource_bu4d5")])
+ace_stat_modifiers = Array[ExtResource("1_titfq")]([SubResource("Resource_yx0jm")])

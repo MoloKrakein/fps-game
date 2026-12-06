@@ -3,7 +3,6 @@ class_name LegacyDeckEffect extends PerkEffect
 const LINK_META: StringName = &"perk_link_until"
 
 @export var deck_id: StringName
-@export var slot_index: int = -1
 
 var _temporary_modifier_sequence: int = 0
 

@@ -1,26 +1,26 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_hd038"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_fub7m"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-flat_modifiers = {
-&"objective_interaction_speed": 0.1
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-flat_modifiers = {
+[sub_resource type="Resource" id="Resource_3jcw7"]
+script = ExtResource("1_hd038")
+flat_modifiers = Dictionary[StringName, float]({
 &"objective_interaction_speed": 0.15000000000000002
-}
+})
+
+[sub_resource type="Resource" id="Resource_hycmf"]
+script = ExtResource("1_hd038")
+flat_modifiers = Dictionary[StringName, float]({
+&"objective_interaction_speed": 0.1
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_fub7m")
 node_id = &"skill_2_3_2"
 display_name = "Objective Guard"
 branch = 2
 tier = 3
-basic_point_cost = 1
-ace_point_cost = 2
-description = "Improves armor sustain and impact response."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+description = "Builds on lower-tier armor and stagger tuning."
+basic_stat_modifiers = Array[ExtResource("1_hd038")]([SubResource("Resource_hycmf")])
+ace_stat_modifiers = Array[ExtResource("1_hd038")]([SubResource("Resource_3jcw7")])

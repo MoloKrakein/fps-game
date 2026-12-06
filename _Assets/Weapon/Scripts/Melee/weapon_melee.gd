@@ -235,13 +235,13 @@ func _sweep() -> void:
 		candidates.append({"collider": collider, "distance": distance})
 	candidates.sort_custom(
 		func(a: Dictionary, b: Dictionary) -> bool:
-				return float(a["distance"]) < float(b["distance"])
+			return float(a["distance"]) < float(b["distance"])
 	)
 
 	var successful_hits: int = 0
-		var ray_collider: Object = null
-		if not ray_hit.is_empty():
-			ray_collider = ray_hit.get("collider")
+	var ray_collider: Object = null
+	if not ray_hit.is_empty():
+		ray_collider = ray_hit.get("collider")
 	var ray_is_target: bool = _is_damage_target(ray_collider)
 	if profile.aim_ray_priority and ray_is_target:
 		if _resolve_hit(

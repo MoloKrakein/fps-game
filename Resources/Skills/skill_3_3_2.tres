@@ -1,26 +1,26 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_www27"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_vy6cu"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-flat_modifiers = {
-&"objective_interaction_speed": 0.1
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-flat_modifiers = {
+[sub_resource type="Resource" id="Resource_m1w4j"]
+script = ExtResource("1_www27")
+flat_modifiers = Dictionary[StringName, float]({
 &"objective_interaction_speed": 0.15000000000000002
-}
+})
+
+[sub_resource type="Resource" id="Resource_wwd3q"]
+script = ExtResource("1_www27")
+flat_modifiers = Dictionary[StringName, float]({
+&"objective_interaction_speed": 0.1
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_vy6cu")
 node_id = &"skill_3_3_2"
 display_name = "Fast Interaction"
 branch = 3
 tier = 3
-basic_point_cost = 1
-ace_point_cost = 2
-description = "Improves objective utility and combat recovery."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+description = "Builds on lower-tier fieldcraft utility."
+basic_stat_modifiers = Array[ExtResource("1_www27")]([SubResource("Resource_wwd3q")])
+ace_stat_modifiers = Array[ExtResource("1_www27")]([SubResource("Resource_m1w4j")])

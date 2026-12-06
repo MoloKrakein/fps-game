@@ -1,26 +1,25 @@
 [gd_resource type="Resource" script_class="SkillNodeData" format=3]
 
-[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="skill_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_x4c5p"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_wjlmi"]
 
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="basic_modifier"]
-multipliers = {
-&"stamina_drain_multiplier": 0.9
-}
-[sub_resource type="Resource" script=ExtResource("modifier_script") id="ace_modifier"]
-multipliers = {
+[sub_resource type="Resource" id="Resource_qtxjg"]
+script = ExtResource("1_x4c5p")
+multipliers = Dictionary[StringName, float]({
 &"stamina_drain_multiplier": 0.75
-}
+})
+
+[sub_resource type="Resource" id="Resource_p7nab"]
+script = ExtResource("1_x4c5p")
+multipliers = Dictionary[StringName, float]({
+&"stamina_drain_multiplier": 0.9
+})
 
 [resource]
-script = ExtResource("skill_script")
+script = ExtResource("2_wjlmi")
 node_id = &"skill_1_1_1"
 display_name = "Kinetic Conditioning"
 branch = 1
-tier = 1
-basic_point_cost = 1
-ace_point_cost = 2
 description = "Improves stamina efficiency and loadout swiftness."
-basic_stat_modifiers = Array[StatModifier]([SubResource("basic_modifier")])
-ace_stat_modifiers = Array[StatModifier]([SubResource("ace_modifier")])
-ace_replaces_basic = false
+basic_stat_modifiers = Array[ExtResource("1_x4c5p")]([SubResource("Resource_p7nab")])
+ace_stat_modifiers = Array[ExtResource("1_x4c5p")]([SubResource("Resource_qtxjg")])
