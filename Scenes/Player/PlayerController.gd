@@ -109,6 +109,18 @@ func _on_damage_taken(damage_amount: float) -> void:
 
 func _on_damage_received(info: DamageInfo, applied_damage: float) -> void:
 	if cam_effects:
+		var resolver: PlayerBuildResolver = get_tree().get_first_node_in_group(
+			&"player_build_resolver"
+		) as PlayerBuildResolver
+		if resolver != null and resolver.has_card_in_slot(0, &"DECK_08"):
+			return
+		if (
+			resolver != null
+			and resolver.has_card_in_slot(1, &"DECK_04")
+			and weapon_mount is WeaponMount
+			and (weapon_mount as WeaponMount).is_mounted()
+		):
+			return
 		var attacker: Node3D = info.attacker as Node3D
 		cam_effects.add_damage_impact(applied_damage, attacker)
 
@@ -123,7 +135,6 @@ func _on_bullet_time_activated() -> void:
 
 func _on_bullet_time_deactivated() -> void:
 	EventBus.on_bullet_time_toggled.emit(self, false)
-	EventBus.on_bullet_time_ended.emit()
 
 
 func _on_health_component_armor_changed(new_armor: float, max_armor: float) -> void:
@@ -458,7 +469,7 @@ func end_slide() -> void:
 	if crouching_col:
 		crouching_col.disabled = true
 	_slide_direction = Vector3.ZERO
-	_current_slide_cooldown = slide_cooldown
+	_current_slide_cooldown = 0.0 if player_stats and player_stats.has_flag("slide_no_cooldown") else slide_cooldown
 	slide_modifier = 0.0
 #endregion
 
@@ -474,6 +485,8 @@ func check_fall_speed() -> bool:
 # fall damage calculation based on the current fall velocity
 func calculate_fall_damage() -> float:
 	var damage: float = 0.0
+	if player_stats and player_stats.has_flag("fool_no_fall_damage"):
+		return damage
 	if impact_velocity < fall_velocity_threshold:
 		damage = abs(impact_velocity) * fall_damage_multiplier
 		if player_stats:

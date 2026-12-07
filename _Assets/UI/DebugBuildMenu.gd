@@ -24,6 +24,7 @@ var _flag_checkbox: CheckBox
 var _seed_input: LineEdit
 var _ui_built: bool = false
 var _refresh_timer: float = 0.0
+var _debug_default_loaded: bool = false
 
 
 func _ready() -> void:
@@ -51,6 +52,10 @@ func toggle() -> void:
 		return
 	if not _bind_build():
 		return
+	if not _debug_default_loaded:
+		if resolver.card_slots[0] == null and resolver.get_card(&"DECK_12") != null:
+			resolver.select_card(0, &"DECK_12")
+		_debug_default_loaded = true
 	if not _ui_built:
 		_build_ui()
 		_ui_built = true
@@ -482,16 +487,57 @@ func _refresh_effects() -> void:
 	if not visible or resolver == null or _effects_label == null:
 		return
 	var effect_lines: PackedStringArray = []
+	var active_gadget: GadgetDef = resolver.get_active_gadget()
+	if active_gadget == null:
+		effect_lines.append("Slot I gadget: none  |  G: unavailable")
+	elif active_gadget.get_id() == &"bullet_time":
+		var bullet_time: BulletTime = resolver.get_bullet_time()
+		if bullet_time != null:
+			effect_lines.append(
+				"%s  |  G: %s  |  focus: %.0f / %.0f  |  active: %s"
+				% [
+					active_gadget.gadget_name,
+					"toggle" if bool(active_gadget.params.get(&"toggle_mode", true)) else "hold",
+					bullet_time.focus,
+					bullet_time.max_focus,
+					"yes" if bullet_time.is_active() else "no",
+				]
+			)
+	else:
+		effect_lines.append("%s  |  G: activate" % active_gadget.gadget_name)
 	for effect: PerkEffect in resolver.get_active_effects():
 		var last_trigger := (
 			"never"
 			if effect.last_trigger_time < 0.0
 			else "%.2fs ago" % (Time.get_ticks_msec() / 1000.0 - effect.last_trigger_time)
 		)
-		effect_lines.append(
-			"%s  |  last: %s  |  cooldown: %.2fs"
-			% [effect.effect_id, last_trigger, effect.cooldown_remaining]
+		var slot_label: String = (
+			"slot %d" % (effect.slot_index + 1) if effect.slot_index >= 0 else "global"
 		)
+		var weapon: Weapon = _get_current_weapon()
+		effect_lines.append(
+			"%s  |  %s  |  trait fit: %.2f  |  category fit: %.2f  |  last: %s  |  cooldown: %.2fs"
+			% [
+				effect.effect_id,
+				slot_label,
+				WeaponTraits.fit(effect.effect_traits, weapon),
+				WeaponTraits.category_fit(effect.fit_by_category, weapon),
+				last_trigger,
+				effect.cooldown_remaining,
+			]
+		)
+	for slot: int in range(resolver.card_slots.size()):
+		var card: CardData = resolver.card_slots[slot]
+		if card == null:
+			continue
+		var entry: SlotEntry = card.get_entry(slot)
+		if entry == null or entry.effect == null:
+			continue
+		var blocked_reason: String = resolver.get_effect_requirement_reason(entry.effect)
+		if not blocked_reason.is_empty():
+			effect_lines.append(
+				"%s  |  inactive: %s" % [entry.effect.effect_id, blocked_reason]
+			)
 	_effects_label.text = (
 		"\n".join(effect_lines) if not effect_lines.is_empty() else "No active effects."
 	)
@@ -522,9 +568,20 @@ func _refresh_weapon_traits() -> void:
 	]
 	var lines: PackedStringArray = ["%s  |  %s" % [weapon.weapon_name, ", ".join(traits)]]
 	for effect: PerkEffect in resolver.get_active_effects():
-		var fit: float = WeaponTraits.fit(effect.effect_traits, weapon)
-		lines.append("%s fit=%.2f" % [effect.effect_id, fit])
+		var trait_fit: float = WeaponTraits.fit(effect.effect_traits, weapon)
+		var category_fit: float = WeaponTraits.category_fit(effect.fit_by_category, weapon)
+		lines.append("%s trait-fit=%.2f category-fit=%.2f" % [
+			effect.effect_id,
+			trait_fit,
+			category_fit,
+		])
 	_weapon_traits_label.text = "\n".join(lines)
+
+
+func _get_current_weapon() -> Weapon:
+	if player == null or player.weapon_controller == null:
+		return null
+	return player.weapon_controller.current_weapon
 
 
 func _select_metadata(option: OptionButton, value: StringName) -> void:

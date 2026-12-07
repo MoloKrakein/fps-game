@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="MeleeProfile" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="MeleeProfile" format=3 uid="uid://b56e2rdvgaepe"]
 
-[ext_resource type="Script" path="res://_Assets/Weapon/Scripts/Melee/melee_profile.gd" id="1_profile"]
-[ext_resource type="PackedScene" path="res://_Assets/Weapon/Melee/combat_knife.tscn" id="2_model"]
+[ext_resource type="Script" uid="uid://gxthy4rs2ntg" path="res://_Assets/Weapon/Scripts/Melee/melee_profile.gd" id="1_profile"]
+[ext_resource type="PackedScene" uid="uid://b6pw2fg7hddtf" path="res://_Assets/Weapon/Melee/combat_knife.tscn" id="2_model"]
 [ext_resource type="Resource" path="res://Resources/Melee/combat_knife_sounds.tres" id="3_sound_profile"]
+[ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="4_yjaac"]
 
 [resource]
 script = ExtResource("1_profile")
+damage = 9999.0
 knife_model = ExtResource("2_model")
 sound_profile = ExtResource("3_sound_profile")

@@ -110,6 +110,7 @@ func dump_magazine_and_reload() -> void:
 
 ## Called by the state chart when a reload step ends.
 func finish_reload_step() -> void:
+	EventBus.on_weapon_reload_finished.emit(ctrl.player, weapon, weapon_data)
 	ctrl.is_reloading = false
 	if _queued_shell_reloads > 0 and can_reload():
 		_queued_shell_reloads -= 1

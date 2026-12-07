@@ -11,10 +11,6 @@ signal intensity_changed(intensity: float)
 signal focus_changed(current: float, maximum: float)
 
 @export_group("Input")
-## Fallback key for the alternate-aim action when project.godot does not define it.
-@export var input_action: StringName = &"combat_alt_aim"
-@export var default_key: Key = KEY_ALT
-## false = hold to stay in bullet time, true = press to toggle.
 @export var toggle_mode: bool = true
 
 @export_group("Time")
@@ -57,14 +53,15 @@ var _effect_material: ShaderMaterial
 var _base_saturation: float = BASE_SATURATION
 var _base_chromatic: float = BASE_CHROMATIC
 var _base_vignette: float = BASE_VIGNETTE
+var _gadget_enabled: bool = false
 
 
 func _ready() -> void:
-	_register_input_action()
 	focus = max_focus
 	_last_usec = Time.get_ticks_usec()
 	PlayerTime.reset()
 	_resolve_effect_material()
+	set_process(false)
 	focus_changed.emit(focus, max_focus)
 
 
@@ -77,7 +74,6 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	var dt: float = _real_delta()
-	_handle_input()
 	_update_focus(dt)
 
 	var target: float = 1.0 if _wants_active else 0.0
@@ -90,7 +86,7 @@ func _process(_delta: float) -> void:
 
 #region Public API
 func activate() -> void:
-	if _wants_active:
+	if not _gadget_enabled or _wants_active:
 		return
 	if use_focus and focus < min_focus_to_start:
 		return
@@ -107,9 +103,38 @@ func deactivate() -> void:
 
 ## Call when the player dies or a menu opens: leaves bullet time at once, no ramp.
 func cancel_immediately() -> void:
+	var was_active: bool = _wants_active
 	_wants_active = false
 	_intensity = 0.0
 	_apply()
+	PlayerTime.reset()
+	if was_active:
+		deactivated.emit()
+
+
+func configure_from_gadget(params: Dictionary, enabled: bool) -> void:
+	if not enabled:
+		if _gadget_enabled:
+			cancel_immediately()
+		_gadget_enabled = false
+		set_process(false)
+		return
+
+	_gadget_enabled = true
+	world_time_scale = clampf(float(params.get(&"world_time_scale", world_time_scale)), 0.02, 1.0)
+	movement_ratio = clampf(float(params.get(&"movement_ratio", movement_ratio)), 0.05, 1.0)
+	ramp_in_time = maxf(float(params.get(&"ramp_in_time", ramp_in_time)), 0.01)
+	ramp_out_time = maxf(float(params.get(&"ramp_out_time", ramp_out_time)), 0.01)
+	use_focus = bool(params.get(&"use_focus", use_focus))
+	max_focus = maxf(float(params.get(&"max_focus", max_focus)), 0.0)
+	drain_per_second = maxf(float(params.get(&"drain_per_second", drain_per_second)), 0.0)
+	regen_per_second = maxf(float(params.get(&"regen_per_second", regen_per_second)), 0.0)
+	min_focus_to_start = clampf(float(params.get(&"min_focus_to_start", min_focus_to_start)), 0.0, max_focus)
+	toggle_mode = bool(params.get(&"toggle_mode", toggle_mode))
+	if use_focus:
+		focus = minf(focus, max_focus)
+	set_process(true)
+	focus_changed.emit(focus, max_focus)
 
 
 func is_active() -> bool:
@@ -117,7 +142,7 @@ func is_active() -> bool:
 
 
 func add_focus(amount: float) -> void:
-	if not use_focus or amount <= 0.0:
+	if not _gadget_enabled or not use_focus or amount <= 0.0:
 		return
 	var previous: float = focus
 	focus = minf(focus + amount, max_focus)
@@ -140,24 +165,8 @@ func _real_delta() -> float:
 	return minf(dt, 0.1)
 
 
-func _handle_input() -> void:
-	if not InputMap.has_action(input_action):
-		return
-	if toggle_mode:
-		if Input.is_action_just_pressed(input_action):
-			if _wants_active:
-				deactivate()
-			else:
-				activate()
-	else:
-		if Input.is_action_just_pressed(input_action):
-			activate()
-		elif Input.is_action_just_released(input_action):
-			deactivate()
-
-
 func _update_focus(dt: float) -> void:
-	if not use_focus:
+	if not _gadget_enabled or not use_focus:
 		return
 	var stats := _get_player_stats()
 	var drain_multiplier: float = (
@@ -183,15 +192,6 @@ func _apply() -> void:
 	PlayerTime.movement_scale = lerpf(1.0, movement_ratio, eased)
 	_apply_screen_effect(eased)
 	intensity_changed.emit(eased)
-
-
-func _register_input_action() -> void:
-	if InputMap.has_action(input_action):
-		return
-	InputMap.add_action(input_action)
-	var event: InputEventKey = InputEventKey.new()
-	event.physical_keycode = default_key
-	InputMap.action_add_event(input_action, event)
 
 
 func _get_player_stats() -> PlayerStats:

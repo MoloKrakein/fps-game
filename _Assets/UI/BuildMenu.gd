@@ -340,12 +340,18 @@ func _refresh() -> void:
 		_slot_summary.text = "%s is empty. Select a card below." % SLOT_NAMES[_selected_slot]
 	else:
 		var entry: SlotEntry = active_card.get_entry(_selected_slot)
+		var requirement_note: String = ""
+		if entry != null and entry.effect != null:
+			var blocked_reason: String = resolver.get_effect_requirement_reason(entry.effect)
+			if not blocked_reason.is_empty():
+				requirement_note = "\nINACTIVE: %s" % blocked_reason
 		_slot_summary.text = (
 			"%s  /  %s\n%s"
 			% [
 				active_card.display_name,
 				active_card.arcana_tag,
-				entry.summary if entry != null else "No entry is configured for this slot.",
+				(entry.summary if entry != null else "No entry is configured for this slot.")
+				+ requirement_note,
 			]
 		)
 
@@ -370,17 +376,29 @@ func _refresh() -> void:
 			wildcard_index = index
 			break
 	_wildcard_option.select(wildcard_index)
-	if resolver.wildcard_slot != null:
+	var gadget: GadgetDef = resolver.get_active_gadget()
+	if gadget == null:
+		_gadget_summary.text = "SLOT I GADGET  /  None"
+	elif gadget.get_id() == &"bullet_time":
+		var bullet_time: BulletTime = resolver.get_bullet_time()
 		_gadget_summary.text = (
-			"WILDCARD  /  %s  |  %s"
-			% [resolver.wildcard_slot.display_name, resolver.wildcard_slot.summary]
+			"SLOT I GADGET  /  %s  |  G (%s)  |  FOCUS %.0f / %.0f"
+			% [
+				gadget.gadget_name,
+				"toggle" if bool(gadget.params.get(&"toggle_mode", true)) else "hold",
+				bullet_time.focus if bullet_time != null else 0.0,
+				bullet_time.max_focus if bullet_time != null else 0.0,
+			]
 		)
-	elif resolver.card_slots[0] == null:
-		_gadget_summary.text = "ROLE GADGET  /  %s" % resolver.get_active_gadget_name()
 	else:
 		_gadget_summary.text = (
-			"ROLE GADGET  /  %s  |  PRESS G  |  COOLDOWN %.1fs"
-			% [resolver.get_active_gadget_name(), resolver.signature_cooldown_left]
+			"SLOT I GADGET  /  %s  |  PRESS G  |  COOLDOWN %.1fs"
+			% [gadget.gadget_name, resolver.signature_cooldown_left]
+		)
+	if resolver.wildcard_slot != null:
+		_gadget_summary.text += (
+			"\nWILDCARD  /  %s  |  %s"
+			% [resolver.wildcard_slot.display_name, resolver.wildcard_slot.summary]
 		)
 
 	_points_summary.text = (

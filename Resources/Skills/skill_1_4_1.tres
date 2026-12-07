@@ -23,6 +23,6 @@ node_id = &"skill_1_4_1"
 display_name = "Quickdraw Specialist"
 branch = 1
 tier = 4
-description = "Manual-cycle weapons automatically chamber their next round when switched away."
+description = "Improves dodge chance and movement speed."
 basic_stat_modifiers = Array[ExtResource("1_i6ql8")]([SubResource("Resource_bd22w")])
 ace_stat_modifiers = Array[ExtResource("1_i6ql8")]([SubResource("Resource_8uh2g")])

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="GadgetDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="1_gadget"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Tier2Upgrade"]
+script = ExtResource("2_modifier")
+flat_modifiers = {
+&"bullet_time_regen_multiplier": 0.15
+}
+
+[sub_resource type="Resource" id="Tier3Upgrade"]
+script = ExtResource("2_modifier")
+flat_modifiers = {
+&"bullet_time_drain_multiplier": -0.1
+}
+
+[resource]
+script = ExtResource("1_gadget")
+gadget_id = &"bullet_time"
+gadget_name = "Bullet Time"
+kind = 1
+params = {
+&"world_time_scale": 0.12,
+&"movement_ratio": 0.55,
+&"ramp_in_time": 0.12,
+&"ramp_out_time": 0.3,
+&"use_focus": true,
+&"max_focus": 100.0,
+&"drain_per_second": 20.0,
+&"regen_per_second": 12.0,
+&"min_focus_to_start": 15.0,
+&"toggle_mode": true
+}
+tier_2_upgrades = Array[ExtResource("2_modifier")]([SubResource("Tier2Upgrade")])
+tier_3_upgrades = Array[ExtResource("2_modifier")]([SubResource("Tier3Upgrade")])

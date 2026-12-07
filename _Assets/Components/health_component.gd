@@ -30,6 +30,7 @@ var _armor_regen_event_sent: bool = false
 func take_damage_with_info(info: DamageInfo) -> void:
 	if not is_alive:
 		return
+	EventBus.on_before_damage.emit(get_parent(), info)
 	if info.is_execution:
 		current_health = 0.0
 		health_changed.emit(current_health, max_health)
@@ -99,6 +100,8 @@ func take_damage_with_info(info: DamageInfo) -> void:
 	if final_damage > 0.0 and info.damage_type != "linked":
 		var damage_target: Node = get_parent()
 		EventBus.on_hit_dealt.emit(info.attacker, damage_target, final_damage)
+		if info.is_headshot:
+			EventBus.on_headshot_hit.emit(info.attacker, damage_target, final_damage)
 		if info.is_critical:
 			EventBus.on_crit_hit.emit(info.attacker, damage_target, final_damage)
 	if player_stats_component != null:

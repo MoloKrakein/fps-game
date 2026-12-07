@@ -112,6 +112,8 @@ var _debug_label: Label3D
 var _last_damage_attacker: Node
 
 var is_dead: bool = false
+var _bullet_time_pinned: bool = false
+var _process_mode_before_bullet_time_pin: Node.ProcessMode = Node.PROCESS_MODE_INHERIT
 ## True once the enemy noticed the player (or was alerted) and until it gives up.
 var is_engaged: bool = false
 var traversal_state: TraversalState = TraversalState.GROUND
@@ -859,6 +861,21 @@ func can_be_executed() -> bool:
 	return is_broken() or is_incapacitated()
 
 
+func pin_for_bullet_time() -> void:
+	if is_dead or _bullet_time_pinned:
+		return
+	_process_mode_before_bullet_time_pin = process_mode
+	_bullet_time_pinned = true
+	process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func release_from_bullet_time() -> void:
+	if not _bullet_time_pinned:
+		return
+	process_mode = _process_mode_before_bullet_time_pin
+	_bullet_time_pinned = false
+
+
 func can_flank() -> bool:
 	return morale == null or morale.can_flank()
 
@@ -885,6 +902,11 @@ func get_token_bonus() -> float:
 
 func get_token_cooldown_scale() -> float:
 	return morale.get_token_cooldown_scale() if morale else 1.0
+
+
+func interrupt_attack_token(duration: float) -> void:
+	if _ensure_squad_coordinator():
+		squad_coordinator.interrupt_attack_token(self, duration)
 
 
 func _ensure_squad_coordinator() -> bool:

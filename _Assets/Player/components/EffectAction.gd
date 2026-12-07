@@ -11,6 +11,7 @@ enum ActionType {
 
 @export var action_type: ActionType = ActionType.RESTORE_ARMOR
 @export var amount: float = 0.0
+@export var amount_is_fraction: bool = false
 @export var radius: float = 0.0
 @export var source_id: StringName
 @export var duration: float = 0.0

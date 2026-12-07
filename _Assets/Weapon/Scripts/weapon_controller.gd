@@ -191,6 +191,12 @@ var dynamic_accuracy_spread: float = 0.0
 var recoil_multiplier: float = 1.0
 var spread_multiplier: float = 1.0
 var sway_multiplier: float = 1.0
+var strength_sway_multiplier: float = 1.0
+var high_priestess_spread_multiplier: float = 1.0
+var high_priestess_sway_multiplier: float = 1.0
+var high_priestess_penetration_armed: bool = false
+var high_priestess_penetration_bonus: float = 0.0
+var high_priestess_damage_multiplier: float = 1.0
 #endregion
 
 
@@ -442,6 +448,9 @@ func fire_weapon() -> void:
 		shooter.fire_hitscan()
 	else:
 		shooter.fire_projectile()
+	high_priestess_penetration_armed = false
+	high_priestess_penetration_bonus = 0.0
+	high_priestess_damage_multiplier = 1.0
 
 	if player != null:
 		player.increase_tiredness(TIREDNESS_PER_SHOT)

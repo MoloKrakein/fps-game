@@ -29,9 +29,13 @@ var _temporary_modifier_sequence: int = 0
 var _refresh_queued: bool = false
 var _active_effects: Array[PerkEffect] = []
 var _effects_by_key: Dictionary = {}
+var _active_gadget_behavior: GadgetBehavior
+var _active_gadget_signature: StringName
 var _perk_context: PerkContext
 var _legacy_stumble_focus_frame: int = -1
 var _legacy_stumble_focus_enemy_ids: Dictionary = {}
+var _signature_cooldown_displayed: int = -1
+var _strength_resolve: float = 0.0
 var wildcard_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -56,16 +60,41 @@ func _ready() -> void:
 	call_deferred("_bind_player_after_ready")
 
 
+func _exit_tree() -> void:
+	if _active_gadget_behavior != null:
+		_active_gadget_behavior.deactivate()
+		_active_gadget_behavior = null
+	for effect: PerkEffect in _active_effects:
+		effect.deactivate()
+	_active_effects.clear()
+	_effects_by_key.clear()
+
+
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	if get_tree().paused:
 		return
+	if Input.is_action_just_pressed(&"gadget"):
+		activate_signature(player)
+	if (
+		Input.is_action_just_released(&"gadget")
+		and get_active_gadget() != null
+		and get_active_gadget().kind == GadgetDef.Kind.TOGGLE_RESOURCE
+		and not bool(get_active_gadget().params.get(&"toggle_mode", true))
+		and _active_gadget_behavior != null
+	):
+		_active_gadget_behavior.release()
+	if _active_gadget_behavior != null:
+		_active_gadget_behavior.tick(delta)
 	for effect: PerkEffect in _active_effects:
 		effect.tick(delta)
 	if signature_cooldown_left > 0.0:
 		signature_cooldown_left = maxf(signature_cooldown_left - delta, 0.0)
-		signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
+		var displayed_seconds: int = ceili(signature_cooldown_left)
+		if displayed_seconds != _signature_cooldown_displayed:
+			_signature_cooldown_displayed = displayed_seconds
+			signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
 	var expired_sources: Array[StringName] = []
 	for source_id: StringName in _temporary_modifiers:
 		var temporary: Dictionary = _temporary_modifiers[source_id]
@@ -195,40 +224,79 @@ func get_deck_tier(deck_id: StringName) -> int:
 
 
 func get_active_gadget_name() -> String:
-	var entry: SlotEntry = card_slots[0].get_entry(0) if card_slots[0] else null
-	if entry == null or entry.gadget == null:
+	var gadget: GadgetDef = get_active_gadget()
+	if gadget == null:
 		return "No Slot I gadget"
-	return entry.gadget.gadget_name
+	return gadget.gadget_name
 
 
 func get_active_gadget_scene() -> PackedScene:
+	var gadget: GadgetDef = get_active_gadget()
+	return gadget.scene if gadget != null else null
+
+
+func get_active_gadget() -> GadgetDef:
 	var entry: SlotEntry = card_slots[0].get_entry(0) if card_slots[0] else null
-	return entry.gadget.scene if entry != null and entry.gadget != null else null
+	return entry.gadget if entry != null else null
+
+
+func get_active_gadget_id() -> StringName:
+	var gadget: GadgetDef = get_active_gadget()
+	return gadget.get_id() if gadget != null else &""
+
+
+func has_gadget(gadget_id: StringName) -> bool:
+	return not gadget_id.is_empty() and get_active_gadget_id() == gadget_id
+
+
+func has_card_in_slot(slot: int, card_id: StringName) -> bool:
+	return (
+		slot >= 0
+		and slot < card_slots.size()
+		and card_slots[slot] != null
+		and card_slots[slot].card_id == card_id
+	)
+
+
+func add_strength_resolve(amount: float, cap: float) -> float:
+	_strength_resolve = minf(_strength_resolve + maxf(amount, 0.0), maxf(cap, 0.0))
+	return _strength_resolve
+
+
+func get_strength_resolve() -> float:
+	return _strength_resolve
+
+
+func clear_strength_resolve() -> void:
+	_strength_resolve = 0.0
+	_temporary_modifiers.erase(&"strength_resolve")
+	_request_refresh()
+
+
+func get_bullet_time() -> BulletTime:
+	if not is_instance_valid(player):
+		return null
+	return player.get_node_or_null("Component/BulletTime") as BulletTime
+
+
+func get_effect_requirement_reason(effect: PerkEffect) -> String:
+	if effect == null or effect.requires_gadget.is_empty():
+		return ""
+	if has_gadget(effect.requires_gadget):
+		return ""
+	return "Requires Slot I gadget: %s" % effect.requires_gadget
 
 
 func activate_signature(user: PlayerController = null) -> bool:
-	if user != null:
+	if user != null and (not is_instance_valid(player) or player != user):
 		bind_player(user)
 	if not is_instance_valid(player):
 		_bind_player()
 	if not is_instance_valid(player) or card_slots[0] == null:
 		return false
-	if signature_cooldown_left > 0.0:
+	if _active_gadget_behavior == null:
 		return false
-
-	var card: CardData = card_slots[0]
-	var entry: SlotEntry = card.get_entry(0)
-	if entry == null or entry.gadget == null:
-		return false
-	var tier: int = get_deck_tier(card.card_id)
-	var gadget_values: Vector2 = _get_gadget_values(card, entry.gadget)
-	if not _apply_signature_effect(entry.gadget.effect_id, tier, gadget_values.y):
-		return false
-	signature_cooldown_left = maxf(gadget_values.x, 1.0)
-	_signature_cooldown_max = signature_cooldown_left
-	signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
-	EventBus.on_gadget_activated.emit(player, card.card_id)
-	return true
+	return _active_gadget_behavior.activate()
 
 
 func get_unspent_skill_points() -> int:
@@ -317,6 +385,7 @@ func debug_grant_all_skills() -> void:
 
 func debug_reset_signature_cooldown() -> void:
 	signature_cooldown_left = 0.0
+	_signature_cooldown_displayed = 0
 	signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
 
 
@@ -371,6 +440,13 @@ func apply_temp_modifier(
 	_request_refresh()
 
 
+func remove_temp_modifier(source_id: StringName) -> void:
+	if not _temporary_modifiers.has(source_id):
+		return
+	_temporary_modifiers.erase(source_id)
+	_request_refresh()
+
+
 func _bind_player() -> void:
 	if not is_instance_valid(player):
 		player = get_tree().get_first_node_in_group(&"player") as PlayerController
@@ -397,6 +473,14 @@ func _refresh_player_stats() -> void:
 		if entry != null:
 			perk_modifiers.append_array(entry.modifiers)
 			_add_desired_effect(desired_effects, card.card_id, slot, entry.effect)
+
+	var active_card: CardData = card_slots[0]
+	var active_gadget: GadgetDef = get_active_gadget()
+	if active_card != null and active_gadget != null:
+		if card_slots[1] != null and card_slots[1].card_id == active_card.card_id:
+			perk_modifiers.append_array(active_gadget.tier_2_upgrades)
+		if card_slots[2] != null and card_slots[2].card_id == active_card.card_id:
+			perk_modifiers.append_array(active_gadget.tier_3_upgrades)
 
 	var seen_pair_cards: Dictionary = {}
 	for card: CardData in card_slots:
@@ -430,6 +514,7 @@ func _refresh_player_stats() -> void:
 
 	if is_instance_valid(player_stats):
 		player_stats.set_build_modifiers(perk_modifiers, skill_modifiers)
+	_sync_gadget_state()
 	_reconcile_effects(desired_effects)
 	build_changed.emit()
 
@@ -450,11 +535,40 @@ func _flush_queued_refresh() -> void:
 func _add_desired_effect(
 	desired_effects: Dictionary, source_id: StringName, slot_index: int, effect: PerkEffect
 ) -> void:
-	if effect != null:
+	if effect != null and get_effect_requirement_reason(effect).is_empty():
 		var key: StringName = StringName(
 			"%s:%d:%s" % [source_id, slot_index, effect.effect_id]
 		)
 		desired_effects[key] = effect
+
+
+func _sync_gadget_state() -> void:
+	var card: CardData = card_slots[0]
+	var gadget: GadgetDef = get_active_gadget()
+	var signature: StringName
+	if card != null and gadget != null:
+		signature = StringName("%s:%s" % [card.card_id, gadget.get_id()])
+	if signature != _active_gadget_signature:
+		if _active_gadget_behavior != null:
+			_active_gadget_behavior.deactivate()
+		_active_gadget_behavior = null
+		_active_gadget_signature = signature
+		if card != null and gadget != null:
+			_active_gadget_behavior = GadgetBehavior.new(self, card, gadget)
+			signature_cooldown_left = 0.0
+			_signature_cooldown_displayed = 0
+			signature_cooldown_changed.emit(0.0, _signature_cooldown_max)
+
+	var bullet_time: BulletTime = get_bullet_time()
+	if bullet_time != null:
+		var is_bullet_time_gadget: bool = (
+			gadget != null
+			and gadget.kind == GadgetDef.Kind.TOGGLE_RESOURCE
+			and gadget.get_id() == &"bullet_time"
+		)
+		bullet_time.configure_from_gadget(
+			gadget.params if is_bullet_time_gadget else {}, is_bullet_time_gadget
+		)
 
 
 func _reconcile_effects(desired_effects: Dictionary) -> void:
@@ -516,11 +630,8 @@ func _apply_signature_effect(effect_id: StringName, tier: int, radius: float) ->
 	match effect_id:
 		&"momentum_dash":
 			var direction: Vector3 = -player.global_transform.basis.z
-			player.velocity.x += direction.x * (5.0 + float(tier))
-			player.velocity.z += direction.z * (5.0 + float(tier))
-			player.increase_tiredness(-18.0)
-			player_stats.notify_slide_or_vault()
-			EventBus.on_objective_tick.emit(player, null)
+			player.velocity.x += direction.x * (7.0 + float(tier))
+			player.velocity.z += direction.z * (7.0 + float(tier))
 		&"objective_lock_field":
 			for enemy: BaseEnemy in enemies:
 				_apply_enemy_suppression(enemy, 0.35 + 0.1 * float(tier))
@@ -536,8 +647,7 @@ func _apply_signature_effect(effect_id: StringName, tier: int, radius: float) ->
 			for enemy: BaseEnemy in enemies:
 				_apply_enemy_suppression(enemy, 0.5 + 0.1 * float(tier))
 		&"sympathetic_link":
-			if not enemies.is_empty():
-				enemies[0].set_meta(LINK_META, Time.get_ticks_msec() + 8000 + tier * 2000)
+			pass
 		&"breach_ram":
 			var direction: Vector3 = -player.global_transform.basis.z
 			player.velocity.x += direction.x * (8.0 + 2.0 * float(tier))
@@ -545,21 +655,26 @@ func _apply_signature_effect(effect_id: StringName, tier: int, radius: float) ->
 			for enemy: BaseEnemy in enemies:
 				_damage_enemy(enemy, 35.0, 1.5)
 		&"armor_sunder":
-			for enemy: BaseEnemy in enemies:
-				_damage_enemy(enemy, 20.0, 1.2, 0.75)
+			pass
 		&"execution_reap":
 			for enemy: BaseEnemy in enemies:
 				if enemy.is_stumbling or enemy.is_broken():
 					_damage_enemy(enemy, 100.0 + 25.0 * float(tier - 1), 1.0)
 		&"rapid_regen":
 			_restore_player_armor(12.0 + 4.0 * float(tier - 1))
+			_restore_active_magazine_fraction(0.25)
+		&"empress_supply_cache":
+			_restore_player_armor(12.0 + 4.0 * float(tier - 1))
+			_restore_active_magazine_fraction(0.25)
+			_restore_active_reserve_ammo(0.2 + 0.05 * float(tier - 1))
 		&"aegis_bastion":
-			_restore_player_armor(8.0 + 4.0 * float(tier - 1))
-			for enemy: BaseEnemy in enemies:
-				_apply_enemy_suppression(enemy, 0.25)
+			pass
+		&"weapon_blessing":
+			pass
 		&"damage_inversion":
-			player.increase_tiredness(-25.0)
-			_restore_player_armor(6.0)
+			pass
+		&"presto":
+			pass
 		&"opening_sight":
 			_apply_temporary_modifier(
 				_make_modifier({"crit_chance": 0.12 + 0.04 * float(tier - 1)}), 3.0 + float(tier)
@@ -623,16 +738,43 @@ func _restore_player_armor(amount: float) -> void:
 		health.armor_changed.emit(health.current_armor, health.armor_value)
 
 
+func _restore_active_magazine_fraction(fraction: float) -> void:
+	if not is_instance_valid(player) or player.weapon_controller == null:
+		return
+	var weapon_data: WeaponData = player.weapon_controller.active_weapon_data
+	var weapon: Weapon = player.weapon_controller.current_weapon
+	if weapon_data == null or weapon == null:
+		return
+	var capacity: int = weapon.get_calculated_magazine_capacity()
+	var amount: int = roundi(float(capacity) * clampf(fraction, 0.0, 1.0))
+	weapon_data.ammo_in_magazine = mini(weapon_data.ammo_in_magazine + amount, capacity)
+	player.weapon_controller.update_weapon_ui()
+
+
+func _restore_active_reserve_ammo(fraction: float) -> void:
+	if not is_instance_valid(player) or player.weapon_controller == null:
+		return
+	var weapon_data: WeaponData = player.weapon_controller.active_weapon_data
+	var weapon: Weapon = player.weapon_controller.current_weapon
+	if weapon_data == null or weapon == null:
+		return
+	var capacity: int = weapon.max_ammo
+	var amount: int = roundi(float(capacity) * clampf(fraction, 0.0, 0.5))
+	weapon_data.reserve_ammo = mini(weapon_data.reserve_ammo + amount, capacity)
+	EventBus.weapon_ammo_changed.emit(
+		weapon_data.ammo_in_magazine, weapon_data.reserve_ammo, 0.0
+	)
+	player.weapon_controller.update_weapon_ui()
+
+
 func _apply_temporary_modifier(modifier: StatModifier, duration: float) -> void:
 	_temporary_modifier_sequence += 1
 	apply_temp_modifier(StringName("legacy_temp_%d" % _temporary_modifier_sequence), modifier, duration)
 
 
 func _restore_focus(amount: float) -> void:
-	if not is_instance_valid(player):
-		return
-	var bullet_time := player.get_node_or_null("Component/BulletTime") as BulletTime
-	if bullet_time != null:
+	var bullet_time: BulletTime = get_bullet_time()
+	if bullet_time != null and has_gadget(&"bullet_time"):
 		bullet_time.add_focus(amount)
 
 
@@ -1071,10 +1213,6 @@ func _make_demo_skills() -> Array[SkillNodeData]:
 				skill.basic_point_cost = 1
 				skill.ace_point_cost = 2
 				skill.description = descriptions[min(tier, descriptions.size() - 1)][branch]
-				if branch == SkillNodeData.Branch.WANDS and tier == 3 and choice == 0:
-					skill.description = (
-						"Manual-cycle weapons automatically chamber their next round when switched away."
-					)
 				skill.basic_stat_modifiers = [_skill_modifier(branch, tier + 1, choice, false)]
 				skill.ace_stat_modifiers = [_skill_modifier(branch, tier + 1, choice, true)]
 				result.append(skill)
@@ -1161,17 +1299,17 @@ func _skill_modifier(branch: int, tier: int, choice: int, ace: bool) -> StatModi
 					if choice == 0:
 						modifier.flat_modifiers[&"armor_regeneration_rate"] = 0.5 * scale
 					else:
-						modifier.rule_flags.append(&"field_repair")
+						modifier.flat_modifiers[&"armor_regeneration_delay"] = -0.25 * scale
 				3:
 					if choice == 0:
 						modifier.flat_modifiers[&"bullet_time_regen_multiplier"] = 0.1 * scale
 					else:
 						modifier.flat_modifiers[&"objective_interaction_speed"] = 0.1 * scale
 				4:
-					modifier.rule_flags.append(
-						&"mission_control" if choice == 0 else &"team_sustain"
-					)
-					modifier.flat_modifiers[&"armor_regeneration_rate"] = 0.5 * scale
+					if choice == 0:
+						modifier.flat_modifiers[&"objective_interaction_speed"] = 0.1 * scale
+					else:
+						modifier.flat_modifiers[&"armor_regeneration_rate"] = 0.5 * scale
 	return modifier
 
 

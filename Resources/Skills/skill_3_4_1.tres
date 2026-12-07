@@ -6,16 +6,14 @@
 [sub_resource type="Resource" id="Resource_rkclt"]
 script = ExtResource("1_p6ofo")
 flat_modifiers = Dictionary[StringName, float]({
-&"armor_regeneration_rate": 0.75
+&"objective_interaction_speed": 0.15
 })
-rule_flags = Array[StringName]([&"mission_control"])
 
 [sub_resource type="Resource" id="Resource_ly4fd"]
 script = ExtResource("1_p6ofo")
 flat_modifiers = Dictionary[StringName, float]({
-&"armor_regeneration_rate": 0.5
+&"objective_interaction_speed": 0.1
 })
-rule_flags = Array[StringName]([&"mission_control"])
 
 [resource]
 script = ExtResource("2_twqx4")
@@ -23,6 +21,6 @@ node_id = &"skill_3_4_1"
 display_name = "Mission Control"
 branch = 3
 tier = 4
-description = "Tier 4 specialization node."
+description = "Improves objective interaction speed."
 basic_stat_modifiers = Array[ExtResource("1_p6ofo")]([SubResource("Resource_ly4fd")])
 ace_stat_modifiers = Array[ExtResource("1_p6ofo")]([SubResource("Resource_rkclt")])

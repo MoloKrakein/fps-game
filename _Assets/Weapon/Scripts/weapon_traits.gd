@@ -4,6 +4,7 @@ const SHOT_WEIGHT_REFERENCE: float = 240.0
 const CADENCE_REFERENCE_RPM: float = 900.0
 const PENETRATION_REFERENCE: float = 1.0
 const MAGAZINE_REFERENCE: int = 30
+const EQUIP_TIME_REFERENCE: float = 1.0
 
 
 static func shot_weight(weapon: Weapon) -> float:
@@ -28,12 +29,20 @@ static func handling(weapon: Weapon) -> float:
 	return clampf(weapon.handling_weight, 0.0, 1.0) if weapon != null else 0.0
 
 
+static func equip_time(weapon: Weapon) -> float:
+	return clampf(weapon.equip_time / EQUIP_TIME_REFERENCE, 0.0, 1.0) if weapon != null else 0.0
+
+
 static func penetration(weapon: Weapon) -> float:
 	return clampf(weapon.armor_penetration / PENETRATION_REFERENCE, 0.0, 1.0) if weapon != null else 0.0
 
 
 static func magazine(weapon: Weapon) -> float:
 	return clampf(float(weapon.get_calculated_magazine_capacity()) / float(MAGAZINE_REFERENCE), 0.0, 1.0) if weapon != null else 0.0
+
+
+static func is_hitscan(weapon: Weapon) -> float:
+	return 1.0 if weapon != null and weapon.is_hitscan else 0.0
 
 
 static func fit(effect_traits: Dictionary[StringName, float], weapon: Weapon) -> float:
@@ -52,6 +61,28 @@ static func fit(effect_traits: Dictionary[StringName, float], weapon: Weapon) ->
 	return clampf(1.0 - average_distance * 0.5, 0.5, 1.5)
 
 
+static func category_fit(
+	fit_by_category: Dictionary[StringName, float], weapon: Weapon
+) -> float:
+	if fit_by_category.is_empty() or weapon == null:
+		return 1.0
+	var category: StringName
+	match weapon.weapon_type:
+		Weapon.WeaponType.PISTOL:
+			category = &"pistol"
+		Weapon.WeaponType.RIFLE:
+			category = &"assault_rifle"
+		Weapon.WeaponType.SMG:
+			category = &"smg"
+		Weapon.WeaponType.SHOTGUN:
+			category = &"shotgun"
+		Weapon.WeaponType.SNIPER:
+			category = &"sniper"
+		Weapon.WeaponType.HEAVY:
+			category = &"heavy"
+	return clampf(fit_by_category.get(category, 1.0), 0.5, 1.5)
+
+
 static func _trait_value(trait_name: StringName, weapon: Weapon) -> float:
 	match trait_name:
 		&"shot_weight":
@@ -62,8 +93,12 @@ static func _trait_value(trait_name: StringName, weapon: Weapon) -> float:
 			return is_manual_cycle(weapon)
 		&"handling":
 			return handling(weapon)
+		&"equip_time":
+			return equip_time(weapon)
 		&"penetration":
 			return penetration(weapon)
 		&"magazine":
 			return magazine(weapon)
+		&"is_hitscan":
+			return is_hitscan(weapon)
 	return 1.0

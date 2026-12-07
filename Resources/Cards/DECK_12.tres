@@ -2,62 +2,42 @@
 
 [ext_resource type="Script" path="res://_Assets/Player/components/CardData.gd" id="card_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
+[ext_resource type="Resource" path="res://Resources/Gadgets/bullet_time.tres" id="gadget"]
 [ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/effects/LegacyDeckEffect.gd" id="effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/HangedManEffect.gd" id="effect_script"]
 
-[sub_resource type="Resource" id="gadget_0"]
-script = ExtResource("gadget_script")
-gadget_name = "Tempo pin"
-effect_id = &"tempo_pin"
-cooldown = 18.0
-radius = 8.0
 [sub_resource type="Resource" id="mod_0"]
 script = ExtResource("modifier_script")
 flat_modifiers = {
 &"bullet_time_drain_multiplier": -0.1
 }
-[sub_resource type="Resource" id="effect_0"]
-script = ExtResource("effect_script")
-effect_id = &"DECK_12"
-deck_id = &"DECK_12"
-internal_cooldown = 0.5
-slot_index = 0
 [sub_resource type="Resource" id="slot_0"]
 script = ExtResource("slot_script")
 role = 0
-summary = "Identity effect"
-modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0" )])
-effect = SubResource("effect_0")
-gadget = SubResource("gadget_0")
-[sub_resource type="Resource" id="mod_1"]
-script = ExtResource("modifier_script")
-flat_modifiers = {
-&"bullet_time_regen_multiplier": 0.15
-}
+summary = "Bullet Time drains more slowly."
+modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0")])
+gadget = ExtResource("gadget")
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_12"
-deck_id = &"DECK_12"
-internal_cooldown = 0.5
+effect_id = &"hanged_man_support"
+internal_cooldown = 0.25
 slot_index = 1
+requires_gadget = &"bullet_time"
 [sub_resource type="Resource" id="slot_1"]
 script = ExtResource("slot_script")
 role = 1
-summary = "Support effect"
-modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_1" )])
+summary = "Bullet Time grants dodge chance and faster armor regeneration."
 effect = SubResource("effect_1")
 [sub_resource type="Resource" id="effect_2"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_12"
-deck_id = &"DECK_12"
-internal_cooldown = 0.5
+effect_id = &"hanged_man_payoff"
+internal_cooldown = 0.05
 slot_index = 2
+requires_gadget = &"bullet_time"
 [sub_resource type="Resource" id="slot_2"]
 script = ExtResource("slot_script")
 role = 2
-summary = "Payoff effect"
-modifiers = Array[ExtResource("modifier_script")]([])
+summary = "Enemies hit during Bullet Time are pinned until it ends, then take the stored damage again."
 effect = SubResource("effect_2")
 
 [resource]

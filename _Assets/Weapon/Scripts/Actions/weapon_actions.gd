@@ -300,6 +300,9 @@ func start_reload(reload_type: StringName, duration: float) -> void:
 	if timeline.running and _is_rack(timeline.action):
 		timeline.finish_now()
 
+	EventBus.on_weapon_reload_started.emit(
+		ctrl.player, ctrl.current_weapon, ctrl.active_weapon_data
+	)
 	_reload_committed = false
 	_reload_after_rack = false
 	_reset_active()
@@ -742,6 +745,7 @@ func _on_finished(action: StringName) -> void:
 			_flush_pending_slide(true)
 			_end_clip()
 			_restore_parts()
+			EventBus.on_weapon_racked.emit(ctrl.current_weapon)
 			if _reload_after_rack:
 				_reload_after_rack = false
 				if ctrl.can_reload():

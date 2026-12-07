@@ -8,14 +8,12 @@ script = ExtResource("1_cpmlw")
 flat_modifiers = Dictionary[StringName, float]({
 &"armor_regeneration_rate": 0.75
 })
-rule_flags = Array[StringName]([&"team_sustain"])
 
 [sub_resource type="Resource" id="Resource_q8xec"]
 script = ExtResource("1_cpmlw")
 flat_modifiers = Dictionary[StringName, float]({
 &"armor_regeneration_rate": 0.5
 })
-rule_flags = Array[StringName]([&"team_sustain"])
 
 [resource]
 script = ExtResource("2_qji8n")
@@ -23,6 +21,6 @@ node_id = &"skill_3_4_2"
 display_name = "Team Sustain"
 branch = 3
 tier = 4
-description = "Tier 4 specialization node."
+description = "Improves armor sustain."
 basic_stat_modifiers = Array[ExtResource("1_cpmlw")]([SubResource("Resource_q8xec")])
 ace_stat_modifiers = Array[ExtResource("1_cpmlw")]([SubResource("Resource_pgg54")])

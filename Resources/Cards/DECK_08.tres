@@ -1,59 +1,68 @@
-[gd_resource type="Resource" script_class="CardData" format=3]
+[gd_resource type="Resource" script_class="CardData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://_Assets/Player/components/CardData.gd" id="card_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/effects/LegacyDeckEffect.gd" id="effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/StrengthEffect.gd" id="effect_script"]
 
 [sub_resource type="Resource" id="gadget_0"]
 script = ExtResource("gadget_script")
-gadget_name = "Damage inversion"
+gadget_id = &"damage_inversion"
+gadget_name = "Resolve"
 effect_id = &"damage_inversion"
 cooldown = 18.0
 radius = 5.0
+
 [sub_resource type="Resource" id="mod_0"]
 script = ExtResource("modifier_script")
 flat_modifiers = {
 &"fall_damage_scale": 0.8,
 &"stamina_drain_multiplier": -0.1
 }
+
 [sub_resource type="Resource" id="effect_0"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_08"
-deck_id = &"DECK_08"
-internal_cooldown = 0.5
+effect_id = &"strength_identity"
+internal_cooldown = 0.0
 slot_index = 0
+
 [sub_resource type="Resource" id="slot_0"]
 script = ExtResource("slot_script")
 role = 0
-summary = "Identity effect"
-modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0" )])
+summary = "Incoming hits no longer knock the player's aim off course. Resolve halves recoil and removes weapon sway for 6 seconds."
+modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0")])
 effect = SubResource("effect_0")
 gadget = SubResource("gadget_0")
+
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_08"
-deck_id = &"DECK_08"
-internal_cooldown = 0.5
+effect_id = &"strength_resolve"
+effect_traits = {
+&"handling": 0.7
+}
+internal_cooldown = 0.15
 slot_index = 1
+
 [sub_resource type="Resource" id="slot_1"]
 script = ExtResource("slot_script")
 role = 1
-summary = "Support effect"
-modifiers = Array[ExtResource("modifier_script")]([])
+summary = "Damage taken builds Resolve, improving recoil control up to the meter cap."
 effect = SubResource("effect_1")
+
 [sub_resource type="Resource" id="effect_2"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_08"
-deck_id = &"DECK_08"
-internal_cooldown = 0.5
+effect_id = &"strength_shockwave"
+effect_traits = {
+&"handling": 0.7
+}
+internal_cooldown = 3.0
 slot_index = 2
+
 [sub_resource type="Resource" id="slot_2"]
 script = ExtResource("slot_script")
 role = 2
-summary = "Payoff effect"
-modifiers = Array[ExtResource("modifier_script")]([])
+summary = "At full Resolve, release a shockwave that knocks nearby enemies back and frightens them."
 effect = SubResource("effect_2")
 
 [resource]
@@ -61,5 +70,5 @@ script = ExtResource("card_script")
 card_id = &"DECK_08"
 display_name = "Strength"
 arcana_tag = "VIII - Strength"
-role_summary = "Identity, support and payoff entries for Strength."
+role_summary = "Absorb pressure, build Resolve, and release it as a shockwave."
 slot_entries = Array[ExtResource("slot_script")]([SubResource("slot_0"), SubResource("slot_1"), SubResource("slot_2")])

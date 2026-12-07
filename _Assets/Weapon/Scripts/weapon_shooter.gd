@@ -33,12 +33,14 @@ func fire_hitscan() -> void:
 			direction = (direction + _pellet_spread(muzzle_basis)).normalized()
 			damage = _damage_per_pellet()
 
-		var to: Vector3 = from + direction * weapon.shoot_range
-		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to)
-		var result: Dictionary = space_state.intersect_ray(query)
-
-		if result:
-			_resolve_hit(result, direction, damage, weapon, is_critical)
+		if ctrl.high_priestess_penetration_armed:
+			_fire_penetrating_pellet(from, direction, damage, weapon, is_critical)
+		else:
+			var to: Vector3 = from + direction * weapon.shoot_range
+			var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(from, to)
+			var result: Dictionary = space_state.intersect_ray(query)
+			if result:
+				_resolve_hit(result, direction, damage, weapon, is_critical)
 
 
 func fire_projectile() -> void:
@@ -111,13 +113,20 @@ func get_effective_spread_degrees() -> float:
 	var move_penalty: float = 1.0
 	var player: PlayerController = ctrl.player
 	if player != null:
-		var speed: float = player.velocity.length()
-		if not player.is_on_floor():
-			move_penalty = 3.5 # In-air jump penalty
-		elif speed > 5.0:
-			move_penalty = 2.0 # Sprint penalty
-		elif speed > 0.5:
-			move_penalty = 1.3 # Walking penalty
+		var stats: PlayerStats = player.player_stats
+		var fool_movement: bool = (
+			stats != null
+			and stats.has_flag("fool_no_movement_spread")
+			and (player.is_diving or player.is_sliding)
+		)
+		if not fool_movement:
+			var speed: float = player.velocity.length()
+			if not player.is_on_floor():
+				move_penalty = 3.5 # In-air jump penalty
+			elif speed > 5.0:
+				move_penalty = 2.0 # Sprint penalty
+			elif speed > 0.5:
+				move_penalty = 1.3 # Walking penalty
 	if ctrl.is_aiming:
 		move_penalty *= 0.5 # Aiming reduces movement penalty
 
@@ -133,7 +142,10 @@ func get_effective_spread_degrees() -> float:
 		total_spread_degrees *= stats.get_stat("spread_multiplier", 1.0)
 		if ctrl.is_aiming and stats.has_flag("aim_steadiness"):
 			total_spread_degrees *= 0.8
-	return maxf(0.0, total_spread_degrees * ctrl.spread_multiplier)
+	return maxf(
+		0.0,
+		total_spread_degrees * ctrl.spread_multiplier * ctrl.high_priestess_spread_multiplier
+	)
 
 func get_effective_spread() -> float:
 	return deg_to_rad(get_effective_spread_degrees())
@@ -147,7 +159,8 @@ func _resolve_hit(
 		direction: Vector3,
 		damage: float,
 		weapon: Weapon,
-		is_critical: bool
+		is_critical: bool,
+		penetration_bonus: float = 0.0
 ) -> void:
 	var hit: Dictionary = HitResolver.apply_hit(
 		result.collider,
@@ -157,7 +170,7 @@ func _resolve_hit(
 		damage,
 		ctrl.player,
 		weapon.headshot_multiplier,
-		_get_armor_penetration(weapon),
+		clampf(_get_armor_penetration(weapon) + penetration_bonus, 0.0, 1.0),
 		is_critical,
 		weapon.get_calculated_crit_multiplier(),
 		weapon.get_calculated_impact_multiplier() * (1.5 if is_critical else 1.0),
@@ -167,6 +180,68 @@ func _resolve_hit(
 		HitEffects.spawn_flesh_hit(ctrl.get_tree().current_scene, hit.position, result.normal, direction, hit.headshot)
 	else:
 		_spawn_impact_effect(result.position)
+
+
+func _fire_penetrating_pellet(
+	origin: Vector3,
+	direction: Vector3,
+	base_damage: float,
+	weapon: Weapon,
+	is_critical: bool
+) -> void:
+	var ray_from: Vector3 = origin
+	var ray_to: Vector3 = origin + direction * weapon.shoot_range
+	var exclusions: Array[RID] = []
+	var cover_passed: bool = false
+	var first_enemy: BaseEnemy
+	var enemy_hits: int = 0
+	var space_state: PhysicsDirectSpaceState3D = ctrl.shoot_position.get_world_3d().direct_space_state
+	for _hit_index: int in range(8):
+		var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
+			ray_from, ray_to
+		)
+		query.exclude = exclusions
+		var result: Dictionary = space_state.intersect_ray(query)
+		if result.is_empty():
+			return
+		var collision: CollisionObject3D = result.get("collider") as CollisionObject3D
+		if collision == null:
+			return
+		var enemy: BaseEnemy = _find_enemy(collision)
+		if enemy == null:
+			if cover_passed:
+				return
+			cover_passed = true
+		else:
+			if enemy == first_enemy:
+				pass
+			elif enemy_hits >= 2:
+				return
+			else:
+				if enemy_hits == 0:
+					first_enemy = enemy
+				enemy_hits += 1
+				_resolve_hit(
+					result,
+					direction,
+					base_damage * ctrl.high_priestess_damage_multiplier,
+					weapon,
+					is_critical,
+					ctrl.high_priestess_penetration_bonus
+				)
+				if enemy_hits >= 2:
+					return
+		exclusions.append(collision.get_rid())
+		ray_from = result.position + direction * 0.02
+
+
+func _find_enemy(collider: CollisionObject3D) -> BaseEnemy:
+	var node: Node = collider
+	while node != null:
+		if node is BaseEnemy:
+			return node as BaseEnemy
+		node = node.get_parent()
+	return null
 
 
 func _get_armor_penetration(weapon: Weapon) -> float:

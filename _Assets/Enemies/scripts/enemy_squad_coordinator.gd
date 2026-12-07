@@ -190,6 +190,18 @@ func request_attack_token(enemy: BaseEnemy) -> bool:
 	return true
 
 
+## Temporarily removes an enemy's firing turn after a card or status effect shocks it.
+func interrupt_attack_token(enemy: BaseEnemy, duration: float) -> void:
+	var member: Member = _data.get(enemy) as Member
+	if member == null:
+		return
+	var now: float = _now()
+	member.has_token = false
+	member.last_token_time = now
+	member.token_blocked_until = maxf(member.token_blocked_until, now + maxf(duration, 0.0))
+	member.order.clear()
+
+
 ## An enemy finished its burst: give the token to someone else.
 func report_burst_finished(enemy: BaseEnemy) -> void:
 	var member: Member = _data.get(enemy) as Member

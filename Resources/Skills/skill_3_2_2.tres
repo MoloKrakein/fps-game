@@ -5,11 +5,15 @@
 
 [sub_resource type="Resource" id="Resource_i7wax"]
 script = ExtResource("1_lbt3l")
-rule_flags = Array[StringName]([&"field_repair"])
+flat_modifiers = Dictionary[StringName, float]({
+&"armor_regeneration_delay": -0.375
+})
 
 [sub_resource type="Resource" id="Resource_3rwkf"]
 script = ExtResource("1_lbt3l")
-rule_flags = Array[StringName]([&"field_repair"])
+flat_modifiers = Dictionary[StringName, float]({
+&"armor_regeneration_delay": -0.25
+})
 
 [resource]
 script = ExtResource("2_8qb55")
@@ -17,6 +21,6 @@ node_id = &"skill_3_2_2"
 display_name = "Field Repair"
 branch = 3
 tier = 2
-description = "Gain an additional stat bonus when this node is Aced."
+description = "Reduces the delay before armor starts regenerating."
 basic_stat_modifiers = Array[ExtResource("1_lbt3l")]([SubResource("Resource_3rwkf")])
 ace_stat_modifiers = Array[ExtResource("1_lbt3l")]([SubResource("Resource_i7wax")])

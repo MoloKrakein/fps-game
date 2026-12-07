@@ -4,61 +4,50 @@
 [ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/effects/LegacyDeckEffect.gd" id="effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/EmperorEffect.gd" id="effect_script"]
 
 [sub_resource type="Resource" id="gadget_0"]
 script = ExtResource("gadget_script")
 gadget_name = "Aegis bastion"
+gadget_id = &"aegis_bastion"
 effect_id = &"aegis_bastion"
 cooldown = 24.0
-radius = 6.0
-[sub_resource type="Resource" id="mod_0"]
-script = ExtResource("modifier_script")
-flat_modifiers = {
-&"max_armor": 20.0,
-&"damage_mitigation": 0.05
-}
+radius = 10.0
 [sub_resource type="Resource" id="effect_0"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_04"
-deck_id = &"DECK_04"
-internal_cooldown = 0.5
+effect_id = &"emperor_bastion"
+internal_cooldown = 1.0
 slot_index = 0
 [sub_resource type="Resource" id="slot_0"]
 script = ExtResource("slot_script")
 role = 0
-summary = "Identity effect"
-modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0" )])
+summary = "Mount with almost no recoil. Aegis Bastion shocks and frightens enemies in its zone."
+modifiers = Array[ExtResource("modifier_script")]([])
 effect = SubResource("effect_0")
 gadget = SubResource("gadget_0")
-[sub_resource type="Resource" id="mod_1"]
-script = ExtResource("modifier_script")
-flat_modifiers = {
-&"recoil_stability": 0.9,
-&"armor_regeneration_delay": -0.4
-}
 [sub_resource type="Resource" id="effect_1"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_04"
-deck_id = &"DECK_04"
+effect_id = &"emperor_mounted_guard"
 internal_cooldown = 0.5
 slot_index = 1
 [sub_resource type="Resource" id="slot_1"]
 script = ExtResource("slot_script")
 role = 1
-summary = "Support effect"
-modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_1" )])
+summary = "While mounted, gain damage mitigation and immunity to damage camera stagger."
+modifiers = Array[ExtResource("modifier_script")]([])
 effect = SubResource("effect_1")
 [sub_resource type="Resource" id="effect_2"]
 script = ExtResource("effect_script")
-effect_id = &"DECK_04"
-deck_id = &"DECK_04"
-internal_cooldown = 0.5
+effect_id = &"emperor_shock"
+effect_traits = {
+&"handling": 0.8
+}
+internal_cooldown = 0.2
 slot_index = 2
 [sub_resource type="Resource" id="slot_2"]
 script = ExtResource("slot_script")
 role = 2
-summary = "Payoff effect"
+summary = "While mounted, enemies that see you build shock. At full shock they lose their attack turn; unmounting clears the buildup."
 modifiers = Array[ExtResource("modifier_script")]([])
 effect = SubResource("effect_2")
 
@@ -67,5 +56,5 @@ script = ExtResource("card_script")
 card_id = &"DECK_04"
 display_name = "The Emperor"
 arcana_tag = "IV - The Emperor"
-role_summary = "Identity, support and payoff entries for The Emperor."
+role_summary = "A mounted-weapon card that secures a position and denies enemy firing turns."
 slot_entries = Array[ExtResource("slot_script")]([SubResource("slot_0"), SubResource("slot_1"), SubResource("slot_2")])
