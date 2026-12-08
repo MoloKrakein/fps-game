@@ -2,34 +2,30 @@
 
 [ext_resource type="Script" path="res://_Assets/Player/components/CardData.gd" id="card_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/effects/MagicianEffect.gd" id="effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/MagicianSupportEffect.gd" id="support_effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/MagicianPayoffEffect.gd" id="payoff_effect_script"]
 
-[sub_resource type="Resource" id="gadget_0"]
-script = ExtResource("gadget_script")
-gadget_id = &"presto"
-gadget_name = "Presto"
-effect_id = &"presto"
-cooldown = 30.0
-radius = 0.0
-[sub_resource type="Resource" id="effect_0"]
-script = ExtResource("effect_script")
-effect_id = &"magician_identity"
-internal_cooldown = 0.5
-slot_index = 0
+[sub_resource type="Resource" id="rule_modifier"]
+script = ExtResource("modifier_script")
+rule_flags = Array[StringName]([&"swap_auto_chamber"])
 [sub_resource type="Resource" id="slot_0"]
 script = ExtResource("slot_script")
 role = 0
-summary = "Manual-cycle weapons chamber automatically when switched away. Presto instantly cycles and reloads both weapons."
-modifiers = Array[ExtResource("modifier_script")]([])
-effect = SubResource("effect_0")
-gadget = SubResource("gadget_0")
+summary = "Swapping automatically chambers both the weapon you stow and the weapon you draw."
+modifiers = Array[ExtResource("modifier_script")]([SubResource("rule_modifier")])
 [sub_resource type="Resource" id="effect_1"]
-script = ExtResource("effect_script")
+script = ExtResource("support_effect_script")
 effect_id = &"magician_support"
-internal_cooldown = 0.05
 slot_index = 1
+fit_by_category = {
+&"sniper": 1.25,
+&"shotgun": 1.25,
+&"pistol": 0.9,
+&"smg": 0.9,
+&"assault_rifle": 0.9,
+&"heavy": 0.8
+}
 [sub_resource type="Resource" id="slot_1"]
 script = ExtResource("slot_script")
 role = 1
@@ -37,12 +33,15 @@ summary = "A stashed weapon continues an interrupted reload at half speed. Swaps
 modifiers = Array[ExtResource("modifier_script")]([])
 effect = SubResource("effect_1")
 [sub_resource type="Resource" id="effect_2"]
-script = ExtResource("effect_script")
+script = ExtResource("payoff_effect_script")
 effect_id = &"magician_payoff"
-internal_cooldown = 0.5
-slot_index = 2
-effect_traits = {
-&"handling": 0.5
+fit_by_category = {
+&"sniper": 1.25,
+&"shotgun": 1.25,
+&"pistol": 0.9,
+&"smg": 0.9,
+&"assault_rifle": 0.9,
+&"heavy": 0.8
 }
 [sub_resource type="Resource" id="slot_2"]
 script = ExtResource("slot_script")

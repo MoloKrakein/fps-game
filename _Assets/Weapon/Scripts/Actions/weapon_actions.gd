@@ -119,6 +119,29 @@ func on_weapon_switching() -> void:
 		timeline.finish_now()
 
 
+## Completes a chambering cycle without animation, preserving a live chambered round.
+func complete_cycle_instantly(data: WeaponData, weapon: Weapon) -> void:
+	if data == null or weapon == null:
+		return
+	if weapon.is_open_bolt:
+		var open_bolt_profile: WeaponActionProfile = (
+			weapon.action_profile if weapon.action_profile != null else _default_profile
+		)
+		if open_bolt_profile.cocks_open_bolt():
+			data.bolt_open = true
+		data.is_loaded = data.ammo_in_magazine > 0
+		return
+	data.bolt_held_open = false
+	if data.is_loaded and not data.chamber_spent:
+		return
+	data.chamber_spent = false
+	if data.ammo_in_magazine > 0:
+		data.ammo_in_magazine -= 1
+		data.is_loaded = true
+	else:
+		data.is_loaded = false
+
+
 ## Slide pose for the current weapon:
 ##   open-bolt:   always rests open (loaded or not), no rack needed
 ##   closed-bolt: empty chamber = locked open (bolt-catch guns only), otherwise closed

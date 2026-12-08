@@ -673,8 +673,6 @@ func _apply_signature_effect(effect_id: StringName, tier: int, radius: float) ->
 			pass
 		&"damage_inversion":
 			pass
-		&"presto":
-			pass
 		&"opening_sight":
 			_apply_temporary_modifier(
 				_make_modifier({"crit_chance": 0.12 + 0.04 * float(tier - 1)}), 3.0 + float(tier)

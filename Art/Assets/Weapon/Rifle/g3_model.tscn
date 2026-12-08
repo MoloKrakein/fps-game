@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://wcnvgquebw0v" path="res://Art/3D/Blender/Weapon/BTR G3/G3.glb" id="2_dk45d"]
 [ext_resource type="Script" uid="uid://bnk6xtqvb0hqq" path="res://_Assets/Weapon/VFX/muzzle_flash.gd" id="3_31vj4"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="4_25e73"]
+[ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="5_31vj4"]
 [ext_resource type="PackedScene" path="res://_Assets/Weapon/Rig/weapon_animation_rig.tscn" id="8_rig01"]
 [ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="9_map01"]
 
@@ -91,10 +92,11 @@ transform = Transform3D(-1, 2.4907052e-07, 2.5201032e-07, -2.521748e-07, -0.9986
 [node name="GUI" parent="G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_25e73")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "muzzle_gas", "light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25368357, -5.513848)
 script = ExtResource("3_31vj4")
 particles = NodePath("GPUParticles3D")
+muzzle_gas = NodePath("SmokeEffect/GasBurst")
 light = NodePath("OmniLight3D")
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="Muzzle" unique_id=25292793]
@@ -108,6 +110,8 @@ process_material = SubResource("ParticleProcessMaterial_6f8o3")
 draw_pass_1 = SubResource("QuadMesh_riqys")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
+
+[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("5_31vj4")]
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1273286915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048390135, 0.3734172, -0.48958737)
@@ -130,3 +134,4 @@ animation_player = NodePath("../G3/AnimationPlayer")
 clip_map = SubResource("WeaponClipMap_g3")
 
 [editable path="G3"]
+[editable path="Muzzle/SmokeEffect"]

@@ -663,6 +663,10 @@ func switch_weapon(weapon_data: WeaponData) -> void:
 	melee.cancel()
 	reload.cancel_for_weapon_switch()
 	actions.on_weapon_switching()
+	# Card rule (Magician, slot I): a swap leaves both weapons chambered and ready to fire.
+	if player_stats_component != null and player_stats_component.has_flag("swap_auto_chamber"):
+		actions.complete_cycle_instantly(active_weapon_data, current_weapon)
+		actions.complete_cycle_instantly(weapon_data, weapon_data.weapon)
 	shooter.flush_casing_tube()
 	if is_aiming:
 		send_state_event("onHipfire")
@@ -694,6 +698,11 @@ func get_weapon_position() -> Vector3:
 	return Vector3.ZERO
 #endregion
 
+## Cards that make a swap snappier call this. `equip_multiplier` < 1 shortens the equip lockout.
+func apply_swap_grace(equip_multiplier: float = 1.0, clear_spread: bool = true) -> void:
+	fire_timer *= clampf(equip_multiplier, 0.0, 1.0)
+	if clear_spread:
+		dynamic_accuracy_spread = 0.0
 
 #region Aiming
 func aim_hipfire() -> void:
