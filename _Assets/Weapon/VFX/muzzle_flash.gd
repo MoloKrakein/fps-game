@@ -6,9 +6,9 @@ class_name MuzzleFlash extends Node3D
 @export_range(0.0, 1.0, 0.01) var flash_chance: float = 1.0
 ## Flash quad (StandardMaterial3D, additive, 2x2 flipbook). One-shot.
 @export var particles: GPUParticles3D
-## Gas at the muzzle (GasBurst). Set its mode to Forward, Expand, Side or Custom.
+## Gas at the muzzle, configured directly on its GPUParticles3D node.
 @export var muzzle_gas: GasBurst
-## Gas at the ejection port (GasBurst), usually under the EjectionPort node.
+## Gas at the ejection port, usually under the EjectionPort node.
 @export var ejection_gas: GasBurst
 @export var light: OmniLight3D
 
@@ -56,31 +56,6 @@ func configure(weapon: Weapon) -> void:
 			var c: Color = weapon.muzzle_light_color
 			var k: float = weapon.muzzle_flash_intensity * flash_strength
 			_flash_material.color = Color(c.r * k, c.g * k, c.b * k, 1.0)   # above 1 on purpose, so Glow picks it up
-
-	var model_scale: float = maxf(
-		maxf(absf(weapon.weapon_scale.x), absf(weapon.weapon_scale.y)),
-		absf(weapon.weapon_scale.z)
-	)
-	model_scale = clampf(model_scale, 0.05, 10.0)
-	if muzzle_gas:
-		muzzle_gas.set_look(
-			weapon.barrel_smoke_color,
-			weapon.barrel_smoke_scale / model_scale
-		)
-	if ejection_gas:
-		var world_size: float = weapon.ejection_smoke_scale / model_scale
-		ejection_gas.set_look(weapon.ejection_smoke_color, world_size)
-		ejection_gas.set_motion(
-			weapon.ejection_gas_duration,
-			weapon.ejection_gas_tempo,
-			weapon.ejection_gas_reach,
-			weapon.ejection_gas_spread_degrees,
-			weapon.ejection_gas_upward_lift,
-			weapon.ejection_gas_puffs,
-			weapon.ejection_gas_delay,
-			weapon.ejection_gas_opacity
-		)
-
 
 ## Old entry point, kept so existing callers keep working.
 func flash(color: Color, energy: float, duration: float) -> void:

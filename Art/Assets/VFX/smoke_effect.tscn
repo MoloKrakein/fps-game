@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bwkcsrlqwyohq"]
 
-[ext_resource type="Texture2D" uid="uid://8swqti72lq06" path="res://Art/3D/Blender/muzzleflash.png" id="1_6dtut"]
+[ext_resource type="Texture2D" uid="uid://dah2n7k00cct7" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/smoke_05_a.png" id="1_kgylg"]
 [ext_resource type="Script" uid="uid://d3g0bspq6rbg" path="res://_Assets/Weapon/VFX/gas_burst.gd" id="2_kgylg"]
 
 [sub_resource type="Curve" id="Curve_3cyyj"]
@@ -33,12 +33,17 @@ curve = SubResource("Curve_6dtut")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_o08ba"]
 emission_shape = 1
-emission_sphere_radius = 0.4
-angle_min = -720.0
-angle_max = 720.0
+emission_sphere_radius = 0.01
+angle_min = 1.0728835e-05
+angle_max = 360.00003
+velocity_pivot = Vector3(0, 0, 4)
+direction = Vector3(0, 0, 1)
 spread = 180.0
-initial_velocity_max = 1.0
-gravity = Vector3(0, 0, -5)
+initial_velocity_min = 4.0
+initial_velocity_max = 4.0
+radial_velocity_min = -2.2351742e-05
+radial_velocity_max = 1.9999776
+gravity = Vector3(0, 0, 0)
 scale_min = 0.19999999
 scale_max = 3.0
 scale_curve = SubResource("CurveTexture_6gvg6")
@@ -56,8 +61,7 @@ blend_mode = 1
 diffuse_mode = 2
 specular_mode = 1
 vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("1_6dtut")
-emission_enabled = true
+albedo_texture = ExtResource("1_kgylg")
 emission = Color(0.89, 0.89, 0.89, 1)
 emission_operator = 1
 billboard_mode = 3
@@ -67,7 +71,6 @@ particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_8et22"]
 material = SubResource("StandardMaterial3D_civqp")
-size = Vector2(1.3, 1.5)
 
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 
@@ -85,13 +88,8 @@ draw_pass_1 = SubResource("QuadMesh_8et22")
 [node name="GasBurst" type="GPUParticles3D" parent="." unique_id=1796990390]
 amount = 16
 explosiveness = 1.0
-fixed_fps = 12
+fixed_fps = 0
 process_material = SubResource("ParticleProcessMaterial_o08ba")
 draw_pass_1 = SubResource("QuadMesh_8et22")
 script = ExtResource("2_kgylg")
-mode = 0
-duration = 0.5
-delay = 0.002
-grow_from = 0.85
-fade_out_start_alpha = 0.75
 metadata/_custom_type_script = "uid://d3g0bspq6rbg"

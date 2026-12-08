@@ -186,9 +186,6 @@ lifetime = 0.25
 process_material = SubResource("ParticleProcessMaterial_blast")
 draw_pass_1 = SubResource("QuadMesh_blast")
 script = ExtResource("9_qgqgv")
-puffs_per_shot = 8
-opacity = 0.07
-size = 0.74
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=553518216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2738106, 0.800875, 0)
@@ -201,20 +198,6 @@ lifetime = 0.25
 process_material = SubResource("ParticleProcessMaterial_bwwb7")
 draw_pass_1 = SubResource("QuadMesh_ffg4n")
 script = ExtResource("9_qgqgv")
-mode = 2
-side = 0
-custom_direction = Vector3(0, 0, 0)
-side_lift = 0.5
-duration = 0.6000000000000001
-tempo = 3.1
-reach = 0.0
-spread_degrees = 0.0
-drift_up = 1.28
-puffs_per_shot = 1
-delay = 0.004
-opacity = 0.28
-color = Color(0.92, 0.94, 1, 0.30588236)
-size = 0.69
 
 [node name="WeaponAnimation" type="Node" parent="." unique_id=1878486645 node_paths=PackedStringArray("weapon_animation_tree", "animation_player")]
 script = ExtResource("5_c8wk2")

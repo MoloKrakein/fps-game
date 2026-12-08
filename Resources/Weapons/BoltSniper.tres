@@ -5,8 +5,8 @@
 [ext_resource type="Resource" uid="uid://b4cku8crdkhvu" path="res://_Assets/Weapon/resources/generic_casing_prof.tres" id="3_ibn3d"]
 [ext_resource type="PackedScene" uid="uid://cxldhac5r7ynr" path="res://Art/Assets/Weapon/Projectile/bullet_22.tscn" id="4_oxnqb"]
 [ext_resource type="Script" uid="uid://djccd7pdwygtl" path="res://_Assets/Weapon/Scripts/weapon.gd" id="5_cj7uk"]
-[ext_resource type="Resource" uid="uid://v4ajybjsbu3e" path="res://Resources/Audio/generic_weapon_sound_profile.tres" id="6_sfd37"]
 [ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="7_mth0w"]
+[ext_resource type="Resource" uid="uid://dn185yqhqhmjy" path="res://Resources/Sounds/Profiles/Weapon Profiles/Rifle/Sniper_sound_profile.tres" id="7_qgo6f"]
 [ext_resource type="Resource" uid="uid://b6o32fv6lipoy" path="res://Resources/Weapons/Weapon Profiles/bolt_action_sniper_profile.tres" id="8_profile"]
 [ext_resource type="PackedScene" uid="uid://s3jt3y08i0sm" path="res://Art/Assets/Weapon/Rifle/w_24_sniper_model.tscn" id="9_model"]
 
@@ -36,6 +36,7 @@ weapon_model = ExtResource("9_model")
 projectile_scene = ExtResource("4_oxnqb")
 bullet_case_scene = ExtResource("2_7hw6x")
 alive_bullet_scene = ExtResource("1_17sdm")
+sound_profile = ExtResource("7_qgo6f")
 casing_profile = ExtResource("3_ibn3d")
 weapon_scale = Vector3(0.2, 0.2, 0.2)
 bullet_case_scale = Vector3(0.2, 0.2, 0.2)

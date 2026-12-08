@@ -127,7 +127,6 @@ lifetime = 0.25
 process_material = SubResource("ParticleProcessMaterial_blast")
 draw_pass_1 = SubResource("QuadMesh_blast")
 script = ExtResource("10_gas")
-reach = 0.35
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
 
