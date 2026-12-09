@@ -8,12 +8,11 @@
 [ext_resource type="Resource" uid="uid://dq37t57tyb7v5" path="res://Resources/Attachments/Optics/red_dot.tres" id="4_jtlrl"]
 [ext_resource type="Resource" uid="uid://bewoeqyukvpk6" path="res://Resources/Attachments/Module/Laser/laser1.tres" id="5_3xira"]
 [ext_resource type="Script" uid="uid://bnk6xtqvb0hqq" path="res://_Assets/Weapon/VFX/muzzle_flash.gd" id="5_vgxpt"]
-[ext_resource type="Shader" uid="uid://ok0pd3nwhf5w" path="res://_Assets/VFX/muzzle_flash.gdshader" id="6_qrkt3"]
 [ext_resource type="Resource" uid="uid://c2pwq7v11v2gy" path="res://Resources/Attachments/Muzzle Device/Supp_gen_1.tres" id="6_uer85"]
 [ext_resource type="Resource" uid="uid://dconbcf2phnk6" path="res://Resources/Attachments/Optics/holo_sight.tres" id="7_oh2wu"]
 [ext_resource type="Resource" uid="uid://c64camypxducp" path="res://Resources/Attachments/Underbarrels/vertical_grip.tres" id="8_bwwb7"]
-[ext_resource type="Texture2D" uid="uid://c1amatg6j1arj" path="res://_Assets/VFX/Textures/gas_puff_sheet.png" id="11_egbc5"]
-[ext_resource type="Script" uid="uid://d3g0bspq6rbg" path="res://_Assets/Weapon/VFX/gas_burst.gd" id="12_bwwb7"]
+[ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="10_ex8ux"]
+[ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="11_ex8ux"]
 [ext_resource type="Script" uid="uid://csp53xj462vmj" path="res://_Assets/Weapon/Scripts/weapon_animation.gd" id="13_75jmf"]
 [ext_resource type="PackedScene" uid="uid://b8j77gil8vg70" path="res://Art/Assets/Weapon/VFX/ejection_gas.tscn" id="13_egbc5"]
 [ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="14_614sg"]
@@ -60,54 +59,6 @@ position_offset = Vector3(0, 0.1, 0)
 scale_multiplier = Vector3(0.4, 0.4, 0.4)
 metadata/_custom_type_script = "uid://c6s8by6wlubla"
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_6f8o3"]
-angle_min = -449.19998
-angle_max = 342.80002
-direction = Vector3(0, 0, -1)
-spread = 20.0
-initial_velocity_max = 0.19999999
-angular_velocity_min = -306.78
-angular_velocity_max = 150.25998
-orbit_velocity_min = -0.5569999
-orbit_velocity_max = 0.5390001
-gravity = Vector3(0, 0, 0)
-scale_min = 0.84999996
-scale_max = 1.3
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_75jmf"]
-render_priority = 0
-shader = ExtResource("6_qrkt3")
-shader_parameter/core_color = Color(1, 0.79333335, 0.38, 1)
-shader_parameter/petal_sharpness = 13.44
-shader_parameter/petal_length = 10.955
-shader_parameter/core_size = 0.16
-
-[sub_resource type="QuadMesh" id="QuadMesh_5i3wd"]
-lightmap_size_hint = Vector2i(25, 12)
-material = SubResource("ShaderMaterial_75jmf")
-size = Vector2(3, 3)
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_blast"]
-gravity = Vector3(0, 9, 0)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gas"]
-transparency = 1
-shading_mode = 0
-diffuse_mode = 3
-vertex_color_use_as_albedo = true
-albedo_color = Color(1, 1, 1, 0.41568628)
-albedo_texture = ExtResource("11_egbc5")
-disable_receive_shadows = true
-billboard_mode = 3
-billboard_keep_scale = true
-particles_anim_h_frames = 4
-particles_anim_v_frames = 4
-particles_anim_loop = false
-
-[sub_resource type="QuadMesh" id="QuadMesh_blast"]
-material = SubResource("StandardMaterial3D_gas")
-size = Vector2(0.2, 0.2)
-
 [sub_resource type="Resource" id="Resource_o08ba"]
 script = ExtResource("14_614sg")
 slide_bones = PackedStringArray()
@@ -135,31 +86,17 @@ ammo_display = NodePath("AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17400041, -3.4161327)
 script = ExtResource("5_vgxpt")
 flash_chance = 0.45
-particles = NodePath("Flash")
-muzzle_gas = NodePath("Blast")
+particles = NodePath("MuzzleFlash")
+muzzle_gas = NodePath("SmokeEffect/Blast")
 light = NodePath("OmniLight3D")
 
-[node name="Flash" type="GPUParticles3D" parent="Muzzle" unique_id=25292793]
-transform = Transform3D(1, -1.7484555e-07, 7.642742e-15, 0, -4.371139e-08, -1, 1.7484555e-07, 1, -4.371139e-08, 0, -0.036215067, 0.015399456)
-emitting = false
-amount = 6
-lifetime = 0.03
-one_shot = true
-explosiveness = 1.0
-local_coords = true
-process_material = SubResource("ParticleProcessMaterial_6f8o3")
-draw_pass_1 = SubResource("QuadMesh_5i3wd")
+[node name="MuzzleFlash" parent="Muzzle" unique_id=1167202502 instance=ExtResource("10_ex8ux")]
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
 shadow_enabled = true
 
-[node name="Blast" type="GPUParticles3D" parent="Muzzle" unique_id=1762465310]
-cast_shadow = 0
-amount = 12
-lifetime = 0.25
-process_material = SubResource("ParticleProcessMaterial_blast")
-draw_pass_1 = SubResource("QuadMesh_blast")
-script = ExtResource("12_bwwb7")
+[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("11_ex8ux")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04387918, -0.03757739)
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1273286915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1286308, 0.17789151, -0.39674383)
@@ -170,7 +107,7 @@ transform = Transform3D(0.08, 0, 0, 0, 0.08, 0, 0, 0, 0.08, 0.1300508, -0.008623
 [node name="AR416" parent="." unique_id=1425081176 instance=ExtResource("3_omrth")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -0.27754605, -0.46143073)
 
-[node name="BodySkelleton" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 2044268670) index="0" unique_id=1242988179]
+[node name="BodySkelleton" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 1707685125) index="0" unique_id=1242988179]
 transform = Transform3D(1, -7.1054274e-15, 3.1554436e-30, 7.1054274e-15, 1, -3.5527137e-15, 2.524355e-29, 3.5527137e-15, 1, 7.450581e-09, 0, 0)
 bone_name = "body"
 bone_idx = 0
@@ -189,7 +126,7 @@ transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, -1.0658141e-14, -4.3711
 [node name="Underbarrels" type="Marker3D" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=216068345]
 transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, 0.1545935, 1.243, 6.757503e-09)
 
-[node name="magazine" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 2044268670) index="8" unique_id=937029292]
+[node name="magazine" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 1707685125) index="8" unique_id=937029292]
 transform = Transform3D(-1.1920929e-07, -1, 1.1920928e-07, -8.593878e-22, 1.1920928e-07, 1, -1, 1.1920929e-07, -1.23549076e-23, 1.1312768, -0.51496726, -2.7858312e-07)
 bone_name = "mag"
 bone_idx = 10
@@ -200,7 +137,7 @@ transform = Transform3D(-0.725, 4.0000344e-08, 6.963694e-08, 6.131875e-08, 0.681
 [node name="GUI" parent="AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_631vl")]
 transform = Transform3D(1.0000006, 2.6645346e-15, 1.5987205e-14, -2.6645353e-15, 1.0000005, 2.9802322e-08, -1.598721e-14, -2.9802326e-08, 1.0000004, -0.040603045, 0.023514083, -0.030486345)
 
-[node name="Dummy" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 2044268670) index="9" unique_id=2103295706]
+[node name="Dummy" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 1707685125) index="9" unique_id=2103295706]
 transform = Transform3D(0, -1, 0, 2.3841858e-07, 0, 1, -1, 0, 2.3841858e-07, 1.1312768, -13.059398, -2.7858306e-07)
 bone_name = "dummymags"
 bone_idx = 21
@@ -231,4 +168,5 @@ metadata/_custom_type_script = "uid://csp53xj462vmj"
 root_node = NodePath("../AR416")
 anim_player = NodePath("../AR416/AnimationPlayer")
 
+[editable path="Muzzle/SmokeEffect"]
 [editable path="AR416"]

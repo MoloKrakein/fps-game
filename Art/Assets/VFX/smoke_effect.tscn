@@ -1,95 +1,67 @@
 [gd_scene format=3 uid="uid://bwkcsrlqwyohq"]
 
-[ext_resource type="Texture2D" uid="uid://dah2n7k00cct7" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/smoke_05_a.png" id="1_kgylg"]
+[ext_resource type="Texture2D" uid="uid://dwppjf8mjq3im" path="res://Art/2D/VFX/brackeys_vfx_bundle/flipbooks/wispy_smoke_02_8x8.tga" id="1_kgylg"]
 [ext_resource type="Script" uid="uid://d3g0bspq6rbg" path="res://_Assets/Weapon/VFX/gas_burst.gd" id="2_kgylg"]
 
-[sub_resource type="Curve" id="Curve_3cyyj"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.99248123, 0.03061223), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_8v7al"]
-curve = SubResource("Curve_3cyyj")
-
-[sub_resource type="Gradient" id="Gradient_kgylg"]
-colors = PackedColorArray(1, 1, 1, 0.85882354, 1, 1, 1, 0.09019608)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_mg2wv"]
-gradient = SubResource("Gradient_kgylg")
-
-[sub_resource type="Curve" id="Curve_32hsg"]
-_data = [Vector2(0, 0.64285713), 0.0, 8.636365, 0, 1, Vector2(0.041353382, 1), 0.0, 0.0, 0, 0, Vector2(0.63909775, 0.86734694), 0.0, 0.0, 0, 0, Vector2(1, 0), -0.3954587, 0.0, 0, 0]
-point_count = 4
-
-[sub_resource type="CurveTexture" id="CurveTexture_6gvg6"]
-curve = SubResource("Curve_32hsg")
-
-[sub_resource type="Curve" id="Curve_6dtut"]
-_limits = [0.0, 3.0, 0.0, 1.0]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.18045112, 3), 0.0, 0.0, 0, 0, Vector2(0.887218, 0), 0.0, 0.0, 0, 0]
+[sub_resource type="Curve" id="Curve_s5owp"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.39473686, 0.1836735), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="CurveTexture_gitms"]
-curve = SubResource("Curve_6dtut")
+[sub_resource type="CurveTexture" id="CurveTexture_cffgl"]
+curve = SubResource("Curve_s5owp")
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_o08ba"]
-emission_shape = 1
-emission_sphere_radius = 0.01
+[sub_resource type="Curve" id="Curve_kgylg"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_kgylg"]
+curve = SubResource("Curve_kgylg")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_32hsg"]
 angle_min = 1.0728835e-05
-angle_max = 360.00003
-velocity_pivot = Vector3(0, 0, 4)
-direction = Vector3(0, 0, 1)
+angle_max = 90.000015
 spread = 180.0
-initial_velocity_min = 4.0
-initial_velocity_max = 4.0
-radial_velocity_min = -2.2351742e-05
-radial_velocity_max = 1.9999776
-gravity = Vector3(0, 0, 0)
-scale_min = 0.19999999
-scale_max = 3.0
-scale_curve = SubResource("CurveTexture_6gvg6")
-scale_over_velocity_max = 1.0
-scale_over_velocity_curve = SubResource("CurveTexture_gitms")
-color = Color(1, 1, 1, 0.24705882)
-color_ramp = SubResource("GradientTexture1D_mg2wv")
-alpha_curve = SubResource("CurveTexture_8v7al")
-anim_speed_max = 2.05
-anim_offset_max = 0.2434
+gravity = Vector3(0, 2, 0)
+scale_min = 50.0
+scale_max = 50.0
+scale_curve = SubResource("CurveTexture_kgylg")
+alpha_curve = SubResource("CurveTexture_cffgl")
+anim_speed_min = 1.0
+anim_speed_max = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_civqp"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gitms"]
 transparency = 1
 blend_mode = 1
-diffuse_mode = 2
-specular_mode = 1
+shading_mode = 0
+diffuse_mode = 3
 vertex_color_use_as_albedo = true
+albedo_color = Color(1.0842435, 1.0842435, 1.0842435, 1)
 albedo_texture = ExtResource("1_kgylg")
-emission = Color(0.89, 0.89, 0.89, 1)
-emission_operator = 1
+disable_receive_shadows = true
 billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
+billboard_keep_scale = true
+particles_anim_h_frames = 8
+particles_anim_v_frames = 8
 particles_anim_loop = false
+grow = true
 
-[sub_resource type="QuadMesh" id="QuadMesh_8et22"]
-material = SubResource("StandardMaterial3D_civqp")
+[sub_resource type="QuadMesh" id="QuadMesh_m6gxf"]
+material = SubResource("StandardMaterial3D_gitms")
 
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 
-[node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=1791388587]
-transform = Transform3D(0.9999876, 0.004975707, 1.2258712e-06, -0.004975707, 0.9999875, 0.00049207016, 1.2258712e-06, -0.00049207016, 0.9999999, 0, 0, 0)
-visible = false
-emitting = false
-amount = 16
-lifetime = 0.8
-one_shot = true
-explosiveness = 0.9
-process_material = SubResource("ParticleProcessMaterial_o08ba")
-draw_pass_1 = SubResource("QuadMesh_8et22")
-
-[node name="GasBurst" type="GPUParticles3D" parent="." unique_id=1796990390]
-amount = 16
+[node name="Blast" type="GPUParticles3D" parent="." unique_id=1558286161]
+cast_shadow = 0
+lifetime = 0.25
 explosiveness = 1.0
 fixed_fps = 0
-process_material = SubResource("ParticleProcessMaterial_o08ba")
-draw_pass_1 = SubResource("QuadMesh_8et22")
+process_material = SubResource("ParticleProcessMaterial_32hsg")
+draw_pass_1 = SubResource("QuadMesh_m6gxf")
 script = ExtResource("2_kgylg")
-metadata/_custom_type_script = "uid://d3g0bspq6rbg"
+puffs_per_shot = 8
+opacity = 0.3
+size = 2.0
+grow_from = 0.15000000000000002
+fade_in_duration = 0.085
+fade_out_start = 0.56
+fade_out_start_alpha = 0.4

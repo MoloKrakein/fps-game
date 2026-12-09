@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://c7nvsjmsk5o3k"]
+
+[ext_resource type="Texture2D" uid="uid://cag82kru5o1ox" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/star_07_a.png" id="1_uuecv"]
+[ext_resource type="Texture2D" uid="uid://da26t3frnal8h" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/magic_05_a.png" id="2_7b1v7"]
+
+[sub_resource type="Curve" id="Curve_7b1v7"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_uuecv"]
+curve = SubResource("Curve_7b1v7")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_3cyyj"]
+angle_min = -179.99998
+angle_max = 180.00002
+gravity = Vector3(0, 0, 0)
+scale_min = 0.0
+scale_max = 0.79999995
+color = Color(1, 1, 1, 0.5529412)
+alpha_curve = SubResource("CurveTexture_uuecv")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vx3u4"]
+transparency = 1
+blend_mode = 1
+vertex_color_use_as_albedo = true
+albedo_color = Color(2.1653152, 1.4082396, 0, 1)
+albedo_texture = ExtResource("1_uuecv")
+emission_enabled = true
+emission = Color(1, 0.06666666, 0, 1)
+emission_energy_multiplier = 2.77
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_o08ba"]
+material = SubResource("StandardMaterial3D_vx3u4")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ri81j"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_color = Color(1.9754877, 1.6242421, 0.5705056, 0.30588236)
+albedo_texture = ExtResource("2_7b1v7")
+emission_enabled = true
+emission = Color(0.5626859, 0.0703134, 0.05489137, 1)
+emission_energy_multiplier = 1.33
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_0cluu"]
+material = SubResource("StandardMaterial3D_ri81j")
+center_offset = Vector3(0, 0, -0.23)
+
+[node name="MuzzleFlash" type="GPUParticles3D" unique_id=1167202502]
+lifetime = 0.05
+process_material = SubResource("ParticleProcessMaterial_3cyyj")
+draw_passes = 2
+draw_pass_1 = SubResource("QuadMesh_o08ba")
+draw_pass_2 = SubResource("QuadMesh_0cluu")
