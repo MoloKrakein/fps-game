@@ -511,13 +511,11 @@ func _play_fire_feedback() -> void:
 
 
 func _play_fire_sound() -> void:
-	if current_weapon == null or current_weapon.sound_profile == null:
-		return
 	var profile: WeaponSoundProfile = current_weapon.sound_profile
-	var pos: Vector3 = shoot_position.global_position if is_instance_valid(shoot_position) else Vector3.ZERO
-	SoundEngine.play_sound(profile.fire, pos, 1.0, 1.0, false)
-	SoundEngine.play_sound(profile.fire_tail, pos, 1.0, 1.0, false)
-
+	if profile == null:
+		return
+	var pos: Vector3 = shoot_position.global_position if shoot_position != null else Vector3.ZERO
+	profile.play_fire(pos, false, current_weapon.has_suppressor)
 
 func play_dry_fire_sound() -> void:
 	if current_weapon == null or current_weapon.sound_profile == null:

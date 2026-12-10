@@ -72,4 +72,5 @@ sound_profile = SubResource("Resource_grk30")
 casing_profile = ExtResource("4_t0ewy")
 weapon_scale = Vector3(0.18, 0.18, 0.18)
 bullet_case_scale = Vector3(0.18, 0.18, 0.18)
+has_suppressor = true
 metadata/_custom_type_script = "uid://djccd7pdwygtl"

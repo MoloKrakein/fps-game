@@ -179,7 +179,8 @@ enum WeaponAmmoType {
 @export var tactical_sprint_rotation_offset: Vector3 = Vector3.ZERO
 @export_range(0.0, 3.0, 0.01) var tactical_sprint_motion_multiplier: float = 1.0
 
-
+@export_group("Debugging")
+@export var has_suppressor: bool = false
 
 const METERS_PER_WORLD_UNIT: float = 1.0
 var stats_component: PlayerStats

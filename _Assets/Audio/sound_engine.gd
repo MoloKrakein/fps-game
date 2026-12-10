@@ -11,6 +11,12 @@ static var _warned_no_instance: bool = false
 
 @export_group("Buses")
 @export var sfx_bus_name: StringName = &"SFX"
+## Child of the SFX bus with a low-pass filter. Used for suppressed shots and anything else that should sound dull.
+@export var muffled_bus_name: StringName = &"SFX_Muffled"
+@export_range(500.0, 20000.0, 50.0) var muffled_cutoff_hz: float = 4500.0
+## Removes the low boom from muffled sounds. 0 = off. Steep (24 dB per octave), so 300 Hz
+## cuts content at 150 Hz by about 24 dB and at 75 Hz by about 48 dB.
+@export_range(0.0, 800.0, 10.0) var muffled_highpass_hz: float = 300.0
 
 @export_group("Playback")
 @export var max_players: int = 48
@@ -31,6 +37,7 @@ var _definitions: Dictionary[StringName, SoundEventDef] = {}
 var _players_3d: Array[AudioStreamPlayer3D] = []
 var _players_2d: Array[AudioStreamPlayer] = []
 var _warned_events: Dictionary[StringName, bool] = {}
+var _play_counter: int = 0
 var _slowmo: float = 0.0 # 0..1, fed by EventBus.bullet_time_changed
 var _lowpass: AudioEffectLowPassFilter
 
@@ -38,6 +45,7 @@ var _lowpass: AudioEffectLowPassFilter
 func _ready() -> void:
 	instance = self
 	_ensure_bus(sfx_bus_name)
+	_setup_muffled_bus()
 	for def: SoundEventDef in events:
 		if def != null and def.event_id != &"":
 			_definitions[def.event_id] = def
@@ -61,10 +69,11 @@ static func play_sound(
 	world_position: Vector3 = Vector3.ZERO,
 	volume_scale: float = 1.0,
 	pitch_scale: float = 1.0,
-	spatial: bool = true
+	spatial: bool = true,
+	modifier: SoundModifier = null
 ) -> void:
 	if instance != null:
-		instance.play_def(def, world_position, volume_scale, pitch_scale, spatial)
+		instance.play_def(def, world_position, volume_scale, pitch_scale, spatial, modifier)
 	elif def != null and not _warned_no_instance:
 		_warned_no_instance = true
 		push_warning("SoundEngine.play_sound() was called but no SoundEngine node is in the running scene.")
@@ -116,10 +125,16 @@ func play_def(
 	world_position: Vector3 = Vector3.ZERO,
 	volume_scale: float = 1.0,
 	pitch_scale: float = 1.0,
-	spatial: bool = true
+	spatial: bool = true,
+	modifier: SoundModifier = null
 ) -> void:
 	if def == null or def.streams.is_empty():
 		return
+	var start_offset: float = 0.0
+	if modifier != null:
+		volume_scale *= modifier.volume_scale
+		pitch_scale *= modifier.pitch_scale
+		start_offset = modifier.start_offset
 	if volume_scale <= 0.0 or pitch_scale <= 0.0:
 		return
 
@@ -135,7 +150,11 @@ func play_def(
 	var volume: float = def.volume_db + linear_to_db(volume_scale)
 	if def.volume_jitter_db > 0.0:
 		volume += randf_range(-def.volume_jitter_db, def.volume_jitter_db)
-	var bus: StringName = def.bus if def.bus != &"" else sfx_bus_name
+	var bus: StringName = modifier.bus if modifier != null else &""
+	if bus == &"":
+		bus = def.bus if def.bus != &"" else sfx_bus_name
+	_play_counter += 1
+	var play_id: int = _play_counter
 
 	if spatial:
 		var player_3d: AudioStreamPlayer3D = _acquire_3d_player()
@@ -148,7 +167,9 @@ func play_def(
 		player_3d.set_meta(&"def", def)
 		player_3d.set_meta(&"base_pitch", base_pitch)
 		player_3d.set_meta(&"started_at", now)
-		player_3d.play()
+		player_3d.set_meta(&"play_id", play_id)
+		player_3d.play(start_offset)
+		_schedule_cut(player_3d, play_id, modifier)
 	else:
 		var player: AudioStreamPlayer = _acquire_2d_player()
 		player.stream = stream
@@ -158,7 +179,9 @@ func play_def(
 		player.set_meta(&"def", def)
 		player.set_meta(&"base_pitch", base_pitch)
 		player.set_meta(&"started_at", now)
-		player.play()
+		player.set_meta(&"play_id", play_id)
+		player.play(start_offset)
+		_schedule_cut(player, play_id, modifier)
 
 	def.last_played_at = now
 #endregion
@@ -295,6 +318,60 @@ func _ensure_bus(bus_name: StringName) -> void:
 	var index: int = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(index, bus_name)
 	AudioServer.set_bus_send(index, &"Master")
+
+
+## Fades out and stops a sound early (SoundModifier.max_length). The play_id check makes sure a
+## pooled player that has since been reused for another sound is left alone.
+func _schedule_cut(player: Node, play_id: int, modifier: SoundModifier) -> void:
+	if modifier == null or modifier.max_length <= 0.0:
+		return
+	var wait: float = maxf(modifier.max_length - modifier.fade_out, 0.0)
+	# Last argument ignores Engine.time_scale, so the cut is in real time even in bullet time.
+	await get_tree().create_timer(wait, true, false, true).timeout
+	if not is_instance_valid(player) or player.get_meta(&"play_id", -1) != play_id:
+		return
+	var start_db: float = player.get(&"volume_db")
+	var tween: Tween = player.create_tween()
+	tween.tween_method(_fade_voice.bind(player, play_id), start_db, -60.0, modifier.fade_out)
+	tween.tween_callback(_stop_voice.bind(player, play_id))
+
+
+func _fade_voice(db: float, player: Node, play_id: int) -> void:
+	if is_instance_valid(player) and player.get_meta(&"play_id", -1) == play_id:
+		player.set(&"volume_db", db)
+
+
+func _stop_voice(player: Node, play_id: int) -> void:
+	if is_instance_valid(player) and player.get_meta(&"play_id", -1) == play_id:
+		player.call(&"stop")
+
+
+func _setup_muffled_bus() -> void:
+	if AudioServer.get_bus_index(muffled_bus_name) < 0:
+		AudioServer.add_bus()
+		var created: int = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(created, muffled_bus_name)
+		AudioServer.set_bus_send(created, sfx_bus_name) # so the SFX slider still controls it
+	var bus_index: int = AudioServer.get_bus_index(muffled_bus_name)
+	# The bus outlives scene reloads, so replace the filter a previous SoundEngine left behind.
+	for index: int in range(AudioServer.get_bus_effect_count(bus_index) - 1, -1, -1):
+		if AudioServer.get_bus_effect(bus_index, index).resource_name == &"MuffleLowpass":
+			AudioServer.remove_bus_effect(bus_index, index)
+	var lowpass: AudioEffectLowPassFilter = AudioEffectLowPassFilter.new()
+	lowpass.resource_name = &"MuffleLowpass"
+	lowpass.cutoff_hz = muffled_cutoff_hz
+	lowpass.db = AudioEffectFilter.FILTER_12DB
+	AudioServer.add_bus_effect(bus_index, lowpass)
+	for index: int in range(AudioServer.get_bus_effect_count(bus_index) - 1, -1, -1):
+		if AudioServer.get_bus_effect(bus_index, index).resource_name == &"MuffleHighpass":
+			AudioServer.remove_bus_effect(bus_index, index)
+	if muffled_highpass_hz > 0.0:
+		var highpass: AudioEffectHighPassFilter = AudioEffectHighPassFilter.new()
+		highpass.resource_name = &"MuffleHighpass"
+		highpass.cutoff_hz = muffled_highpass_hz
+		# Godot's default is a gentle 6 dB per octave, which barely touches a boom at 60 - 120 Hz.
+		highpass.db = AudioEffectFilter.FILTER_24DB
+		AudioServer.add_bus_effect(bus_index, highpass)
 
 
 func _warn_missing_event(event_id: StringName) -> void:

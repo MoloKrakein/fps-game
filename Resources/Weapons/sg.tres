@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://6baebp0xgdtr" path="res://Art/Assets/Weapon/SG/sg_model.tscn" id="3_dv3g3"]
 [ext_resource type="Resource" uid="uid://b2llrbw6smyqo" path="res://_Assets/Weapon/resources/shell_casing_prof.tres" id="3_end7h"]
 [ext_resource type="Resource" uid="uid://ur2ivv0jywcs" path="res://Resources/Sounds/Profiles/Weapon Profiles/SG/shotgun_profile.tres" id="5_6ttat"]
+[ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="7_1er8x"]
 
 [resource]
 script = ExtResource("1_awtbi")
@@ -22,9 +23,9 @@ fire_rate_rpm = 300.0
 accuracy = 67.391
 spread_angle = 0.135
 pellet_count = 8
-reload_time = 2.5
 action_profile = ExtResource("1_j2xcc")
 projectile_speed = 600.0
+reload_time = 2.5
 aim_accuracy_modifier = 100.0
 aim_ADS_position = Vector3(0, -0.142, -0.348)
 canted_sight_position = Vector3(0.03, -0.135, -0.345)
@@ -41,4 +42,5 @@ override_tactical_sprint_pose = true
 tactical_sprint_position_offset = Vector3(-0.08, -0.005, 0)
 tactical_sprint_rotation_offset = Vector3(-0.065, 1.35, 0)
 tactical_sprint_motion_multiplier = 1.5
+has_suppressor = true
 metadata/_custom_type_script = "uid://djccd7pdwygtl"
