@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://da26t3frnal8h" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/magic_05_a.png" id="2_7b1v7"]
 
 [sub_resource type="Curve" id="Curve_7b1v7"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0.02264151, 0.040816307), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_uuecv"]
@@ -14,8 +14,8 @@ curve = SubResource("Curve_7b1v7")
 angle_min = -179.99998
 angle_max = 180.00002
 gravity = Vector3(0, 0, 0)
-scale_min = 0.0
-scale_max = 0.79999995
+scale_min = 0.39999998
+scale_max = 0.9
 color = Color(1, 1, 1, 0.5529412)
 alpha_curve = SubResource("CurveTexture_uuecv")
 
@@ -23,11 +23,11 @@ alpha_curve = SubResource("CurveTexture_uuecv")
 transparency = 1
 blend_mode = 1
 vertex_color_use_as_albedo = true
-albedo_color = Color(2.1653152, 1.4082396, 0, 1)
+albedo_color = Color(2.1650257, 1.3934526, 0, 0.6313726)
 albedo_texture = ExtResource("1_uuecv")
 emission_enabled = true
 emission = Color(1, 0.06666666, 0, 1)
-emission_energy_multiplier = 2.77
+emission_energy_multiplier = 1.23
 billboard_mode = 3
 billboard_keep_scale = true
 particles_anim_h_frames = 1
@@ -56,7 +56,9 @@ material = SubResource("StandardMaterial3D_ri81j")
 center_offset = Vector3(0, 0, -0.23)
 
 [node name="MuzzleFlash" type="GPUParticles3D" unique_id=1167202502]
-lifetime = 0.05
+amount = 4
+lifetime = 0.02
+visibility_aabb = AABB(-0.5, -0.5, -0.5, 1, 1, 1)
 process_material = SubResource("ParticleProcessMaterial_3cyyj")
 draw_passes = 2
 draw_pass_1 = SubResource("QuadMesh_o08ba")

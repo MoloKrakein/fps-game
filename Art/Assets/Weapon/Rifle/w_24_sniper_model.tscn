@@ -3,35 +3,11 @@
 [ext_resource type="Script" uid="uid://bnk6xtqvb0hqq" path="res://_Assets/Weapon/VFX/muzzle_flash.gd" id="1_is6bi"]
 [ext_resource type="PackedScene" path="res://_Assets/Weapon/Rig/weapon_animation_rig.tscn" id="2_l7uad"]
 [ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="3_h8h23"]
+[ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="3_qe8u4"]
+[ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="4_r5gon"]
 [ext_resource type="PackedScene" uid="uid://7qod2la8dp83" path="res://Art/3D/Blender/Weapon/W24 MSR/MM24.glb" id="6_xaxj8"]
 [ext_resource type="Script" uid="uid://5t8m65hpuu7i" path="res://_Assets/Weapon/Scripts/Model/Scripts/weapon_model.gd" id="7_model"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="8_h8h23"]
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_too1u"]
-angle_min = -179.99998
-angle_max = 180.00002
-direction = Vector3(0, 0, -1)
-spread = 25.0
-initial_velocity_min = 0.39999998
-initial_velocity_max = 1.1999999
-gravity = Vector3(0, 0, 0)
-scale_min = 0.59999996
-scale_max = 1.3
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uo56h"]
-transparency = 1
-blend_mode = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_color = Color(1, 0.73333335, 0, 1)
-billboard_mode = 3
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
-
-[sub_resource type="QuadMesh" id="QuadMesh_4al0g"]
-material = SubResource("StandardMaterial3D_uo56h")
-size = Vector2(0.2, 0.2)
 
 [sub_resource type="Resource" id="Resource_2ostu"]
 resource_name = "W24 clip map"
@@ -54,23 +30,20 @@ muzzle_socket = NodePath("Muzzle")
 ejection_socket = NodePath("EjectionPort")
 optic_socket = NodePath("MM24/Armature/Skeleton3D/Body/scope_socket")
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=2115038551 node_paths=PackedStringArray("particles", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=2115038551 node_paths=PackedStringArray("particles", "muzzle_gas", "light")]
 transform = Transform3D(1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, 1, 0.09492198, 0.27116346, -6.6248264)
 script = ExtResource("1_is6bi")
-particles = NodePath("GPUParticles3D")
+particles = NodePath("MuzzleFlash")
+muzzle_gas = NodePath("SmokeEffect/Blast")
 light = NodePath("OmniLight3D")
 
-[node name="GPUParticles3D" type="GPUParticles3D" parent="Muzzle" unique_id=1921898794]
-emitting = false
-amount = 20
-lifetime = 0.01
-one_shot = true
-explosiveness = 1.0
-local_coords = true
-process_material = SubResource("ParticleProcessMaterial_too1u")
-draw_pass_1 = SubResource("QuadMesh_4al0g")
-
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=1161395192]
+
+[node name="MuzzleFlash" parent="Muzzle" unique_id=1167202502 instance=ExtResource("3_qe8u4")]
+transform = Transform3D(1.6940659e-21, 4.172719e-08, 1, -1, 0, 1.6940659e-21, 7.068861e-29, -1, 4.172719e-08, -0.0028596073, 0.041591227, 0.08108425)
+
+[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("4_r5gon")]
+transform = Transform3D(1.6940659e-21, 4.172719e-08, 1, -1, 0, 1.6940659e-21, 7.068861e-29, -1, 4.172719e-08, -0.0028596073, 0.041591227, 0.08108425)
 
 [node name="GripHand" type="Marker3D" parent="." unique_id=514012919]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0.09968239, -0.27657706, 0.11455274)
@@ -109,4 +82,5 @@ visible = false
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1219298218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2081639, 0.3734172, -0.85595506)
 
+[editable path="Muzzle/SmokeEffect"]
 [editable path="MM24"]

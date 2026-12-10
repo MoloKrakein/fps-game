@@ -44,7 +44,11 @@ bones/15/rotation = Quaternion(0.7068629, 0.7068628, 0.018572792, 0.018572675)
 [node name="body" parent="G3/Armature/Skeleton3D" index="0" unique_id=1785238871]
 transform = Transform3D(1, 1.2852176e-37, -1e-44, -1.2852176e-37, 1, -1.6292068e-07, -1e-44, 1.6292068e-07, 1, 0.030298505, -2.2874733e-09, -6.4536457e-16)
 
-[node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" index="0" unique_id=692444622]
+[node name="MuzzleFlash" parent="G3/Armature/Skeleton3D/body" index="0" unique_id=1167202502 instance=ExtResource("6_25e73")]
+transform = Transform3D(-6e-45, -1, 1.2852176e-37, 1.1920929e-07, -1.2852176e-37, -1, 1, 1.1e-44, 1.1920929e-07, -0.03685546, 4.015403, 0.00972501)
+amount = 9
+
+[node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" index="1" unique_id=692444622]
 transform = Transform3D(0, -1, 0, -4.371139e-08, 0, -1, 1, 0, -4.371139e-08, -0.47392315, -1.8670506, -3.8335934e-08)
 
 [node name="Dummy" parent="G3/Armature/Skeleton3D" index="1" unique_id=714646829]
@@ -70,15 +74,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0
 [node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "muzzle_gas", "light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18747401, -5.513848)
 script = ExtResource("3_31vj4")
-particles = NodePath("MuzzleFlash")
+particles = NodePath("../G3/Armature/Skeleton3D/body/MuzzleFlash")
 muzzle_gas = NodePath("SmokeEffect/Blast")
 light = NodePath("OmniLight3D")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
 
 [node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("5_31vj4")]
-
-[node name="MuzzleFlash" parent="Muzzle" unique_id=1167202502 instance=ExtResource("6_25e73")]
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1273286915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.048390135, 0.3734172, -0.48958737)

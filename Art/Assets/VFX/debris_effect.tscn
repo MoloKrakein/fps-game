@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://cfh6iulimja78"]
+
+[ext_resource type="Script" uid="uid://g3ao0ans8mm6" path="res://_Assets/Weapon/VFX/shoot_debris.gd" id="1_ksrxt"]
+
+[sub_resource type="Curve" id="Curve_mta50"]
+_limits = [0.0, 100.0, 0.0, 1.0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 7.142853), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_7emvt"]
+curve = SubResource("Curve_mta50")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0cluu"]
+particle_flag_align_y = true
+emission_shape_scale = Vector3(0.4, 0.4, 0.4)
+angle_min = -179.99998
+angle_max = 180.00002
+initial_velocity_min = 4.0
+initial_velocity_max = 4.0
+damping_curve = SubResource("CurveTexture_7emvt")
+collision_mode = 1
+collision_friction = 0.15
+collision_bounce = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vx3u4"]
+vertex_color_use_as_albedo = true
+
+[sub_resource type="PrismMesh" id="PrismMesh_o08ba"]
+material = SubResource("StandardMaterial3D_vx3u4")
+left_to_right = 0.0
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_o08ba"]
+
+[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_o4scu"]
+data = PackedVector3Array(1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, -1, 0, -1, 1, 0, -1)
+
+[node name="DebrisEffect" type="Node3D" unique_id=616784544]
+
+[node name="SurfaceDebrisColor" type="GPUParticles3D" parent="." unique_id=1997006956]
+amount = 13
+lifetime = 3.0
+explosiveness = 1.0
+fixed_fps = 0
+process_material = SubResource("ParticleProcessMaterial_0cluu")
+draw_pass_1 = SubResource("PrismMesh_o08ba")
+script = ExtResource("1_ksrxt")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=847761433]
+visible = false
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="StaticBody3D" unique_id=715059707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.1610866, 0)
+mesh = SubResource("PlaneMesh_o08ba")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=2141771621]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.1610866, 0)
+shape = SubResource("ConcavePolygonShape3D_o4scu")
+
+[node name="GPUParticlesCollisionBox3D2" type="GPUParticlesCollisionBox3D" parent="StaticBody3D" unique_id=730142343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8794947, -0.01649332, -0.16442871)
+size = Vector3(5.3056107, 4.4819336, 5.937744)
+
+[node name="GPUParticlesCollisionBox3D" type="GPUParticlesCollisionBox3D" parent="StaticBody3D" unique_id=1754422245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2845113, -2.1505265, -0.16442871)
+size = Vector3(5.40506, 0.21386719, 5.937744)

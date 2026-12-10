@@ -86,11 +86,9 @@ ammo_display = NodePath("AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17400041, -3.4161327)
 script = ExtResource("5_vgxpt")
 flash_chance = 0.45
-particles = NodePath("MuzzleFlash")
+particles = NodePath("../AR416/Armature/Skeleton3D/BodySkelleton/MuzzleFlash")
 muzzle_gas = NodePath("SmokeEffect/Blast")
 light = NodePath("OmniLight3D")
-
-[node name="MuzzleFlash" parent="Muzzle" unique_id=1167202502 instance=ExtResource("10_ex8ux")]
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
 shadow_enabled = true
@@ -113,6 +111,9 @@ bone_name = "body"
 bone_idx = 0
 use_external_skeleton = true
 external_skeleton = NodePath("..")
+
+[node name="MuzzleFlash" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=1167202502 instance=ExtResource("10_ex8ux")]
+transform = Transform3D(-5.403562e-22, -1.739784, -1.2361909e-14, -7.604837e-08, 1.2361909e-14, -1.739784, 1.739784, 0, -7.604837e-08, -0.23818345, 4.294296, 2.2470026e-07)
 
 [node name="Optics" type="Marker3D" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=581117067]
 transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, -0.661, -1.195, 0)
