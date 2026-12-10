@@ -18,10 +18,11 @@ held_open_pose = "Charging_hold_Open"
 slide_bones = PackedStringArray()
 body_bones = PackedStringArray()
 
-[node name="G3" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("ejection_socket", "optic_socket", "builtin_iron_sight_mesh", "iron_sight_point", "ammo_display")]
+[node name="G3" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("ejection_socket", "optic_socket", "underbarrel_socket", "builtin_iron_sight_mesh", "iron_sight_point", "ammo_display")]
 script = ExtResource("1_3py5y")
 ejection_socket = NodePath("EjectionPort")
 optic_socket = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
+underbarrel_socket = NodePath("G3/Armature/Skeleton3D/body/Underbarrel_socket")
 builtin_iron_sight_mesh = [NodePath("G3/Armature/Skeleton3D/Cube_010"), NodePath("G3/Armature/Skeleton3D/Cube_011")]
 iron_sight_point = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
 ammo_display = NodePath("G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition")
@@ -50,6 +51,9 @@ amount = 9
 
 [node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" index="1" unique_id=692444622]
 transform = Transform3D(0, -1, 0, -4.371139e-08, 0, -1, 1, 0, -4.371139e-08, -0.47392315, -1.8670506, -3.8335934e-08)
+
+[node name="Underbarrel_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" index="2" unique_id=378526244]
+transform = Transform3D(0, -1, 0, -4.3711395e-08, 0, -1, 1, 0, -4.3711395e-08, 0.12739497, 1.6082854, -4.5262277e-07)
 
 [node name="Dummy" parent="G3/Armature/Skeleton3D" index="1" unique_id=714646829]
 transform = Transform3D(1.1920928e-07, 0.9986201, 0.0525135, 0.99999994, -2.3841854e-07, 1.6018748e-07, 1.7136334e-07, 0.052513488, -0.9986203, 2.1669526, -22.049765, 10.56711)

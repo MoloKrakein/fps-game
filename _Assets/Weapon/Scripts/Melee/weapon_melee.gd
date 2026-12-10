@@ -1,15 +1,42 @@
 class_name WeaponMelee extends RefCounted
+## Quick melee. The swing is played from the knife model's own AnimationPlayer (see MeleeModel).
+## This class spawns the model, runs the clip with the player's real-time delta, hides and
+## returns the gun, and resolves the hit sweep. It does no procedural posing or tweening.
+##
+## Phases follow the clip:
+##   HOLSTER  - clip started, gun not hidden yet (only while MeleeProfile.gun_hide_delay > 0)
+##   WINDUP   - clip playing, before the frame of impact
+##   STRIKE   - the frame of impact; the sweep runs here (a single-frame marker)
+##   RECOVERY - clip playing after the impact
+##   RETURN   - gun is back and playing its Equip animation
+##   COOLDOWN - extra lockout from MeleeProfile.cooldown
 
 enum Phase { NONE, HOLSTER, WINDUP, STRIKE, RECOVERY, RETURN, COOLDOWN }
+
+## Safety net: if a clip never reports that it finished, end the swing this long after its length.
+const SWING_TIMEOUT_GRACE: float = 0.5
+## Fire lockout held between request() and start(), replaced by the exact length in start().
+const GUARD_LOCK_TIME: float = 5.0
 
 var ctrl: WeaponController
 var profile: MeleeProfile
 var phase: Phase = Phase.NONE
 
 var _knife: MeleeModel
-var _tween: Tween
+var _clip: StringName = &""
+var _clip_speed: float = 1.0
+var _clip_length: float = 0.0 # real seconds the swing lasts at the current speed
+var _elapsed: float = 0.0
+var _hit_time: float = 0.0
+var _hit_from_clip: bool = false
+var _hit_done: bool = false
+var _gun_hide_time: float = 0.0
+var _gun_hidden: bool = false
+var _return_left: float = 0.0
 var _cooldown_left: float = 0.0
+var _pre_melee_fire_timer: float = 0.0
 var _hit_targets: Dictionary = {}
+var _warned_no_clip: bool = false
 
 
 func _init(controller: WeaponController) -> void:
@@ -22,12 +49,19 @@ func set_profile(new_profile: MeleeProfile) -> void:
 		profile.stats_component = ctrl.player_stats_component
 
 
+## Call every frame with the player's real-time delta.
 func process(delta: float) -> void:
-	if phase != Phase.COOLDOWN:
-		return
-	_cooldown_left = maxf(_cooldown_left - delta, 0.0)
-	if _cooldown_left <= 0.0:
-		phase = Phase.NONE
+	match phase:
+		Phase.HOLSTER, Phase.WINDUP, Phase.STRIKE, Phase.RECOVERY:
+			_process_swing(delta)
+		Phase.RETURN:
+			_return_left -= delta
+			if _return_left <= 0.0:
+				_finish()
+		Phase.COOLDOWN:
+			_cooldown_left = maxf(_cooldown_left - delta, 0.0)
+			if _cooldown_left <= 0.0:
+				phase = Phase.NONE
 
 
 func can_melee() -> bool:
@@ -64,8 +98,12 @@ func request() -> void:
 
 	_prepare()
 	ctrl.send_state_event(&"onMelee")
+	if phase == Phase.NONE:
+		# The state chart has not entered MeleeState yet. start() sets the exact lockout when it does.
+		ctrl.fire_timer = _pre_melee_fire_timer
 
 
+## Called by the MeleeState of the weapon state chart.
 func start() -> void:
 	phase = Phase.HOLSTER
 	EventBus.on_melee_swing_started.emit()
@@ -81,67 +119,52 @@ func start() -> void:
 	_spawn_knife()
 	if not is_instance_valid(_knife):
 		return
+
 	_hit_targets.clear()
-	_tween = PlayerTime.real_tween(ctrl.create_tween())
-	_tween.set_trans(Tween.TRANS_SINE)
-	_tween.set_ease(Tween.EASE_IN_OUT)
-	_tween.tween_property(
-		ctrl, "current_stance_pos", profile.gun_lowered_position,
-		profile.get_phase_time(profile.holster_time)
+	_elapsed = 0.0
+	_hit_done = false
+	_gun_hidden = false
+	_clip = _knife.find_swing_clip(profile.swing_animation)
+	if _clip == &"":
+		_start_without_clip()
+		return
+
+	_clip_speed = profile.get_swing_speed()
+	_clip_length = _knife.get_clip_length(_clip) / _clip_speed
+	_hit_from_clip = _knife.clip_has_hit_event(_clip)
+	_hit_time = _clip_length * clampf(profile.hit_frame_ratio, 0.0, 1.0)
+	_gun_hide_time = profile.get_phase_time(profile.gun_hide_delay)
+
+	_knife.hit_frame.connect(_on_hit_frame)
+	_knife.swing_finished.connect(_on_swing_finished)
+	if not _knife.play_swing(_clip):
+		push_error("WeaponMelee could not play the swing clip '%s'." % _clip)
+		cancel()
+		return
+
+	ctrl.fire_timer = maxf(
+		_pre_melee_fire_timer,
+		_clip_length + _get_gun_return_time() + profile.get_phase_time(profile.cooldown)
 	)
-	_tween.parallel().tween_property(
-		ctrl, "current_stance_rot", profile.gun_lowered_rotation,
-		profile.get_phase_time(profile.holster_time)
-	)
-	_tween.tween_callback(_show_knife)
-	_tween.tween_callback(_set_phase.bind(Phase.WINDUP))
-	_tween.tween_property(
-		_knife, "position", profile.knife_windup_position,
-		profile.get_phase_time(profile.windup_time)
-	)
-	_tween.parallel().tween_property(
-		_knife, "rotation", profile.knife_windup_rotation,
-		profile.get_phase_time(profile.windup_time)
-	)
-	_tween.tween_callback(_set_phase.bind(Phase.STRIKE))
-	var strike_time: float = profile.get_phase_time(profile.strike_time)
-	_tween.tween_property(_knife, "position", profile.knife_strike_position, strike_time)
-	_tween.parallel().tween_property(_knife, "rotation", profile.knife_strike_rotation, strike_time)
-	_tween.parallel().tween_callback(_sweep).set_delay(
-		strike_time * clampf(profile.hit_frame_ratio, 0.0, 1.0)
-	)
-	_tween.tween_callback(_set_phase.bind(Phase.RECOVERY))
-	_tween.tween_property(
-		_knife, "position", profile.knife_hidden_position,
-		profile.get_phase_time(profile.recovery_time)
-	)
-	_tween.parallel().tween_property(
-		_knife, "rotation", profile.knife_hidden_rotation,
-		profile.get_phase_time(profile.recovery_time)
-	)
-	_tween.tween_callback(_free_knife)
-	_tween.tween_callback(_set_phase.bind(Phase.RETURN))
-	_tween.tween_property(
-		ctrl, "current_stance_pos", ctrl.current_weapon.weapon_position,
-		profile.get_phase_time(profile.return_time)
-	)
-	_tween.parallel().tween_property(
-		ctrl, "current_stance_rot", ctrl.current_weapon.weapon_rotation,
-		profile.get_phase_time(profile.return_time)
-	)
-	_tween.tween_callback(_finish)
+	_knife.visible = true
+	_play_sound_event(&"draw")
+	if not profile.hide_gun_during_swing or _gun_hide_time <= 0.0:
+		if profile.hide_gun_during_swing:
+			_hide_gun()
+		phase = Phase.WINDUP
 
 
 func cancel() -> void:
 	if phase == Phase.NONE:
 		return
-	if _tween != null and _tween.is_running():
-		_tween.kill()
-	_tween = null
+	_disconnect_knife()
 	_free_knife()
+	_show_gun()
 	_restore_weapon_stance()
 	phase = Phase.NONE
 	_cooldown_left = 0.0
+	_return_left = 0.0
+	_pre_melee_fire_timer = 0.0
 	if ctrl.weapon_state_chart != null:
 		ctrl.send_state_event(&"onMeleeFinish")
 
@@ -159,7 +182,8 @@ func _prepare() -> void:
 	if ctrl.trigger_held:
 		ctrl.stop_trigger()
 	ctrl.reset_trigger()
-	ctrl.fire_timer = maxf(ctrl.fire_timer, profile.get_total_duration())
+	_pre_melee_fire_timer = ctrl.fire_timer
+	ctrl.fire_timer = maxf(ctrl.fire_timer, GUARD_LOCK_TIME)
 
 	var mount: Node = ctrl.player.weapon_mount
 	if mount != null and mount.has_method(&"is_mounted") and bool(mount.call(&"is_mounted")):
@@ -167,6 +191,114 @@ func _prepare() -> void:
 			mount.call(&"force_unmount")
 		else:
 			push_warning("WeaponMelee: mounted weapon cannot be unmounted by this WeaponMount.")
+
+
+#region Swing (driven by the model's own animation)
+func _process_swing(delta: float) -> void:
+	_elapsed += delta
+	if _clip != &"" and is_instance_valid(_knife):
+		# May emit hit_frame and swing_finished, which can end the swing.
+		_knife.advance_swing(delta * _clip_speed)
+	if not _is_swinging():
+		return
+
+	if phase == Phase.HOLSTER and profile.hide_gun_during_swing and _elapsed >= _gun_hide_time:
+		_hide_gun()
+		phase = Phase.WINDUP
+	if not _hit_done and not _hit_from_clip and _elapsed >= _hit_time:
+		_on_hit_frame()
+	if not _is_swinging():
+		return
+	if _elapsed >= _clip_length + (0.0 if _clip == &"" else SWING_TIMEOUT_GRACE):
+		_end_swing()
+
+
+## The clip reached its impact frame (melee_hit() key), or the fallback ratio time passed.
+func _on_hit_frame() -> void:
+	if _hit_done or not _is_swinging():
+		return
+	_hit_done = true
+	phase = Phase.STRIKE
+	_sweep()
+	if _is_swinging():
+		phase = Phase.RECOVERY
+
+
+func _on_swing_finished() -> void:
+	_end_swing()
+
+
+func _end_swing() -> void:
+	if not _is_swinging():
+		return
+	if not _hit_done:
+		# The clip ended before its hit moment was reached: still resolve the swing once.
+		_hit_done = true
+		_sweep()
+	_disconnect_knife()
+	_free_knife()
+	_show_gun()
+	phase = Phase.RETURN
+	_return_left = _start_gun_return()
+	if _return_left <= 0.0:
+		_finish()
+
+
+## Used when the knife model has no clip: gameplay only (timer, hit, gun stays visible).
+func _start_without_clip() -> void:
+	if not _warned_no_clip:
+		_warned_no_clip = true
+		push_warning(
+			"WeaponMelee: the knife model has no swing clip. Add a clip to its AnimationPlayer (see melee_model.gd). Running without visuals."
+		)
+	_free_knife()
+	_clip_speed = 1.0
+	_clip_length = profile.get_phase_time(profile.fallback_swing_time)
+	_hit_from_clip = false
+	_hit_time = _clip_length * clampf(profile.hit_frame_ratio, 0.0, 1.0)
+	_gun_hide_time = INF
+	ctrl.fire_timer = maxf(_pre_melee_fire_timer, _clip_length + profile.get_phase_time(profile.cooldown))
+	phase = Phase.WINDUP
+
+
+func _is_swinging() -> bool:
+	return phase == Phase.HOLSTER or phase == Phase.WINDUP or phase == Phase.STRIKE or phase == Phase.RECOVERY
+#endregion
+
+
+#region Gun hide / return
+func _hide_gun() -> void:
+	if is_instance_valid(ctrl.current_weapon_model):
+		ctrl.current_weapon_model.visible = false
+		_gun_hidden = true
+
+
+func _show_gun() -> void:
+	if is_instance_valid(ctrl.current_weapon_model):
+		ctrl.current_weapon_model.visible = true
+
+
+## Seconds the gun's own Equip clip takes (0 when disabled or the gun has none).
+func _get_gun_return_time() -> float:
+	if profile == null or not profile.hide_gun_during_swing or not profile.play_gun_equip_on_return:
+		return 0.0
+	var gun_animation: WeaponAnimation = ctrl.weapon_animation_player
+	if gun_animation == null:
+		return 0.0
+	return gun_animation.get_animation_length("Equip")
+
+
+## Plays the gun's Equip clip as it comes back. Returns how long that takes.
+func _start_gun_return() -> float:
+	if not _gun_hidden:
+		return 0.0
+	var length: float = _get_gun_return_time()
+	if length <= 0.0:
+		return 0.0
+	ctrl.weapon_animation_player.play_animation("Equip")
+	ctrl.fire_timer = maxf(ctrl.fire_timer, length)
+	return length
+#endregion
 
 
 func _spawn_knife() -> void:
@@ -181,16 +313,7 @@ func _spawn_knife() -> void:
 		return
 	ctrl.weapon_model_parent.add_child(_knife)
 	_knife.visible = false
-	_knife.position = profile.knife_hidden_position
-	_knife.rotation = profile.knife_hidden_rotation
 	_knife.scale = profile.knife_scale
-
-
-func _show_knife() -> void:
-	if is_instance_valid(_knife):
-		_knife.visible = true
-	if profile.sound_profile != null:
-		_play_sound(profile.sound_profile.draw)
 
 
 func _sweep() -> void:
@@ -396,8 +519,20 @@ func _play_sound(sound: SoundEventDef) -> void:
 	SoundEngine.play_sound(sound, ctrl.camera.global_position, 1.0, 1.0, true)
 
 
-func _set_phase(next_phase: Phase) -> void:
-	phase = next_phase
+func _play_sound_event(event: StringName) -> void:
+	if profile == null or profile.sound_profile == null:
+		return
+	if event == &"draw":
+		_play_sound(profile.sound_profile.draw)
+
+
+func _disconnect_knife() -> void:
+	if not is_instance_valid(_knife):
+		return
+	if _knife.hit_frame.is_connected(_on_hit_frame):
+		_knife.hit_frame.disconnect(_on_hit_frame)
+	if _knife.swing_finished.is_connected(_on_swing_finished):
+		_knife.swing_finished.disconnect(_on_swing_finished)
 
 
 func _free_knife() -> void:
@@ -416,7 +551,7 @@ func _restore_weapon_stance() -> void:
 
 
 func _finish() -> void:
-	_tween = null
+	_pre_melee_fire_timer = 0.0
 	phase = Phase.COOLDOWN
 	_cooldown_left = profile.get_phase_time(profile.cooldown) if profile != null else 0.0
 	if ctrl.weapon_state_chart != null:

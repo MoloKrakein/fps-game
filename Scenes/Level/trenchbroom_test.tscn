@@ -386,40 +386,36 @@ _surfaces = [{
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ukkn7"]
 points = PackedVector3Array(0.125, 1.375, 1, 0.125, -1.375, 1, -0.125, 1.375, 1, -0.125, -1.375, 1, 0.125, 1.375, -1, 0.125, -1.375, -1, -0.125, 1.375, -1, -0.125, -1.375, -1)
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7emvt"]
-sky_top_color = Color(0.6687995, 0.81252944, 0.85646063, 1)
-sky_horizon_color = Color(0.6184432, 0.6567421, 0.6984855, 1)
-sun_angle_max = 360.0
-sun_curve = 1.8361785
-
-[sub_resource type="Sky" id="Sky_vx3u4"]
-sky_material = SubResource("ProceduralSkyMaterial_7emvt")
-radiance_size = 1
-
 [sub_resource type="Environment" id="Environment_o08ba"]
-background_mode = 2
-sky = SubResource("Sky_vx3u4")
-ambient_light_source = 3
-ambient_light_color = Color(0.6706895, 0.6706895, 0.6706895, 1)
-reflected_light_source = 2
+ambient_light_color = Color(0.16795954, 0.20802584, 0.2008464, 1)
+tonemap_mode = 4
+tonemap_exposure = 0.48
 tonemap_white = 5.95
-ssao_radius = 1.37
+sdfgi_use_occlusion = true
+sdfgi_cascades = 2
+sdfgi_y_scale = 0
 glow_enabled = true
-glow_intensity = 2.34
-glow_strength = 0.99
-glow_bloom = 0.06
-glow_blend_mode = 0
-glow_hdr_threshold = 0.83
-glow_hdr_scale = 2.25
-glow_map_strength = 0.39
+glow_levels/2 = 0.69
+glow_levels/3 = 0.72
+glow_normalized = true
+glow_intensity = 2.16
+glow_strength = 1.12
+glow_hdr_threshold = 1.15
+glow_hdr_scale = 1.23
 fog_enabled = true
-volumetric_fog_enabled = true
-volumetric_fog_albedo = Color(0.30383927, 0.30383927, 0.30383927, 1)
-volumetric_fog_emission = Color(0.03137255, 0, 0, 1)
-volumetric_fog_anisotropy = -0.43
-volumetric_fog_detail_spread = 0.53588676
-volumetric_fog_ambient_inject = 1.26
-volumetric_fog_sky_affect = 0.894
+fog_mode = 1
+fog_light_color = Color(0.15323156, 0.103992105, 0.031876996, 1)
+fog_light_energy = 9.25
+fog_density = 0.3326
+fog_depth_curve = 0.15389234
+fog_depth_begin = 0.0
+volumetric_fog_density = 0.0113
+volumetric_fog_albedo = Color(0.6087261, 0.349091, 0.15530273, 1)
+volumetric_fog_emission = Color(0.45123416, 0.26412168, 0.030901194, 1)
+adjustment_enabled = true
+adjustment_brightness = 0.91
+adjustment_contrast = 0.94
+adjustment_saturation = 0.87
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_bhunq"]
 

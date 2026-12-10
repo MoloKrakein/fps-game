@@ -24,11 +24,13 @@ slide_closed = "Idle"
 slide_bones = PackedStringArray()
 body_bones = PackedStringArray()
 
-[node name="W24Sniper" type="Node3D" unique_id=1622253299 node_paths=PackedStringArray("muzzle_socket", "ejection_socket", "optic_socket")]
+[node name="W24Sniper" type="Node3D" unique_id=1622253299 node_paths=PackedStringArray("muzzle_socket", "ejection_socket", "optic_socket", "underbarrel_socket", "accessory_socket")]
 script = ExtResource("7_model")
 muzzle_socket = NodePath("Muzzle")
 ejection_socket = NodePath("EjectionPort")
 optic_socket = NodePath("MM24/Armature/Skeleton3D/Body/scope_socket")
+underbarrel_socket = NodePath("MM24/Armature/Skeleton3D/Body/Underbarrel_socket")
+accessory_socket = NodePath("MM24/Armature/Skeleton3D/Body/acc_socket")
 
 [node name="Muzzle" type="Node3D" parent="." unique_id=2115038551 node_paths=PackedStringArray("particles", "muzzle_gas", "light")]
 transform = Transform3D(1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, 1, 0.09492198, 0.27116346, -6.6248264)
@@ -76,11 +78,17 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0
 [node name="scope_socket" type="Marker3D" parent="MM24/Armature/Skeleton3D/Body" unique_id=1946222539]
 transform = Transform3D(3.8841924e-35, -1, 0, -4.3711395e-08, 0, -1, 1, -2.9131442e-35, -4.3711395e-08, -0.5365457, -1.1916456, -1.2665987e-07)
 
+[node name="acc_socket" type="Marker3D" parent="MM24/Armature/Skeleton3D/Body" unique_id=1611857037]
+transform = Transform3D(3.8841924e-35, -1, 0, -4.3711395e-08, 0, -1, 1, -2.9131442e-35, -4.3711395e-08, -0.47126347, 0.7143489, 0.177003)
+
+[node name="Underbarrel_socket" type="Marker3D" parent="MM24/Armature/Skeleton3D/Body" unique_id=1469228601]
+transform = Transform3D(3.8841924e-35, -1, 0, -4.3711395e-08, 0, -1, 1, -2.9131442e-35, -4.3711395e-08, 0.13251877, 1.2943598, -1.7136335e-07)
+
 [node name="Cylinder_015" parent="MM24" index="1" unique_id=1869596895]
 visible = false
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1219298218]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2081639, 0.3734172, -0.85595506)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1658492, 0.3734172, -0.61549187)
 
 [editable path="Muzzle/SmokeEffect"]
 [editable path="MM24"]

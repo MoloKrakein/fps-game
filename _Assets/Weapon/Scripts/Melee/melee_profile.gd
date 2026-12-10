@@ -21,14 +21,27 @@ const DEFAULT_HIT_MASK: int = 13 # World, wall, and interactable/enemy layers.
 @export var aim_ray_priority: bool = true
 @export_flags_3d_physics var hit_mask_override: int = 0
 
-@export_group("Timing")
-@export var holster_time: float = 0.12
-@export var windup_time: float = 0.15
-@export var strike_time: float = 0.08
-@export var recovery_time: float = 0.15
-@export var return_time: float = 0.20
-@export_range(0.0, 1.0, 0.05) var hit_frame_ratio: float = 0.0
+@export_group("Animation")
+## Clip played from the knife model's own AnimationPlayer. Empty = auto-detect
+## (a clip named like Swing / Attack / Melee / Bash, otherwise the first clip).
+@export var swing_animation: StringName = &""
+## 1.0 = the speed the clip was authored at. Player melee speed stats scale it further.
+@export_range(0.1, 4.0, 0.05) var swing_speed: float = 1.0
+## Only used when the clip has no melee_hit() method key: where the hit lands,
+## as a fraction of the clip length.
+@export_range(0.0, 1.0, 0.01) var hit_frame_ratio: float = 0.5
+## Extra lockout after the swing and the gun's return, before the next melee.
 @export var cooldown: float = 0.25
+## Gameplay-only swing length, used when the knife model has no clip at all.
+@export var fallback_swing_time: float = 0.35
+
+@export_group("Gun While Swinging")
+## Hide the gun while the knife clip plays and bring it back afterwards.
+@export var hide_gun_during_swing: bool = true
+## Seconds into the clip before the gun is hidden (cover it with the clip's lead-in).
+@export var gun_hide_delay: float = 0.0
+## Play the gun's own Equip animation when it comes back.
+@export var play_gun_equip_on_return: bool = true
 
 @export_group("Cost & Rules")
 @export var tiredness_cost: float = 8.0
@@ -38,15 +51,7 @@ const DEFAULT_HIT_MASK: int = 13 # World, wall, and interactable/enemy layers.
 @export var cancel_reload: bool = true
 @export var cancel_ads: bool = true
 
-@export_group("Viewmodel Poses")
-@export var gun_lowered_position: Vector3 = Vector3(0.25, -0.6, 0.1)
-@export var gun_lowered_rotation: Vector3 = Vector3(-0.6, 0.0, 0.4)
-@export var knife_hidden_position: Vector3 = Vector3(0.3, -0.5, -0.2)
-@export var knife_hidden_rotation: Vector3 = Vector3(0.5, 0.0, 0.0)
-@export var knife_windup_position: Vector3 = Vector3(0.25, -0.15, -0.25)
-@export var knife_windup_rotation: Vector3 = Vector3(0.3, 0.4, -0.5)
-@export var knife_strike_position: Vector3 = Vector3(-0.05, -0.1, -0.55)
-@export var knife_strike_rotation: Vector3 = Vector3(-0.2, -0.5, 0.3)
+@export_group("Viewmodel")
 @export var knife_scale: Vector3 = Vector3.ONE
 
 @export_group("Camera Feedback")
@@ -103,6 +108,7 @@ func get_calculated_armor_penetration() -> float:
 	return clampf(armor_penetration + bonus, 0.0, 1.0)
 
 
+## Multiplier on every duration. Smaller = faster. Driven by melee_speed / weapon_handling.
 func get_time_multiplier() -> float:
 	var speed: float = 1.0
 	if stats_component != null:
@@ -116,10 +122,9 @@ func get_phase_time(base_seconds: float) -> float:
 	return maxf(base_seconds, 0.0) * get_time_multiplier()
 
 
-func get_total_duration() -> float:
-	return get_phase_time(
-		holster_time + windup_time + strike_time + recovery_time + return_time + cooldown
-	)
+## Playback speed of the swing clip: the profile's swing_speed, faster with melee stats.
+func get_swing_speed() -> float:
+	return maxf(swing_speed, 0.05) / get_time_multiplier()
 
 
 func get_hit_mask() -> int:
