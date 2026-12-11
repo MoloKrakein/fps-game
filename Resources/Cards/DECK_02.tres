@@ -4,7 +4,9 @@
 [ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/effects/HighPriestessEffect.gd" id="effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/HighPriestessRevealEffect.gd" id="reveal_effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/HighPriestessStillnessEffect.gd" id="stillness_effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/HighPriestessPierceEffect.gd" id="pierce_effect_script"]
 
 [sub_resource type="Resource" id="gadget_0"]
 script = ExtResource("gadget_script")
@@ -19,10 +21,17 @@ flat_modifiers = {
 &"crit_chance": 0.03
 }
 [sub_resource type="Resource" id="effect_0"]
-script = ExtResource("effect_script")
-effect_id = &"priestess_weakpoint_sight"
+script = ExtResource("reveal_effect_script")
 internal_cooldown = 0.5
 slot_index = 0
+fit_by_category = {
+&"sniper": 1.25,
+&"assault_rifle": 1.25,
+&"pistol": 0.8,
+&"smg": 0.9,
+&"shotgun": 0.9,
+&"heavy": 0.8
+}
 [sub_resource type="Resource" id="slot_0"]
 script = ExtResource("slot_script")
 role = 0
@@ -31,10 +40,17 @@ modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0" )])
 effect = SubResource("effect_0")
 gadget = SubResource("gadget_0")
 [sub_resource type="Resource" id="effect_1"]
-script = ExtResource("effect_script")
-effect_id = &"priestess_stillness"
+script = ExtResource("stillness_effect_script")
 internal_cooldown = 0.5
 slot_index = 1
+fit_by_category = {
+&"sniper": 1.25,
+&"assault_rifle": 1.25,
+&"pistol": 0.8,
+&"smg": 0.9,
+&"shotgun": 0.9,
+&"heavy": 0.8
+}
 [sub_resource type="Resource" id="slot_1"]
 script = ExtResource("slot_script")
 role = 1
@@ -42,14 +58,17 @@ summary = "Standing still tightens spread and removes weapon sway."
 modifiers = Array[ExtResource("modifier_script")]([])
 effect = SubResource("effect_1")
 [sub_resource type="Resource" id="effect_2"]
-script = ExtResource("effect_script")
-effect_id = &"priestess_penetrating_shot"
-effect_traits = {
-&"shot_weight": 0.8,
-&"penetration": 0.6
-}
+script = ExtResource("pierce_effect_script")
 internal_cooldown = 1.0
 slot_index = 2
+fit_by_category = {
+&"sniper": 1.25,
+&"assault_rifle": 1.25,
+&"pistol": 0.8,
+&"smg": 0.9,
+&"shotgun": 0.9,
+&"heavy": 0.8
+}
 [sub_resource type="Resource" id="slot_2"]
 script = ExtResource("slot_script")
 role = 2

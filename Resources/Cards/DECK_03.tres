@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
-[ext_resource type="Script" path="res://_Assets/Player/components/effects/EmpressEffect.gd" id="empress_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/EmpressSupportEffect.gd" id="empress_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/effects/TriggerEffect.gd" id="trigger_script"]
 [ext_resource type="Script" path="res://_Assets/Player/components/EffectAction.gd" id="action_script"]
 

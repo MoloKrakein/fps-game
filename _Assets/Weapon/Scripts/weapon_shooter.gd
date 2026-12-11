@@ -180,15 +180,15 @@ func _resolve_hit(
 
 
 func _fire_penetrating_pellet(
-	var buff: WeaponShotBuff = ctrl.next_shot_buff
-	if buff == null:
-		return
 	origin: Vector3,
 	direction: Vector3,
 	base_damage: float,
 	weapon: Weapon,
 	is_critical: bool
 ) -> void:
+	var buff: WeaponShotBuff = ctrl.next_shot_buff
+	if buff == null:
+		return
 	var ray_from: Vector3 = origin
 	var ray_to: Vector3 = origin + direction * weapon.shoot_range
 	var exclusions: Array[RID] = []

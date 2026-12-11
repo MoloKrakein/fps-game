@@ -401,13 +401,7 @@ func _update_look_rotation(delta: float) -> Vector3:
 		return Vector3.ZERO
 
 	var fast_turn_strength: float = _fast_turn_strength()
-	var rate60: Vector2 = (
-		_look_rate
-		/ 60.0
-		* ctrl.sway_multiplier
-		* ctrl.strength_sway_multiplier
-		* ctrl.high_priestess_sway_multiplier
-	)
+	var rate60: Vector2 = _look_rate / 60.0 * ctrl.get_sway_multiplier()
 	var stance_weight: float = ctrl.look_lag_ads_weight if is_aiming else ctrl.look_lag_hipfire_weight
 	var w: float = _weight()
 	var weight_scale: float = lerpf(0.8, 1.3, w)
