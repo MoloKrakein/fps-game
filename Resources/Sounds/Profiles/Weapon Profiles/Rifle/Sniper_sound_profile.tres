@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="WeaponSoundProfile" format=4 uid="uid://dn185yqhqhmjy"]
 
+[ext_resource type="Script" uid="uid://dpgcwjoltvr1x" path="res://_Assets/Audio/weapon_action_sound.gd" id="1_tdorb"]
 [ext_resource type="Script" uid="uid://oiftbbq5bm00" path="res://_Assets/Audio/weapon_sound_profile.gd" id="1_vj63d"]
 [ext_resource type="Script" uid="uid://c44ui3q546r65" path="res://_Assets/Audio/sound_event_def.gd" id="1_wwqlh"]
 [ext_resource type="AudioStream" uid="uid://7ln5vuaffca2" path="res://Art/sounds/SFX/Audacity/Gunshot1/sniperrifle_caliber_shoot_sfx.wav" id="2_tdorb"]

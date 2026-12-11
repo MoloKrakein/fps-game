@@ -49,7 +49,7 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="Animation_swing"]
 resource_name = "Swing"
-length = 0.4
+length = 0.6333333
 tracks/0/type = "position_3d"
 tracks/0/imported = false
 tracks/0/enabled = false
@@ -85,10 +85,10 @@ tracks/3/path = NodePath("blockbench_export:position")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.15042803, 0.1506147, 0.4),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.15042803, 0.1506147, 0.4, 0.61),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(0, 0.6518134, 0.3751995), Vector3(0.0012029972, 0.18267494, -0.46211892), Vector3(1.0706102e-07, -0.14753264, -1.1644499), Vector3(0.0004658707, -0.020058602, -0.8932435)]
+"values": [Vector3(0, 0.6518134, 0.3751995), Vector3(0.0012029972, 0.18267494, -0.46211892), Vector3(1.0706102e-07, -0.14753264, -1.1644499), Vector3(0.0004658707, -0.020058602, -0.8932435), Vector3(0, 0.6518134, 0.3751995)]
 }
 tracks/4/type = "value"
 tracks/4/imported = false
@@ -97,10 +97,10 @@ tracks/4/path = NodePath("blockbench_export:rotation")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0, 0.15042803, 0.4),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(0, 0.15042803, 0.4, 0.61),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector3(-0.47886887, -2.5929827e-08, 0.6885107), Vector3(-0.43938148, 0.0017173751, 0.038591422), Vector3(-0.43938148, 0.0017173764, 0.03859145)]
+"values": [Vector3(-0.47886887, -2.5929827e-08, 0.6885107), Vector3(-0.43938148, 0.0017173751, 0.038591422), Vector3(-0.43938148, 0.0017173764, 0.03859145), Vector3(-0.47886887, -2.5929827e-08, 0.6885107)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_swing"]
@@ -110,7 +110,7 @@ _data = {
 }
 
 [node name="CombatKnife" type="Node3D" unique_id=1577606543 node_paths=PackedStringArray("animation_player")]
-transform = Transform3D(1, 0, 0, 0, 0.87758243, -0.47942576, 0, 0.47942576, 0.87758243, 0.3, -0.5, -0.2)
+transform = Transform3D(1, 0, 0, 0, 0.87758243, -0.47942576, 0, 0.47942576, 0.87758243, 0.3, -0.6210804, -0.2)
 script = ExtResource("1_melee_model")
 animation_player = NodePath("AnimationPlayer")
 
@@ -128,4 +128,4 @@ mesh = SubResource("GripMesh")
 libraries/ = SubResource("AnimationLibrary_swing")
 
 [node name="blockbench_export" parent="." unique_id=847350753 instance=ExtResource("2_kl50e")]
-transform = Transform3D(0.772193, -0.6353879, -6.088521e-08, 0.5639172, 0.68533427, 0.46077552, -0.29277113, -0.35580778, 0.8875165, 1.0706102e-07, -0.14753264, -1.1644499)
+transform = Transform3D(0.772193, -0.6353879, -6.088521e-08, 0.5639172, 0.68533427, 0.4607755, -0.29277113, -0.35580778, 0.88751644, 1.0706102e-07, -0.14753264, -1.1644499)

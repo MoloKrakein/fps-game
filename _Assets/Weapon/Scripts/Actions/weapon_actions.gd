@@ -36,6 +36,7 @@ var shot_back_min_max: Vector2 = Vector2(0.02, 0.07)
 var shot_return_min_max: Vector2 = Vector2(0.04, 0.16)
 var rack_pull_curve: float = 0.5
 var rack_release_curve: float = 2.2
+var _mute_events: bool = false
 
 ## Set to true (e.g. in WeaponController._init) to print the slide state on every shot.
 var debug_slide: bool = false
@@ -754,6 +755,7 @@ func _restore_parts() -> void:
 #region Timeline signals
 func _on_event(action: StringName, event_name: StringName, source: ActionEvent) -> void:
 	world_event.emit(action, event_name)
+	_play_event_sound(action, event_name)
 	_apply_parts(source)
 	match action:
 		RACK, RACK_HOLD, RACK_RELEASE:
@@ -761,6 +763,18 @@ func _on_event(action: StringName, event_name: StringName, source: ActionEvent) 
 		RELOAD_EMPTY, RELOAD_LOADED, RELOAD_QUICK:
 			_on_reload_event(event_name)
 
+func _play_event_sound(action: StringName, event_name: StringName) -> void:
+	if _mute_events or timeline.duration <= 0.0:
+		return
+	var weapon: Weapon = ctrl.current_weapon
+	if weapon == null or weapon.sound_profile == null:
+		return
+	weapon.sound_profile.play_action_event(action, event_name)
+
+func _finish_now_silently() -> void:
+	_mute_events = true
+	timeline.finish_now()
+	_mute_events = false
 
 func _on_finished(action: StringName) -> void:
 	match action:

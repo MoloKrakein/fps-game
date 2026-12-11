@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://oiftbbq5bm00" path="res://_Assets/Audio/weapon_sound_profile.gd" id="1_0oina"]
 [ext_resource type="Resource" uid="uid://hi7vkpn43jtd" path="res://Resources/Sounds/SFX/Weapons/Shotgun/generic_sg_sfx.tres" id="1_byg0f"]
+[ext_resource type="Script" uid="uid://dpgcwjoltvr1x" path="res://_Assets/Audio/weapon_action_sound.gd" id="1_y6h3c"]
 [ext_resource type="Script" uid="uid://c44ui3q546r65" path="res://_Assets/Audio/sound_event_def.gd" id="2_gffqv"]
 [ext_resource type="AudioStream" uid="uid://bqwls57r3pri6" path="res://Art/sounds/SFX/Audacity/Gunshot1/Shotgun_sfx_test_var1.wav" id="3_gffqv"]
 

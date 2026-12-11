@@ -33,7 +33,7 @@ func fire_hitscan() -> void:
 			direction = (direction + _pellet_spread(muzzle_basis)).normalized()
 			damage = _damage_per_pellet()
 
-		if ctrl.high_priestess_penetration_armed:
+		if ctrl.next_shot_buff != null and ctrl.next_shot_buff.penetrating:
 			_fire_penetrating_pellet(from, direction, damage, weapon, is_critical)
 		else:
 			var to: Vector3 = from + direction * weapon.shoot_range
@@ -142,10 +142,7 @@ func get_effective_spread_degrees() -> float:
 		total_spread_degrees *= stats.get_stat("spread_multiplier", 1.0)
 		if ctrl.is_aiming and stats.has_flag("aim_steadiness"):
 			total_spread_degrees *= 0.8
-	return maxf(
-		0.0,
-		total_spread_degrees * ctrl.spread_multiplier * ctrl.high_priestess_spread_multiplier
-	)
+	return maxf(0.0, total_spread_degrees * ctrl.get_spread_multiplier())
 
 func get_effective_spread() -> float:
 	return deg_to_rad(get_effective_spread_degrees())
@@ -183,6 +180,9 @@ func _resolve_hit(
 
 
 func _fire_penetrating_pellet(
+	var buff: WeaponShotBuff = ctrl.next_shot_buff
+	if buff == null:
+		return
 	origin: Vector3,
 	direction: Vector3,
 	base_damage: float,
@@ -224,15 +224,16 @@ func _fire_penetrating_pellet(
 				_resolve_hit(
 					result,
 					direction,
-					base_damage * ctrl.high_priestess_damage_multiplier,
+					base_damage * buff.damage_multiplier,
 					weapon,
 					is_critical,
-					ctrl.high_priestess_penetration_bonus
+					buff.armor_penetration_bonus
 				)
 				if enemy_hits >= 2:
 					return
 		exclusions.append(collision.get_rid())
 		ray_from = result.position + direction * 0.02
+		
 
 
 func _find_enemy(collider: CollisionObject3D) -> BaseEnemy:

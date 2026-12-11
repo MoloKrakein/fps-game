@@ -12,6 +12,11 @@ extends Resource
 ## Click when the trigger is pulled on an empty weapon.
 @export var dry_fire: SoundEventDef
 
+@export_group("Mechanical")
+## Bolt, magazine and rack sounds, triggered by the events on the weapon's action cards.
+## Add one entry per sound: action + event name + sound.
+@export var action_sounds: Array[WeaponActionSound] = []
+
 @export_group("Suppressed")
 ## Optional recorded / designed suppressed shot. If set it replaces everything below.
 @export var fire_suppressed: SoundEventDef
@@ -49,6 +54,18 @@ func play_fire(world_position: Vector3, spatial: bool, suppressed: bool = false)
 		SoundEngine.play_sound(_get_puff_def(), world_position, suppressed_puff_volume, 1.0, spatial)
 	if suppressed_action != null:
 		SoundEngine.play_sound(suppressed_action, world_position, suppressed_action_volume, 1.0, spatial)
+
+
+## Called by WeaponActions for every action event. Your own gun is non-spatial.
+func play_action_event(
+	action_id: StringName,
+	event_name: StringName,
+	world_position: Vector3 = Vector3.ZERO,
+	spatial: bool = false
+) -> void:
+	for cue: WeaponActionSound in action_sounds:
+		if cue != null and cue.matches(action_id, event_name):
+			SoundEngine.play_sound(cue.sound, world_position, cue.volume_scale, 1.0, spatial)
 
 
 ## Built once on first use. Three different noise takes, so repeated shots are not identical.

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://djw8732o0svqt" path="res://Art/Assets/Weapon/Projectile/Casing/bullet_casing_rifle_556.tscn" id="3_ipgqt"]
 [ext_resource type="Resource" uid="uid://b4cku8crdkhvu" path="res://_Assets/Weapon/resources/generic_casing_prof.tres" id="4_t0ewy"]
 [ext_resource type="PackedScene" uid="uid://cxldhac5r7ynr" path="res://Art/Assets/Weapon/Projectile/bullet_22.tscn" id="5_2a4uf"]
+[ext_resource type="Script" uid="uid://dpgcwjoltvr1x" path="res://_Assets/Audio/weapon_action_sound.gd" id="7_grk30"]
 [ext_resource type="Resource" uid="uid://b4ayle1n0ryvf" path="res://Resources/Sounds/SFX/Weapons/Rifles/G3_firing_sound.tres" id="7_t0ewy"]
 [ext_resource type="Script" uid="uid://oiftbbq5bm00" path="res://_Assets/Audio/weapon_sound_profile.gd" id="8_2a4uf"]
 [ext_resource type="PackedScene" uid="uid://cu06ajduxlmxo" path="res://Art/Assets/Weapon/Rifle/g3_model.tscn" id="8_2jasb"]
@@ -61,6 +62,8 @@ empty_reload_time = 4.3
 rack_pull_time = 0.5
 rack_time = 0.5
 rack_release_time = 0.2
+handling_weight = 0.85
+ads_time_override = 0.415
 aim_ADS_position = Vector3(0, -0.15, -0.36)
 canted_sight_position = Vector3(-0.075, -0.168, -0.305)
 canted_sight_rotation = Vector3(0, 0, 0.465)
@@ -72,5 +75,4 @@ sound_profile = SubResource("Resource_grk30")
 casing_profile = ExtResource("4_t0ewy")
 weapon_scale = Vector3(0.18, 0.18, 0.18)
 bullet_case_scale = Vector3(0.18, 0.18, 0.18)
-has_suppressor = true
 metadata/_custom_type_script = "uid://djccd7pdwygtl"

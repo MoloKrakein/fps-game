@@ -386,37 +386,6 @@ _surfaces = [{
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ukkn7"]
 points = PackedVector3Array(0.125, 1.375, 1, 0.125, -1.375, 1, -0.125, 1.375, 1, -0.125, -1.375, 1, 0.125, 1.375, -1, 0.125, -1.375, -1, -0.125, 1.375, -1, -0.125, -1.375, -1)
 
-[sub_resource type="Environment" id="Environment_o08ba"]
-ambient_light_color = Color(0.16795954, 0.20802584, 0.2008464, 1)
-tonemap_mode = 4
-tonemap_exposure = 0.48
-tonemap_white = 5.95
-sdfgi_use_occlusion = true
-sdfgi_cascades = 2
-sdfgi_y_scale = 0
-glow_enabled = true
-glow_levels/2 = 0.69
-glow_levels/3 = 0.72
-glow_normalized = true
-glow_intensity = 2.16
-glow_strength = 1.12
-glow_hdr_threshold = 1.15
-glow_hdr_scale = 1.23
-fog_enabled = true
-fog_mode = 1
-fog_light_color = Color(0.15323156, 0.103992105, 0.031876996, 1)
-fog_light_energy = 9.25
-fog_density = 0.3326
-fog_depth_curve = 0.15389234
-fog_depth_begin = 0.0
-volumetric_fog_density = 0.0113
-volumetric_fog_albedo = Color(0.6087261, 0.349091, 0.15530273, 1)
-volumetric_fog_emission = Color(0.45123416, 0.26412168, 0.030901194, 1)
-adjustment_enabled = true
-adjustment_brightness = 0.91
-adjustment_contrast = 0.94
-adjustment_saturation = 0.87
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_bhunq"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_vx3u4"]
@@ -689,9 +658,6 @@ script = ExtResource("11_kmrk6")
 weapon_slot = 2
 ammo_amount = 10
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=31900754]
-environment = SubResource("Environment_o08ba")
-
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1359691075]
 transform = Transform3D(0.97893196, 0.20418677, 0, -0.1499749, 0.7190242, 0.6786102, 0.13856323, -0.6643132, 0.7344986, 0, 7.8621864, 0)
 light_energy = 0.0
@@ -699,8 +665,8 @@ light_volumetric_fog_energy = 1.464
 light_bake_mode = 1
 shadow_normal_bias = 0.0
 shadow_opacity = 0.8
-directional_shadow_mode = 0
 sky_mode = 2
+directional_shadow_mode = 0
 
 [node name="UnbreakableDiamond" parent="Environment" unique_id=1874879019 instance=ExtResource("19_e8byd")]
 transform = Transform3D(0.9874162, -0.1581429, 0, 0.1581429, 0.9874162, 0, 0, 0, 1, 23.420055, 8.446307, -0.24749517)

@@ -188,15 +188,19 @@ var accuracy_modifier: float = 1.0
 var dynamic_accuracy_spread: float = 0.0
 
 # Set by WeaponMount (all 1.0 = no change)
+# Set by WeaponMount (all 1.0 = no change)
 var recoil_multiplier: float = 1.0
 var spread_multiplier: float = 1.0
 var sway_multiplier: float = 1.0
+# TODO: port the Strength card to set_handling_modifier(), then delete this field.
 var strength_sway_multiplier: float = 1.0
-var high_priestess_spread_multiplier: float = 1.0
-var high_priestess_sway_multiplier: float = 1.0
-var high_priestess_penetration_armed: bool = false
-var high_priestess_penetration_bonus: float = 0.0
-var high_priestess_damage_multiplier: float = 1.0
+
+# Handling modifiers from cards and abilities. Key = source id, value = Vector2(spread, sway).
+# They multiply together with the values above. See set_handling_modifier().
+var _handling_modifiers: Dictionary[StringName, Vector2] = {}
+
+# One-shot buff for the next trigger pull (null = none). Cleared after every shot.
+var next_shot_buff: WeaponShotBuff = null
 #endregion
 
 
@@ -448,9 +452,7 @@ func fire_weapon() -> void:
 		shooter.fire_hitscan()
 	else:
 		shooter.fire_projectile()
-	high_priestess_penetration_armed = false
-	high_priestess_penetration_bonus = 0.0
-	high_priestess_damage_multiplier = 1.0
+	next_shot_buff = null
 
 	if player != null:
 		player.increase_tiredness(TIREDNESS_PER_SHOT)
@@ -701,6 +703,32 @@ func apply_swap_grace(equip_multiplier: float = 1.0, clear_spread: bool = true) 
 	fire_timer *= clampf(equip_multiplier, 0.0, 1.0)
 	if clear_spread:
 		dynamic_accuracy_spread = 0.0
+
+## Cards and abilities that change handling register under their own source id.
+## `spread` and `sway` multiply the weapon's spread and sway. 1.0 = no change.
+func set_handling_modifier(source: StringName, spread: float = 1.0, sway: float = 1.0) -> void:
+	if is_equal_approx(spread, 1.0) and is_equal_approx(sway, 1.0):
+		_handling_modifiers.erase(source)
+	else:
+		_handling_modifiers[source] = Vector2(spread, sway)
+
+
+func clear_handling_modifier(source: StringName) -> void:
+	_handling_modifiers.erase(source)
+
+
+func get_spread_multiplier() -> float:
+	var result: float = spread_multiplier
+	for modifier: Vector2 in _handling_modifiers.values():
+		result *= modifier.x
+	return result
+
+
+func get_sway_multiplier() -> float:
+	var result: float = sway_multiplier * strength_sway_multiplier
+	for modifier: Vector2 in _handling_modifiers.values():
+		result *= modifier.y
+	return result
 
 #region Aiming
 func aim_hipfire() -> void:
