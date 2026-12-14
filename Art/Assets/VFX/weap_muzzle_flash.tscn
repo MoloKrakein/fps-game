@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cag82kru5o1ox" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/star_07_a.png" id="1_uuecv"]
 [ext_resource type="Texture2D" uid="uid://da26t3frnal8h" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/magic_05_a.png" id="2_7b1v7"]
+[ext_resource type="Texture2D" uid="uid://dvjc5aolac4x0" path="res://Art/2D/VFX/brackeys_vfx_bundle/particles/alpha/spotlight_08_a.png" id="3_7b1v7"]
 
 [sub_resource type="Curve" id="Curve_7b1v7"]
 _data = [Vector2(0.02264151, 0.040816307), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -30,9 +31,6 @@ emission = Color(1, 0.06666666, 0, 1)
 emission_energy_multiplier = 1.23
 billboard_mode = 3
 billboard_keep_scale = true
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_o08ba"]
 material = SubResource("StandardMaterial3D_vx3u4")
@@ -47,19 +45,34 @@ emission = Color(0.5626859, 0.0703134, 0.05489137, 1)
 emission_energy_multiplier = 1.33
 billboard_mode = 3
 billboard_keep_scale = true
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="QuadMesh" id="QuadMesh_0cluu"]
 material = SubResource("StandardMaterial3D_ri81j")
 center_offset = Vector3(0, 0, -0.23)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qvmae"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+vertex_color_use_as_albedo = true
+albedo_color = Color(3.9639714, 3.7303252, 0.45927584, 1)
+albedo_texture = ExtResource("3_7b1v7")
+emission_enabled = true
+emission = Color(1.9565384, 1.51847, 0, 1)
+emission_energy_multiplier = 1.86
+billboard_mode = 3
+grow_amount = -0.216
+
+[sub_resource type="QuadMesh" id="QuadMesh_1ae0c"]
+material = SubResource("StandardMaterial3D_qvmae")
+size = Vector2(0.4, 0.4)
 
 [node name="MuzzleFlash" type="GPUParticles3D" unique_id=1167202502]
 amount = 4
 lifetime = 0.02
 visibility_aabb = AABB(-0.5, -0.5, -0.5, 1, 1, 1)
 process_material = SubResource("ParticleProcessMaterial_3cyyj")
-draw_passes = 2
+draw_passes = 3
 draw_pass_1 = SubResource("QuadMesh_o08ba")
 draw_pass_2 = SubResource("QuadMesh_0cluu")
+draw_pass_3 = SubResource("QuadMesh_1ae0c")

@@ -12,7 +12,7 @@ streams = Array[AudioStream]([ExtResource("4_7rqph")])
 volume_db = -13.5
 volume_jitter_db = 1.5
 pitch_min = 0.85
-pitch_max = 1.1500000000000001
+pitch_max = 1.15
 metadata/_custom_type_script = "uid://c44ui3q546r65"
 
 [resource]

@@ -64,8 +64,22 @@ clip_map = SubResource("Resource_2ostu")
 [node name="MM24" parent="." unique_id=1928843273 instance=ExtResource("6_xaxj8")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0.092062384, 0.04922551, -1.7557977)
 
-[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1928843273, 2110783196) index="1" unique_id=1207389771]
-transform = Transform3D(1, 0, -1.6940659e-21, 0, 1, 1.009742e-28, 1.6940659e-21, -1.009742e-28, 1, -4.624745e-12, 3.5887924e-09, 8.496707e-16)
+[node name="Skeleton3D" parent="MM24/Armature" parent_id_path=PackedInt32Array(1928843273, 1452408238) index="0" unique_id=2110783196]
+bones/0/skin_scale = Vector3(1, 1, 1)
+bones/1/skin_scale = Vector3(1, 1, 1)
+bones/2/skin_scale = Vector3(1, 1, 1)
+bones/3/skin_scale = Vector3(1, 1, 1)
+bones/4/skin_scale = Vector3(1, 1, 1)
+bones/5/skin_scale = Vector3(1, 1, 1)
+bones/6/skin_scale = Vector3(1, 1, 1)
+bones/7/skin_scale = Vector3(1, 1, 1)
+bones/8/skin_scale = Vector3(1, 1, 1)
+bones/9/skin_scale = Vector3(1, 1, 1)
+bones/10/skin_scale = Vector3(1, 1, 1)
+bones/11/skin_scale = Vector3(1, 1, 1)
+bones/12/skin_scale = Vector3(1, 1, 1)
+
+[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" index="1" unique_id=1207389771]
 bone_name = "body"
 bone_idx = 0
 
