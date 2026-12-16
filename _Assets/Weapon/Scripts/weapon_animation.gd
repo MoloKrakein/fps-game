@@ -491,6 +491,25 @@ func get_action_def(id: StringName) -> ActionDef:
 	return null
 
 
+func get_action_def_or_default(id: StringName) -> ActionDef:
+	var def: ActionDef = get_action_def(id)
+	return def if def != null else make_default_action_def(id)
+
+
+## A default rack card uses the authored slide tracks when the clip actually moves them.
+func make_default_action_def(id: StringName) -> ActionDef:
+	var def: ActionDef = ActionDef.make_default(id)
+	if id != &"rack" or animation_player == null:
+		return def
+
+	var clip: String = get_clip(def.get_clip_role())
+	if clip == "" or not animation_player.has_animation(clip):
+		return def
+	if _animation_moves_slide_bone(animation_player.get_animation(clip)):
+		def.drives_slide = true
+	return def
+
+
 func _action_layer() -> AnimationNodeOneShot:
 	var blend_tree: AnimationNodeBlendTree = weapon_animation_tree.tree_root as AnimationNodeBlendTree
 	if blend_tree == null or not blend_tree.has_node(NODE_ACTION_LAYER):
@@ -507,7 +526,10 @@ func _note_missing_role(role: StringName) -> void:
 
 
 #region Clip audit (finds bones that would be animated twice)
-const _AUDIT_ACTIONS: Array[StringName] = [&"rack", &"rack_hold", &"rack_release", &"loaded_reload", &"empty_reload", &"quick_reload", &"equip"]
+const _AUDIT_ACTIONS: Array[StringName] = [
+	&"rack", &"rack_hold", &"rack_release", &"rack_empty_open", &"rack_empty_close",
+	&"loaded_reload", &"empty_reload", &"quick_reload", &"equip",
+]
 
 
 ## Lists which bones each clip keys and warns about setups where one bone is animated by two things at
@@ -540,9 +562,7 @@ func audit_clips() -> void:
 	# action cards and their clips
 	var rack_clips: Dictionary = {}  # clip name -> action ids using it
 	for id: StringName in _AUDIT_ACTIONS:
-		var def: ActionDef = get_action_def(id)
-		if def == null:
-			def = ActionDef.make_default(id)
+		var def: ActionDef = get_action_def_or_default(id)
 		var role: StringName = def.get_clip_role()
 		var clip: String = get_clip(role)
 		if clip == "":
@@ -555,14 +575,15 @@ func audit_clips() -> void:
 		var bones: PackedStringArray = keyed_cache[clip]
 		table.append("  action %s  \"%s\"  %.2fs  drives_slide=%s  keys: %s" % [String(id).rpad(13), clip, animation_player.get_animation(clip).length, def.drives_slide, _join_or_none(bones)])
 
+		var clip_moves_slide: bool = _animation_moves_slide_bone(animation_player.get_animation(clip))
 		var keys_slide: PackedStringArray = PackedStringArray()
 		for b: String in bones:
 			if _slide_bone_names.has(b):
 				keys_slide.append(b)
-		if def.drives_slide and keys_slide.is_empty():
-			warnings.append("card '%s' has drives_slide ON but its clip '%s' keys no slide bone." % [id, clip])
-		elif not def.drives_slide and not keys_slide.is_empty() and id != &"equip":
-			warnings.append("card '%s' has drives_slide OFF but its clip '%s' keys the slide bone '%s': that motion is ignored (the code moves it). Turn drives_slide ON to use it." % [id, clip, keys_slide[0]])
+		if def.drives_slide and not clip_moves_slide:
+			warnings.append("card '%s' has drives_slide ON but its clip '%s' does not move a slide bone." % [id, clip])
+		elif not def.drives_slide and clip_moves_slide and id != &"equip":
+			warnings.append("card '%s' has drives_slide OFF but its clip '%s' moves the slide bone '%s': that motion is ignored (the code moves it). Turn drives_slide ON to use it." % [id, clip, keys_slide[0]])
 		if id == &"rack" or id == &"rack_hold" or id == &"rack_release":
 			if not rack_clips.has(clip):
 				rack_clips[clip] = []
@@ -597,6 +618,35 @@ func _keyed_bones(anim: Animation) -> PackedStringArray:
 		if not bones.has(bone):
 			bones.append(bone)
 	return bones
+
+
+func _animation_moves_slide_bone(anim: Animation) -> bool:
+	for i: int in anim.get_track_count():
+		var type: int = anim.track_get_type(i)
+		if type != Animation.TYPE_POSITION_3D and type != Animation.TYPE_ROTATION_3D \
+				and type != Animation.TYPE_SCALE_3D:
+			continue
+		var path: NodePath = anim.track_get_path(i)
+		if path.get_subname_count() == 0:
+			continue
+		var bone: String = String(path.get_concatenated_subnames())
+		if not _slide_bone_names.has(bone) or anim.track_get_key_count(i) < 2:
+			continue
+
+		match type:
+			Animation.TYPE_POSITION_3D, Animation.TYPE_SCALE_3D:
+				var first_vector: Vector3 = anim.track_get_key_value(i, 0)
+				for key: int in range(1, anim.track_get_key_count(i)):
+					var vector_value: Vector3 = anim.track_get_key_value(i, key)
+					if not first_vector.is_equal_approx(vector_value):
+						return true
+			Animation.TYPE_ROTATION_3D:
+				var first_quaternion: Quaternion = anim.track_get_key_value(i, 0)
+				for key: int in range(1, anim.track_get_key_count(i)):
+					var quaternion_value: Quaternion = anim.track_get_key_value(i, key)
+					if not first_quaternion.is_equal_approx(quaternion_value):
+						return true
+	return false
 
 
 func _join_or_none(names: PackedStringArray) -> String:
@@ -714,6 +764,10 @@ func get_animation_length(animation_name: String) -> float:
 			role = ClipResolver.ROLE_RACK_HOLD
 		"rack_release":
 			role = ClipResolver.ROLE_RACK_RELEASE
+		"rack_empty_open":
+			role = ClipResolver.ROLE_RACK_EMPTY_OPEN
+		"rack_empty_close":
+			role = ClipResolver.ROLE_RACK_EMPTY_CLOSE
 		"equip":
 			role = ClipResolver.ROLE_EQUIP
 
@@ -726,6 +780,5 @@ func get_animation_length(animation_name: String) -> float:
 
 
 func _def_or_default(id: StringName) -> ActionDef:
-	var def: ActionDef = get_action_def(id)
-	return def if def != null else ActionDef.make_default(id)
+	return get_action_def_or_default(id)
 #endregion

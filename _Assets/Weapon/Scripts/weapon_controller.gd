@@ -416,13 +416,16 @@ func can_fire() -> bool:
 	if fire_timer > 0.0:
 		return false
 
+	if active_weapon_data.must_rack_after_reload:
+		return false
+
 	if wall_tuck != null and wall_tuck.is_blocked():
 		return false
 
 	if current_weapon.is_open_bolt:
 		if active_weapon_data.ammo_in_magazine <= 0 or not actions.is_bolt_ready():
 			return false
-	elif not active_weapon_data.is_loaded:
+	elif not active_weapon_data.is_loaded or active_weapon_data.action_open or active_weapon_data.bolt_held_open:
 		return false
 
 	match current_fire_mode:
@@ -814,8 +817,8 @@ func dump_magazine_and_reload() -> void:
 func finish_reload_step() -> void:
 	reload.finish_reload_step()
 
-func execute_reload() -> void:
-	reload.execute_reload()
+func execute_reload(load_chamber: bool = false) -> void:
+	reload.execute_reload(load_chamber)
 
 func get_single_round_reload_time() -> float:
 	return reload.get_single_round_reload_time()

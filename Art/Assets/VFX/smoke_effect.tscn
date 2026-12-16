@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dwppjf8mjq3im" path="res://Art/2D/VFX/brackeys_vfx_bundle/flipbooks/wispy_smoke_02_8x8.tga" id="1_kgylg"]
 
 [sub_resource type="Curve" id="Curve_s5owp"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.39473686, 0.1836735), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0.0034965053, 0.37962967), 0.0, 0.0, 0, 0, Vector2(0.39473686, 0.1836735), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_cffgl"]
@@ -20,13 +20,15 @@ curve = SubResource("Curve_kgylg")
 angle_min = -179.99998
 angle_max = 180.00002
 direction = Vector3(0, 0, -1)
-spread = 95.13
-initial_velocity_min = 6.0
-initial_velocity_max = 6.0
+initial_velocity_min = 12.0
+initial_velocity_max = 12.0
 gravity = Vector3(0, 0, 0)
+damping_min = 15.672001
+damping_max = 15.672001
 scale_min = 0.79999995
 scale_max = 3.0
 scale_curve = SubResource("CurveTexture_kgylg")
+color = Color(1, 1, 1, 0.3137255)
 alpha_curve = SubResource("CurveTexture_cffgl")
 anim_speed_min = 1.0
 anim_speed_max = 1.0

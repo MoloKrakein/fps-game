@@ -13,6 +13,7 @@
 script = ExtResource("1_awtbi")
 weapon_name = "SG"
 weapon_type = 3
+mags_ammo = 8
 is_hitscan = false
 is_reload_per_bullet = true
 recoil_cam_pitch = 4.31
@@ -42,5 +43,4 @@ override_tactical_sprint_pose = true
 tactical_sprint_position_offset = Vector3(-0.08, -0.005, 0)
 tactical_sprint_rotation_offset = Vector3(-0.065, 1.35, 0)
 tactical_sprint_motion_multiplier = 1.5
-has_suppressor = true
 metadata/_custom_type_script = "uid://djccd7pdwygtl"

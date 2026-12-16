@@ -132,6 +132,10 @@ func can_reload() -> bool:
 		print("No reserve ammo left to reload.")
 		return false
 
+	if weapon.is_reload_per_bullet and weapon_data.action_open \
+			and weapon_data.ammo_in_magazine <= 0 and not weapon_data.is_loaded:
+		return true
+
 	if weapon_data.ammo_in_magazine == weapon.get_calculated_magazine_capacity():
 		print("Magazine is already full.")
 		return false
@@ -139,14 +143,17 @@ func can_reload() -> bool:
 	return true
 
 
-func execute_reload() -> void:
+func execute_reload(load_chamber: bool = false) -> void:
 	if not can_reload():
 		return
 
 	ctrl.reset_trigger()
 
 	if weapon.is_reload_per_bullet:
-		reload_single_round()
+		if load_chamber:
+			reload_single_round_into_chamber()
+		else:
+			reload_single_round()
 	else:
 		reload_magazine()
 
@@ -154,6 +161,8 @@ func execute_reload() -> void:
 func get_single_round_reload_time() -> float:
 	if weapon == null:
 		return 0.0
+	if weapon.shell_time > 0.0:
+		return weapon.shell_time
 
 	var mag_capacity: int = weapon.get_calculated_magazine_capacity()
 	if mag_capacity <= 0:
@@ -172,6 +181,21 @@ func reload_single_round() -> void:
 		return
 
 	weapon_data.ammo_in_magazine += 1
+	weapon_data.reserve_ammo -= 1
+	_sync_open_bolt_flag()
+	ctrl.update_weapon_ui()
+
+
+## Loads the shell directly into the chamber while the pump/action is held open.
+func reload_single_round_into_chamber() -> void:
+	if not can_reload() or not weapon_data.action_open or weapon_data.is_loaded:
+		return
+	if weapon_data.ammo_in_magazine > 0 or weapon_data.reserve_ammo <= 0:
+		return
+
+	weapon_data.is_loaded = true
+	weapon_data.chamber_spent = false
+	weapon_data.must_rack_after_reload = true
 	weapon_data.reserve_ammo -= 1
 	_sync_open_bolt_flag()
 	ctrl.update_weapon_ui()

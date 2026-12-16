@@ -15,6 +15,9 @@ class_name WeaponClipMap extends Resource
 ## Optional two-step rack clips for any profile with rack_holds_bolt_open enabled. Empty = auto-detect.
 @export var rack_hold: String = ""
 @export var rack_release: String = ""
+## Optional pump/shotgun actions used when the action is empty and left open.
+@export var rack_empty_open: String = ""
+@export var rack_empty_close: String = ""
 ## Optional clip that holds the bolt/handle open; its final frame is held while open.
 @export var held_open_pose: String = ""
 @export var rack: String = ""
@@ -46,6 +49,10 @@ func get_explicit(role: StringName) -> String:
 			return rack_hold
 		ClipResolver.ROLE_RACK_RELEASE:
 			return rack_release
+		ClipResolver.ROLE_RACK_EMPTY_OPEN:
+			return rack_empty_open
+		ClipResolver.ROLE_RACK_EMPTY_CLOSE:
+			return rack_empty_close
 		ClipResolver.ROLE_HELD_OPEN:
 			return held_open_pose
 		ClipResolver.ROLE_RACK:

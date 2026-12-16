@@ -26,6 +26,8 @@ const RACK: StringName = &"rack"
 ## next one lets it go forward.
 const RACK_HOLD: StringName = &"rack_hold"
 const RACK_RELEASE: StringName = &"rack_release"
+const RACK_EMPTY_OPEN: StringName = &"rack_empty_open"
+const RACK_EMPTY_CLOSE: StringName = &"rack_empty_close"
 const EQUIP: StringName = &"equip"
 
 # --- Slide tuning (move to the Weapon resource / debug menu later) ---
@@ -64,6 +66,7 @@ var _rack_chamber_was_loaded: bool = false
 var _rack_chamber_spent: bool = false
 var _rack_cocking: bool = false          # this rack cocks an open bolt (no round is fed or ejected)
 var _rack_hold: bool = false             # this rack pulls the bolt back and holds it there
+var _rack_empty_open: bool = false
 var _slide_by_clip: bool = false         # this action's clip animates the slide, the code only sets its final value
 var _pending_slide: float = -1.0         # a slide pose waiting until the clip is really playing (< 0 = none)
 var _pending_lock: bool = false
@@ -124,6 +127,8 @@ func on_weapon_switching() -> void:
 func complete_cycle_instantly(data: WeaponData, weapon: Weapon) -> void:
 	if data == null or weapon == null:
 		return
+	if data.must_rack_after_reload:
+		return
 	if weapon.is_open_bolt:
 		var open_bolt_profile: WeaponActionProfile = (
 			weapon.action_profile if weapon.action_profile != null else _default_profile
@@ -133,6 +138,7 @@ func complete_cycle_instantly(data: WeaponData, weapon: Weapon) -> void:
 		data.is_loaded = data.ammo_in_magazine > 0
 		return
 	data.bolt_held_open = false
+	data.action_open = false
 	if data.is_loaded and not data.chamber_spent:
 		return
 	data.chamber_spent = false
@@ -151,7 +157,9 @@ func sync_slide_to_chamber() -> void:
 	var open_bolt: bool = ctrl.current_weapon != null and ctrl.current_weapon.is_open_bolt
 	slide.release()
 	if anim != null:
-		anim.set_bolt_held_open(data != null and data.bolt_held_open)
+		var held_open: bool = data != null \
+			and (data.bolt_held_open or data.must_rack_after_reload)
+		anim.set_bolt_held_open(held_open)
 
 	if open_bolt:
 		# Cocked open-bolt guns rest with the bolt back. An uncocked one (just emptied) rests forward.
@@ -160,7 +168,10 @@ func sync_slide_to_chamber() -> void:
 		slide.snap(1.0 if cocked else 0.0)
 	else:
 		slide.rest_value = 0.0
-		var open: bool = data != null and (data.bolt_held_open or (not data.is_loaded and profile.locks_open_when_empty()))
+		var open: bool = data != null and (
+			data.bolt_held_open or data.must_rack_after_reload
+			or (not data.is_loaded and profile.locks_open_when_empty())
+		)
 		slide.snap(1.0 if open else 0.0)
 		if open:
 			slide.lock(1.0)
@@ -227,6 +238,8 @@ func pick_reload_type() -> StringName:
 	# so they need only one reload clip and one card: the loaded reload.
 	var weapon: Weapon = ctrl.current_weapon
 	if weapon != null and weapon.is_reload_per_bullet:
+		if data.action_open and data.ammo_in_magazine <= 0 and not data.is_loaded:
+			return RELOAD_EMPTY
 		return RELOAD_LOADED
 	if quick and data.is_loaded:
 		return RELOAD_QUICK # an empty chamber makes it an ordinary empty reload
@@ -245,6 +258,13 @@ func get_reload_duration(reload_type: StringName) -> float:
 	return duration
 
 
+func _shell_reload_time(weapon: Weapon) -> float:
+	if weapon.shell_time > 0.0:
+		return weapon.shell_time
+	var capacity: int = weapon.get_calculated_magazine_capacity()
+	return weapon.reload_time / float(maxi(capacity, 1))
+
+
 ## Resolve action timing once for the whole timeline. A Weapon value wins, then
 ## profile timing, then the authored clip length. Reload skills/attachments are
 ## applied here so every reload variant follows the same multiplier.
@@ -260,16 +280,18 @@ func resolve_duration(action_id: StringName) -> float:
 		RELOAD_LOADED:
 			base_time = weapon.reload_time
 			if weapon.is_reload_per_bullet:
-				var capacity: int = weapon.get_calculated_magazine_capacity()
-				base_time = weapon.shell_time if weapon.shell_time > 0.0 else (weapon.reload_time / float(maxi(capacity, 1)))
+				base_time = _shell_reload_time(weapon)
 		RELOAD_EMPTY:
-			base_time = weapon.empty_reload_time
-			if base_time <= 0.0:
-				base_time = weapon.reload_time
-				var empty_clip: float = anim.get_animation_length(String(RELOAD_EMPTY)) if anim != null else 0.0
-				var loaded_clip: float = anim.get_animation_length(String(RELOAD_LOADED)) if anim != null else 0.0
-				if empty_clip > 0.0 and loaded_clip > 0.0:
-					base_time *= empty_clip / loaded_clip
+			if weapon.is_reload_per_bullet:
+				base_time = _shell_reload_time(weapon)
+			else:
+				base_time = weapon.empty_reload_time
+				if base_time <= 0.0:
+					base_time = weapon.reload_time
+					var empty_clip: float = anim.get_animation_length(String(RELOAD_EMPTY)) if anim != null else 0.0
+					var loaded_clip: float = anim.get_animation_length(String(RELOAD_LOADED)) if anim != null else 0.0
+					if empty_clip > 0.0 and loaded_clip > 0.0:
+						base_time *= empty_clip / loaded_clip
 		RELOAD_QUICK:
 			base_time = weapon.quick_reload_time
 			if base_time <= 0.0:
@@ -294,6 +316,10 @@ func resolve_duration(action_id: StringName) -> float:
 				base_time = profile.rack_release_time
 			if base_time <= 0.0:
 				base_time = (profile.rack_time if profile.rack_time > 0.0 else ctrl.rack_lockout_time) * 0.5
+		RACK_EMPTY_OPEN, RACK_EMPTY_CLOSE:
+			base_time = weapon.rack_time
+			if base_time <= 0.0:
+				base_time = profile.rack_time if profile.rack_time > 0.0 else ctrl.rack_lockout_time
 		EQUIP:
 			base_time = weapon.equip_time
 
@@ -351,7 +377,12 @@ func _commit_reload() -> void:
 	if _reload_committed:
 		return
 	_reload_committed = true
-	ctrl.execute_reload()
+	var weapon: Weapon = ctrl.current_weapon
+	var data: WeaponData = ctrl.active_weapon_data
+	var chamber_load: bool = weapon != null and weapon.is_reload_per_bullet \
+		and timeline.action == RELOAD_EMPTY and data != null \
+		and data.action_open and data.ammo_in_magazine <= 0 and not data.is_loaded
+	ctrl.execute_reload(chamber_load)
 
 
 func _on_reload_event(event_name: StringName) -> void:
@@ -377,14 +408,18 @@ func start_rack() -> void:
 
 	var rack_id: StringName = _next_rack_id()
 	_rack_hold = rack_id == RACK_HOLD
-	if rack_id == RACK_RELEASE and anim != null:
+	_rack_empty_open = rack_id == RACK_EMPTY_OPEN
+	if (rack_id == RACK_RELEASE or rack_id == RACK_EMPTY_CLOSE) and anim != null:
 		anim.set_bolt_held_open(false)
+	if rack_id == RACK_EMPTY_CLOSE:
+		data.bolt_held_open = false
 
 	var duration: float = get_rack_duration()
 	var def: ActionDef = _get_def(rack_id)
 	_slide_by_clip = def.drives_slide
 	_pending_slide = -1.0
 	_pending_lock = false
+	_rack_chamber_was_loaded = data.is_loaded and not _rack_cocking and rack_id != RACK_EMPTY_CLOSE
 	if anim != null:
 		anim.play_action(def, _clip_speed(String(rack_id), duration), _body_motion(true))
 	_apply_fov_blend(_fov_blend(true))
@@ -409,6 +444,14 @@ func _on_rack_event(event_name: StringName) -> void:
 			if _rack_chamber_spent:
 				_eject_spent_case(data)
 			ctrl.update_weapon_ui()
+		&"open":
+			data.action_open = true
+			data.bolt_held_open = true
+			slide.rest_value = 1.0
+			slide.snap(1.0)
+			slide.lock(1.0)
+			if anim != null:
+				anim.set_bolt_held_open(true)
 		&"release":
 			if _rack_cocking:
 				pass # the sear catches the bolt: it stays open
@@ -420,6 +463,16 @@ func _on_rack_event(event_name: StringName) -> void:
 			else:
 				_slide_lock(1.0) # nothing to chamber: slide stays open (bolt-catch guns)
 		&"closed":
+			if _rack_empty_open:
+				data.action_open = true
+				data.bolt_held_open = true
+				slide.rest_value = 1.0
+				slide.snap(1.0)
+				slide.lock(1.0)
+				if anim != null:
+					anim.set_bolt_held_open(true)
+				ctrl.update_weapon_ui()
+				return
 			if _rack_cocking:
 				data.bolt_open = true
 				slide.rest_value = 1.0
@@ -434,9 +487,13 @@ func _on_rack_event(event_name: StringName) -> void:
 				ctrl.update_weapon_ui()
 				return
 			data.bolt_held_open = false
+			data.action_open = false
+			data.must_rack_after_reload = false
+			data.chamber_spent = false
 			if anim != null:
 				anim.set_bolt_held_open(false)
-			ctrl._feed_chamber()
+			if not data.is_loaded:
+				ctrl._feed_chamber()
 			ctrl.update_weapon_ui()
 			if not _rack_chamber_was_loaded and data.is_loaded:
 				ctrl.send_state_event("onIdle")
@@ -502,6 +559,10 @@ func can_rack() -> bool:
 	var data: WeaponData = ctrl.active_weapon_data
 	if ctrl.current_weapon == null or data == null:
 		return false
+	if ctrl.current_weapon.is_reload_per_bullet and (data.action_open or data.must_rack_after_reload):
+		return true
+	if ctrl.current_weapon.is_reload_per_bullet and data.ammo_in_magazine <= 0:
+		return true
 	if ctrl.current_weapon.is_open_bolt:
 		# Racking cocks the bolt open. Only useful (and allowed) while it is closed.
 		return profile.cocks_open_bolt() and not data.bolt_open
@@ -514,13 +575,16 @@ func can_rack() -> bool:
 	return data.ammo_in_magazine > 0 # chamber empty: feed one
 
 
-## Which rack the next press starts: a normal rack, or for opted-in weapons the pull-and-hold
-## (not held yet) or release (already held) phase.
+## Resolve the next rack clip from the current action and ammunition state.
 func _next_rack_id() -> StringName:
 	var weapon: Weapon = ctrl.current_weapon
 	var data: WeaponData = ctrl.active_weapon_data
 	if weapon == null or data == null or weapon.is_open_bolt:
 		return RACK
+	if weapon.is_reload_per_bullet and (data.action_open or data.must_rack_after_reload):
+		return RACK_EMPTY_CLOSE
+	if weapon.is_reload_per_bullet and data.ammo_in_magazine <= 0:
+		return RACK_EMPTY_OPEN
 	if profile.rack_holds_bolt_open:
 		return RACK_RELEASE if data.bolt_held_open else RACK_HOLD
 	return RACK
@@ -532,7 +596,8 @@ func get_rack_duration() -> float:
 
 
 func _is_rack(action: StringName) -> bool:
-	return action == RACK or action == RACK_HOLD or action == RACK_RELEASE
+	return action == RACK or action == RACK_HOLD or action == RACK_RELEASE \
+		or action == RACK_EMPTY_OPEN or action == RACK_EMPTY_CLOSE
 
 
 ## Moves the code-driven slide. When the action's clip animates the slide itself, the code only sets the
@@ -758,7 +823,7 @@ func _on_event(action: StringName, event_name: StringName, source: ActionEvent) 
 	_play_event_sound(action, event_name)
 	_apply_parts(source)
 	match action:
-		RACK, RACK_HOLD, RACK_RELEASE:
+		RACK, RACK_HOLD, RACK_RELEASE, RACK_EMPTY_OPEN, RACK_EMPTY_CLOSE:
 			_on_rack_event(event_name)
 		RELOAD_EMPTY, RELOAD_LOADED, RELOAD_QUICK:
 			_on_reload_event(event_name)
@@ -778,11 +843,12 @@ func _finish_now_silently() -> void:
 
 func _on_finished(action: StringName) -> void:
 	match action:
-		RACK, RACK_HOLD, RACK_RELEASE:
+		RACK, RACK_HOLD, RACK_RELEASE, RACK_EMPTY_OPEN, RACK_EMPTY_CLOSE:
 			_flush_pending_slide(true)
 			_end_clip()
 			_restore_parts()
 			EventBus.on_weapon_racked.emit(ctrl.current_weapon)
+			_rack_empty_open = false
 			if _reload_after_rack:
 				_reload_after_rack = false
 				if ctrl.can_reload():
@@ -820,6 +886,8 @@ func _get_def(id: StringName) -> ActionDef:
 			return def
 	if id == RELOAD_QUICK:
 		return _quick_def_from_empty()
+	if anim != null:
+		return anim.make_default_action_def(id)
 	return ActionDef.make_default(id)
 
 

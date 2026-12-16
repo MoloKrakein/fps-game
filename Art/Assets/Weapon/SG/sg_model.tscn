@@ -1,10 +1,13 @@
 [gd_scene format=3 uid="uid://6baebp0xgdtr"]
 
-[ext_resource type="PackedScene" uid="uid://dc3b7bhx8bisy" path="res://Art/3D/Weapons_Model/mossberg_590_mariner.glb" id="1_hvho0"]
+[ext_resource type="PackedScene" uid="uid://chr0ignj2dof7" path="res://Art/3D/Blender/Weapon/Mossberg/SG.glb" id="1_hvho0"]
 [ext_resource type="Script" uid="uid://5t8m65hpuu7i" path="res://_Assets/Weapon/Scripts/Model/Scripts/weapon_model.gd" id="1_yd8w8"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="3_1la4x"]
 [ext_resource type="Script" uid="uid://bnk6xtqvb0hqq" path="res://_Assets/Weapon/VFX/muzzle_flash.gd" id="4_muzzle"]
 [ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="5_smoke"]
+[ext_resource type="PackedScene" path="res://_Assets/Weapon/Rig/weapon_animation_rig.tscn" id="6_anim_rig"]
+[ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="7_clip_map"]
+[ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="8_6j2hr"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_o08ba"]
 size = Vector3(1, 1, 7.586853)
@@ -12,11 +15,40 @@ size = Vector3(1, 1, 7.586853)
 [sub_resource type="BoxMesh" id="BoxMesh_vx3u4"]
 size = Vector3(1, 3.5779724, 1)
 
-[node name="PistolModel" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("muzzle_socket", "ejection_socket")]
+[sub_resource type="Resource" id="WeaponClipMap_SG"]
+script = ExtResource("7_clip_map")
+idle = "Idle"
+reload_loaded = "Partial_reload"
+reload_empty = "Reload_Empty"
+rack_empty_open = "Rack_Empty_open"
+rack_empty_close = "Rack_Empty_close"
+held_open_pose = "Rack_Empty_open"
+rack = "Rack"
+slide_open = "Idle"
+slide_closed = "Idle"
+slide_bones = null
+body_bones = null
+
+[node name="SG" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("muzzle_socket", "ejection_socket")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06966585, -0.2901265)
 script = ExtResource("1_yd8w8")
 muzzle_socket = NodePath("Muzzle")
 ejection_socket = NodePath("EjectionPort")
+
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "gas_particles")]
+transform = Transform3D(0.19091737, 0, 0, 0, 0.19091737, 0, 0, 0, 0.19091737, -0.00083613396, 0.09600076, -0.743954)
+script = ExtResource("4_muzzle")
+flash_particles = NodePath("MuzzleFlash")
+gas_particles = NodePath("SmokeEffect/GPUParticles3D")
+
+[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("5_smoke")]
+transform = Transform3D(0.9999999, 0, 0, 0, 0.9999999, 0, 0, 0, 0.9999999, 0.1847684, 0.036824703, 0.50490737)
+
+[node name="MuzzleFlash" parent="Muzzle" unique_id=1167202502 instance=ExtResource("8_6j2hr")]
+transform = Transform3D(0.9999883, -0.0012947343, 0.0046413057, 0.0013375988, 0.9999563, -0.009242189, -0.004629134, 0.00924829, 0.9999465, 8.940697e-08, 0.2250781, 9.778887e-09)
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=1531369265]
+visible = false
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=598771468]
 transform = Transform3D(0.342, 0, 0, 0, 0.342, 0, 0, 0, 0.342, 0, 0, -0.41899383)
@@ -31,17 +63,20 @@ layers = 2
 mesh = SubResource("BoxMesh_vx3u4")
 
 [node name="Sketchfab_Scene" parent="." unique_id=1350294564 instance=ExtResource("1_hvho0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0017185211)
+transform = Transform3D(-1.7484556e-08, 0, 0.4, 0, 0.4, 0, -0.4, 0, -1.7484556e-08, 0, 0, 0.28803307)
 
-[node name="GUI" parent="Sketchfab_Scene" unique_id=1724784573 instance=ExtResource("3_1la4x")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3398397, 0.13840574, 0)
-
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("gas_particles")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16608262, -1.2153258)
-script = ExtResource("4_muzzle")
-gas_particles = NodePath("SmokeEffect/GPUParticles3D")
-
-[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("5_smoke")]
+[node name="WeaponAnimation" parent="." unique_id=1094216829 instance=ExtResource("6_anim_rig")]
+clip_map = SubResource("WeaponClipMap_SG")
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=458913044]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06623885, 0.14830841, 0.07614788)
+transform = Transform3D(1, -5.8330386e-21, -1.0658141e-14, -5.0821977e-21, 1, 2.9619977e-28, 1.0658141e-14, 5.5116976e-28, 1, 0.040056586, 0.106313646, 0.3166209)
+
+[node name="Body" type="BoneAttachment3D" parent="." unique_id=925329118]
+transform = Transform3D(-2.3875985e-15, -6.6762063e-09, 0.15273389, -0.15273389, 5.4621896e-08, -1.0349651e-21, -5.4621896e-08, -0.15273389, -6.6762063e-09, -7.1357587e-09, 0.047701668, 0.1247859)
+bone_name = "body"
+bone_idx = 0
+
+[node name="GUI" parent="Body" unique_id=1724784573 instance=ExtResource("3_1la4x")]
+transform = Transform3D(-2.1855698e-08, 0, 0.50000006, -1.4210855e-14, 0.50000006, 0, -0.50000006, -1.4210855e-14, -2.1855698e-08, -0.3061096, 0.06920266, -2.1030223)
+
+[editable path="Sketchfab_Scene"]

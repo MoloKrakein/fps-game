@@ -7,7 +7,7 @@ class_name ActionDef extends Resource
 ## writes the clip and the fades into the single ActionLayer right before an action plays.
 ##
 ## Action ids used by the code: &"rack", &"rack_hold", &"rack_release", &"empty_reload", &"loaded_reload",
-## &"quick_reload", &"equip". The rack_hold / rack_release cards are for any weapon with rack_holds_bolt_open enabled.
+## &"quick_reload", &"rack_empty_open", &"rack_empty_close", &"equip".
 ## A weapon with no &"quick_reload" card reuses its &"empty_reload" card for the quick reload.
 ## An action with no ActionDef uses make_default(), so weapons can be migrated one at a time.
 
@@ -55,6 +55,16 @@ const _DEFAULTS: Dictionary = {
 	},
 	&"rack_release": {
 		"role": ClipResolver.ROLE_RACK_RELEASE, "fade_in": 0.0, "fade_out": 0.08,
+		"drives_slide": true,
+		"events": {&"release": 0.0, &"closed": 1.0},
+	},
+	&"rack_empty_open": {
+		"role": ClipResolver.ROLE_RACK_EMPTY_OPEN, "fade_in": 0.0, "fade_out": 0.0,
+		"drives_slide": true,
+		"events": {&"pull": 0.0, &"peak": 0.8, &"open": 1.0},
+	},
+	&"rack_empty_close": {
+		"role": ClipResolver.ROLE_RACK_EMPTY_CLOSE, "fade_in": 0.0, "fade_out": 0.0,
 		"drives_slide": true,
 		"events": {&"release": 0.0, &"closed": 1.0},
 	},

@@ -18,6 +18,8 @@ const ROLE_RACK: StringName = &"rack"
 ## Two-step rack actions. Optional: without their own clip they use the rack clip.
 const ROLE_RACK_HOLD: StringName = &"rack_hold"        # pull the handle back to the locked position
 const ROLE_RACK_RELEASE: StringName = &"rack_release"  # let the handle go forward (the slap)
+const ROLE_RACK_EMPTY_OPEN: StringName = &"rack_empty_open"
+const ROLE_RACK_EMPTY_CLOSE: StringName = &"rack_empty_close"
 ## Authored held-open charging-handle pose.
 const ROLE_HELD_OPEN: StringName = &"held_open_pose"
 const ROLE_EQUIP: StringName = &"equip"
@@ -33,13 +35,18 @@ const ALL_ROLES: Array[StringName] = [
 ]
 
 ## Roles a weapon may provide but does not have to. Some roles fall back through ROLE_FALLBACKS.
-const OPTIONAL_ROLES: Array[StringName] = [ROLE_RELOAD_QUICK, ROLE_RACK_HOLD, ROLE_RACK_RELEASE, ROLE_HELD_OPEN]
+const OPTIONAL_ROLES: Array[StringName] = [
+	ROLE_RELOAD_QUICK, ROLE_RACK_HOLD, ROLE_RACK_RELEASE,
+	ROLE_RACK_EMPTY_OPEN, ROLE_RACK_EMPTY_CLOSE, ROLE_HELD_OPEN
+]
 
 ## role -> role to use when the weapon has no clip for it
 const ROLE_FALLBACKS: Dictionary = {
 	&"reload_quick": &"reload_empty",
 	&"rack_hold": &"rack",
 	&"rack_release": &"rack",
+	&"rack_empty_open": &"rack",
+	&"rack_empty_close": &"rack",
 }
 
 ## Roles the code-driven slide cannot work without.
@@ -75,6 +82,14 @@ const RULES: Dictionary = {
 		"tokens": ["rackrelease", "releaserack", "chargerelease", "chargingrelease", "chargingclosing", "chargingclose", "handlerelease", "handleslap", "slapforward", "slap"],
 		"banned": [],
 	},
+	&"rack_empty_open": {
+		"tokens": ["rackemptyopen", "emptyrackopen", "pumpemptyopen"],
+		"banned": [],
+	},
+	&"rack_empty_close": {
+		"tokens": ["rackemptyclose", "emptyrackclose", "pumpemptyclose"],
+		"banned": [],
+	},
 	&"held_open_pose": {
 		"tokens": ["chargingholdopen", "heldopenpose", "boltlockedopen", "boltopenhold", "rackholdpose"],
 		"banned": [],
@@ -94,7 +109,7 @@ const RULES: Dictionary = {
 }
 
 ## Bone name tokens that identify the slide / bolt bone(s).
-const SLIDE_BONE_TOKENS: Array[String] = ["slider", "slide", "bolt", "carrier", "forend", "pump", "charging", "charge", "cocking"]
+const SLIDE_BONE_TOKENS: Array[String] = ["slider", "slide", "bolt", "carrier", "forend", "foregrip", "pump", "charging", "charge", "cocking"]
 
 ## Bone name tokens that identify the weapon body / root bone(s), the ones that carry the whole
 ## weapon when a clip moves it. Used to pin the body while reloading in aim down sights.
