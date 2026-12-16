@@ -110,11 +110,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.22268897, 0.18301556, -0.1
 [node name="EjectionPort" type="Node3D" parent="." unique_id=462009279]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.042126745, -0.3705003, -0.709033)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=528181029 node_paths=PackedStringArray("particles", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=528181029 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.38372204, -1.7819787)
 script = ExtResource("2_s6qqo")
-particles = NodePath("GPUParticles3D")
+flash_particles = NodePath("GPUParticles3D")
 light = NodePath("OmniLight3D")
+gas_particles = NodePath("Smoke")
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="Muzzle" unique_id=841261694]
 emitting = false

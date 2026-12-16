@@ -3,6 +3,8 @@
 [ext_resource type="PackedScene" uid="uid://dc3b7bhx8bisy" path="res://Art/3D/Weapons_Model/mossberg_590_mariner.glb" id="1_hvho0"]
 [ext_resource type="Script" uid="uid://5t8m65hpuu7i" path="res://_Assets/Weapon/Scripts/Model/Scripts/weapon_model.gd" id="1_yd8w8"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="3_1la4x"]
+[ext_resource type="Script" uid="uid://bnk6xtqvb0hqq" path="res://_Assets/Weapon/VFX/muzzle_flash.gd" id="4_muzzle"]
+[ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="5_smoke"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_o08ba"]
 size = Vector3(1, 1, 7.586853)
@@ -34,8 +36,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0017185211)
 [node name="GUI" parent="Sketchfab_Scene" unique_id=1724784573 instance=ExtResource("3_1la4x")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3398397, 0.13840574, 0)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137]
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16608262, -1.2153258)
+script = ExtResource("4_muzzle")
+gas_particles = NodePath("SmokeEffect/GPUParticles3D")
+
+[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("5_smoke")]
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=458913044]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06623885, 0.14830841, 0.07614788)

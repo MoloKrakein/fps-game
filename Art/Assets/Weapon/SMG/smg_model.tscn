@@ -101,11 +101,12 @@ bone_idx = 0
 [node name="Muzzle_Slot" type="Marker3D" parent="Btr_m10/Armature/Skeleton3D/Muzzle" unique_id=1527877394]
 transform = Transform3D(6.0666184e-07, 0, -3.27528, 8.801256e-07, -3.2752802, -5.684342e-14, -3.275281, -8.8012536e-07, -6.0666184e-07, -0.00076556206, -0.007899404, -9.795167e-08)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=227635064 node_paths=PackedStringArray("flash_particles", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=227635064 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
 transform = Transform3D(0.9999417, 0.009721402, 0.0046989457, -0.009678353, 0.9999118, -0.009100334, -0.0047869855, 0.009054332, 0.99994755, -0.062213432, 0.6318785, -2.9197752)
 script = ExtResource("1_mf45t")
 flash_particles = NodePath("../Btr_m10/Armature/Skeleton3D/UnderBarrel/MuzzleFlash")
 light = NodePath("OmniLight3D")
+gas_particles = NodePath("SmokeEffect/GPUParticles3D")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=1057061963]
 

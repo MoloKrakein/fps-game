@@ -628,14 +628,7 @@ func _bind_model_nodes(model: WeaponModel) -> void:
 	_weapon_smear = null
 	if muzzle != null:
 		shoot_position = muzzle
-		# var found: Array[Node] = model.find_children("*", "MuzzleFlash", true, false)
-		# In _bind_model_nodes, replace the find_children("*", "MuzzleFlash", ...) and configure lines with a call to _refresh_muzzle_effects(), but keep the muzzle lookup if you rely on it.
-		var found: Array[Node] = model.find_children("*", "MuzzleFlash", true, false)
 		_refresh_muzzle_effects()
-		_muzzle_flash = (found[0] as MuzzleFlash) if not found.is_empty() else null
-		print("Muzzle flash found: ", _muzzle_flash != null)
-		if _muzzle_flash:
-			_muzzle_flash.configure(current_weapon)
 
 	var smear_nodes: Array[Node] = model.find_children("*", "MotionSmear", true, false)
 	if not smear_nodes.is_empty():

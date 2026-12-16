@@ -30,45 +30,28 @@ ammo_display = NodePath("G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition")
 [node name="G3" parent="." unique_id=1213099812 instance=ExtResource("2_dk45d")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.0097254515, -0.265995, -0.6683363)
 
-[node name="Skeleton3D" parent="G3/Armature" parent_id_path=PackedInt32Array(1213099812, 1145894880) index="0" unique_id=1416282696]
+[node name="Skeleton3D" parent="G3/Armature" parent_id_path=PackedInt32Array(1213099812, 329203819) index="0" unique_id=2084858652]
 bones/0/position = Vector3(0.030298505, -2.2874733e-09, -6.4536457e-16)
 bones/0/rotation = Quaternion(8.146034e-08, 0, -6.426088e-38, 1)
-bones/0/skin_scale = Vector3(1, 1, 1)
 bones/1/position = Vector3(-0.11149975, -2.5044408, -2.0444568e-07)
-bones/1/skin_scale = Vector3(1, 1, 1)
-bones/2/skin_scale = Vector3(1, 1, 1)
 bones/3/position = Vector3(-0.30759767, -1.2023702, -1.2897047e-07)
-bones/3/skin_scale = Vector3(1, 1, 1)
 bones/4/rotation = Quaternion(-0.3313934, 0.34295425, -0.6320771, 0.6107695)
-bones/4/skin_scale = Vector3(1, 1, 1)
-bones/5/skin_scale = Vector3(1, 1, 1)
 bones/6/position = Vector3(0.24234271, -0.707065, -1.5540968e-07)
-bones/6/skin_scale = Vector3(1, 1, 1)
-bones/7/skin_scale = Vector3(1, 1, 1)
-bones/8/skin_scale = Vector3(1, 1, 1)
-bones/9/skin_scale = Vector3(1, 1, 1)
-bones/10/skin_scale = Vector3(1, 1, 1)
 bones/11/rotation = Quaternion(0.47758847, 0.52145094, -0.477587, 0.5214489)
-bones/11/skin_scale = Vector3(1, 1, 1)
-bones/12/skin_scale = Vector3(1, 1, 1)
 bones/13/rotation = Quaternion(0.7025368, -0.080266304, -0.7025359, -0.0802664)
-bones/13/skin_scale = Vector3(1, 1, 1)
-bones/14/skin_scale = Vector3(1, 1, 1)
 bones/15/position = Vector3(2.1669526, -22.049765, 10.56711)
 bones/15/rotation = Quaternion(0.7068629, 0.7068628, 0.018572792, 0.018572675)
-bones/15/skin_scale = Vector3(1, 1, 1)
 
-[node name="MuzzleFlash" parent="G3/Armature/Skeleton3D/body" parent_id_path=PackedInt32Array(1213099812, 1785238871) index="0" unique_id=1167202502 instance=ExtResource("6_25e73")]
+[node name="MuzzleFlash" parent="G3/Armature/Skeleton3D/body" parent_id_path=PackedInt32Array(1213099812, 349584748) index="0" unique_id=1167202502 instance=ExtResource("6_25e73")]
 transform = Transform3D(-6e-45, -1, 1.2852176e-37, 1.1920929e-07, -1.2852176e-37, -1, 1, 1.1e-44, 1.1920929e-07, -0.03685546, 4.015403, 0.00972501)
-amount = 9
 
-[node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" parent_id_path=PackedInt32Array(1213099812, 1785238871) index="1" unique_id=692444622]
+[node name="scope_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" parent_id_path=PackedInt32Array(1213099812, 349584748) index="1" unique_id=692444622]
 transform = Transform3D(0, -1, 0, -4.371139e-08, 0, -1, 1, 0, -4.371139e-08, -0.47392315, -1.8670506, -3.8335934e-08)
 
-[node name="Underbarrel_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" parent_id_path=PackedInt32Array(1213099812, 1785238871) index="2" unique_id=378526244]
+[node name="Underbarrel_socket" type="Marker3D" parent="G3/Armature/Skeleton3D/body" parent_id_path=PackedInt32Array(1213099812, 349584748) index="2" unique_id=378526244]
 transform = Transform3D(0, -1, 0, -4.3711395e-08, 0, -1, 1, 0, -4.3711395e-08, 0.12739497, 1.6082854, -4.5262277e-07)
 
-[node name="AmmoCounterPosition" type="Node3D" parent="G3/Armature/Skeleton3D/Dummy" parent_id_path=PackedInt32Array(1213099812, 714646829) index="0" unique_id=1955325914]
+[node name="AmmoCounterPosition" type="Node3D" parent="G3/Armature/Skeleton3D/Dummy" parent_id_path=PackedInt32Array(1213099812, 2033809070) index="0" unique_id=1955325914]
 transform = Transform3D(-0.99999994, 2.490705e-07, 2.520103e-07, -2.521748e-07, -0.99862015, -0.052513443, 2.553306e-07, -0.052513473, 0.99862015, 1.1411362, -0.146456, 0.52101326)
 
 [node name="GUI" parent="G3/Armature/Skeleton3D/Dummy/AmmoCounterPosition" unique_id=30055458 instance=ExtResource("4_25e73")]
@@ -84,11 +67,12 @@ transform = Transform3D(-1, 2.4907052e-07, 2.5201032e-07, -2.521748e-07, -0.9986
 [node name="GUI" parent="G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_25e73")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18747401, -5.513848)
 script = ExtResource("3_31vj4")
 flash_particles = NodePath("../G3/Armature/Skeleton3D/body/MuzzleFlash")
 light = NodePath("OmniLight3D")
+gas_particles = NodePath("SmokeEffect/GPUParticles3D")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
 

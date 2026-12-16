@@ -163,11 +163,12 @@ size = Vector2(4, 4)
 [node name="blockbench_export" parent="." unique_id=50322618 instance=ExtResource("1_7iyfv")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.23819162, 0)
 
-[node name="MuzzleFlash" type="Node3D" parent="." unique_id=1462897762 node_paths=PackedStringArray("flash_particles")]
+[node name="MuzzleFlash" type="Node3D" parent="." unique_id=1462897762 node_paths=PackedStringArray("flash_particles", "gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.040414125, -0.44747302)
 script = ExtResource("2_oncql")
 enabled = false
 flash_particles = NodePath("Flash")
+gas_particles = NodePath("Smoke")
 metadata/_custom_type_script = "uid://bnk6xtqvb0hqq"
 
 [node name="Flash" type="GPUParticles3D" parent="MuzzleFlash" unique_id=568049901]
