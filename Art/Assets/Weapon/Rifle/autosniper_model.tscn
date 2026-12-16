@@ -120,10 +120,10 @@ transform = Transform3D(-3.4969112e-08, 0, 0.8, 0, 0.8, 0, -0.8, 0, -3.4969112e-
 [node name="scope_socket" type="Marker3D" parent="blockbench_export" unique_id=692444622]
 transform = Transform3D(-5.4639234e-08, 0, -1.25, 0, 1.25, 0, 1.25, 0, -5.4639234e-08, -0.01686642, 0.20745999, 8.00055e-09)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003387332, -0.35141167)
 script = ExtResource("5_tbkl3")
-particles = NodePath("GPUParticles3D")
+flash_particles = NodePath("GPUParticles3D")
 light = NodePath("OmniLight3D")
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="Muzzle" unique_id=25292793]

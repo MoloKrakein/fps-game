@@ -84,11 +84,10 @@ transform = Transform3D(-1, 2.4907052e-07, 2.5201032e-07, -2.521748e-07, -0.9986
 [node name="GUI" parent="G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_25e73")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0.10883766)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "muzzle_gas", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18747401, -5.513848)
 script = ExtResource("3_31vj4")
-particles = NodePath("../G3/Armature/Skeleton3D/body/MuzzleFlash")
-muzzle_gas = NodePath("SmokeEffect/Blast")
+flash_particles = NodePath("../G3/Armature/Skeleton3D/body/MuzzleFlash")
 light = NodePath("OmniLight3D")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]

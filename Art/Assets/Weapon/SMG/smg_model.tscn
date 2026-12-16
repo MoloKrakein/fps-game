@@ -75,8 +75,7 @@ ammo_display = NodePath("Btr_m10/Armature/Skeleton3D/UnderBarrel/AmmoCounterPosi
 [node name="Btr_m10" parent="." unique_id=1248920148 instance=ExtResource("2_bedmg")]
 transform = Transform3D(-3.8903135e-08, 0, 0.89, 0, 0.89, 0, -0.89, 0, -3.8903135e-08, 0, -0.90004766, -1.1813678)
 
-[node name="UnderBarrel" type="BoneAttachment3D" parent="Btr_m10/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1248920148, 845541214) index="0" unique_id=501094456]
-transform = Transform3D(0, 0.99999994, 2.6871768e-07, -1, 0, -4.3711417e-08, -4.371143e-08, -2.6871763e-07, 1, -0.87426895, -1.6634545, -1.0603413e-07)
+[node name="UnderBarrel" type="BoneAttachment3D" parent="Btr_m10/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1248920148, 1454576548) index="0" unique_id=501094456]
 bone_name = "bdy"
 bone_idx = 0
 
@@ -91,26 +90,24 @@ transform = Transform3D(-4.371146e-08, 2.6871774e-07, -1, -2.6871757e-07, 0.9999
 
 [node name="GUI" parent="Btr_m10/Armature/Skeleton3D/UnderBarrel/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("5_mtaa1")]
 
-[node name="Muzzle" type="BoneAttachment3D" parent="Btr_m10/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1248920148, 845541214) index="2" unique_id=405865687]
-transform = Transform3D(0, 0.99999994, 2.6871768e-07, -1, 0, -4.3711417e-08, -4.371143e-08, -2.6871763e-07, 1, -0.87426895, -1.6634545, -1.0603413e-07)
+[node name="MuzzleFlash" parent="Btr_m10/Armature/Skeleton3D/UnderBarrel" unique_id=1167202502 instance=ExtResource("7_y71i0")]
+transform = Transform3D(1, 4.2351647e-21, 0, 0, 0.99999964, 2.842171e-14, 0, -1.4210855e-13, 1, -3.5936582, -0.86844003, -2.333653e-07)
+amount = 4
+
+[node name="Muzzle" type="BoneAttachment3D" parent="Btr_m10/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1248920148, 1454576548) index="2" unique_id=405865687]
 bone_name = "bdy"
 bone_idx = 0
 
 [node name="Muzzle_Slot" type="Marker3D" parent="Btr_m10/Armature/Skeleton3D/Muzzle" unique_id=1527877394]
 transform = Transform3D(6.0666184e-07, 0, -3.27528, 8.801256e-07, -3.2752802, -5.684342e-14, -3.275281, -8.8012536e-07, -6.0666184e-07, -0.00076556206, -0.007899404, -9.795167e-08)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=227635064 node_paths=PackedStringArray("particles", "muzzle_gas", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=227635064 node_paths=PackedStringArray("flash_particles", "light")]
 transform = Transform3D(0.9999417, 0.009721402, 0.0046989457, -0.009678353, 0.9999118, -0.009100334, -0.0047869855, 0.009054332, 0.99994755, -0.062213432, 0.6318785, -2.9197752)
 script = ExtResource("1_mf45t")
-flash_chance = 0.8
-particles = NodePath("MuzzleFlash2")
-muzzle_gas = NodePath("SmokeEffect/Blast")
+flash_particles = NodePath("../Btr_m10/Armature/Skeleton3D/UnderBarrel/MuzzleFlash")
 light = NodePath("OmniLight3D")
-flash_strength = 1.0
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=1057061963]
-
-[node name="MuzzleFlash2" parent="Muzzle" unique_id=1167202502 instance=ExtResource("7_y71i0")]
 
 [node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("8_afpo4")]
 
@@ -132,6 +129,7 @@ parameters/ActionSpeed/scale = 1.0
 parameters/ActionLayer/active = false
 parameters/ActionLayer/internal_active = false
 parameters/ActionLayer/request = 0
+parameters/ActionLayer/observer = null
 
 [node name="SupportHand" type="Marker3D" parent="." unique_id=208269160]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.030979095, -1.7937399)

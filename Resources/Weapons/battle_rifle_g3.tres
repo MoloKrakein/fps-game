@@ -68,6 +68,7 @@ ads_time_override = 0.415
 aim_ADS_position = Vector3(0, -0.15, -0.36)
 canted_sight_position = Vector3(-0.075, -0.168, -0.305)
 canted_sight_rotation = Vector3(0, 0, 0.465)
+muzzle_flash_spikes = 3
 weapon_model = ExtResource("8_2jasb")
 projectile_scene = ExtResource("5_2a4uf")
 bullet_case_scene = ExtResource("3_ipgqt")
