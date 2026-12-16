@@ -11,12 +11,20 @@ point_count = 2
 [sub_resource type="CurveTexture" id="CurveTexture_uuecv"]
 curve = SubResource("Curve_7b1v7")
 
+[sub_resource type="Curve" id="Curve_p76ii"]
+_data = [Vector2(0.0069930106, 0), 0.0, 0.0, 0, 0, Vector2(0.16783217, 0.9444445), 0.0, 0.0, 0, 0, Vector2(0.37062937, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_p76ii"]
+curve = SubResource("Curve_p76ii")
+
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_3cyyj"]
 angle_min = -179.99998
 angle_max = 180.00002
 gravity = Vector3(0, 0, 0)
 scale_min = 0.39999998
 scale_max = 0.9
+scale_curve = SubResource("CurveTexture_p76ii")
 color = Color(1, 1, 1, 0.5529412)
 alpha_curve = SubResource("CurveTexture_uuecv")
 

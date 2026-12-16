@@ -489,12 +489,13 @@ func _register_shot() -> void:
 func _apply_recoil() -> void:
 	if camera != null:
 		var recoil_scale: float = current_weapon.get_calculated_recoil_multiplier() * recoil_multiplier
+		var aim_recoil_multiplier: float = (
+			current_weapon.get_aim_recoil_multiplier() if is_aiming else 1.0
+		)
+		recoil_scale *= aim_recoil_multiplier
 		var pitch: float = current_weapon.get_calculated_recoil() * randf_range(0.9, 1.1)
 		var yaw: float = current_weapon.recoil_cam_yaw * recoil_scale
-		if is_aiming:
-			pitch *= 0.7
-			yaw *= 0.7
-		pitch *= recoil_multiplier
+		pitch *= recoil_multiplier * aim_recoil_multiplier
 		camera.add_weapon_recoil(pitch, yaw, current_weapon.recoil_cam_roll * recoil_scale)
 		camera.add_fov_punch(current_weapon.recoil_fov_punch * recoil_scale)
 	animator.add_recoil()

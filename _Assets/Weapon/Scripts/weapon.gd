@@ -107,7 +107,7 @@ enum WeaponAmmoType {
 @export var vertical_lag_multiplier: float = 1.0
 @export_range(0, 100) var aim_accuracy_modifier: float = 50.0 # ADS accuracy improvement; 100 halves spread
 @export var aim_sway: float = 0.5
-@export var aim_recoil_reduction: float = 0.5
+@export_range(0.0, 1.0, 0.01) var aim_recoil_reduction: float = 0.3
 @export_group("Aim Visuals")
 @export var aim_sway_amount: float = 0.5
 @export var aim_tilt_amount: float = 0.5
@@ -293,6 +293,9 @@ func get_calculated_recoil_multiplier() -> float:
 
 func get_calculated_recoil() -> float:
 	return maxf(recoil_cam_pitch, 0.0) * get_calculated_recoil_multiplier()
+
+func get_aim_recoil_multiplier() -> float:
+	return 1.0 - clampf(aim_recoil_reduction, 0.0, 1.0)
 
 func get_action_time_multiplier() -> float:
 	var multiplier: float = 1.0
