@@ -9,5 +9,4 @@ rack_time = 1.03
 rack_holds_bolt_open = true
 rack_hold_time = 1.017
 rack_release_time = 0.5
-slide_moves_when_firing = true
 metadata/_custom_type_script = "uid://45ljaim4pd2t"

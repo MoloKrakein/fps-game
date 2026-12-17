@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="5_mtaa1"]
 [ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="7_y71i0"]
 [ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="8_afpo4"]
+[ext_resource type="PackedScene" uid="uid://b8j77gil8vg70" path="res://Art/Assets/Weapon/VFX/ejection_gas.tscn" id="9_afpo4"]
 [ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="10_qgqgv"]
 
 [sub_resource type="Resource" id="Resource_mcvyo"]
@@ -101,16 +102,20 @@ bone_idx = 0
 [node name="Muzzle_Slot" type="Marker3D" parent="Btr_m10/Armature/Skeleton3D/Muzzle" unique_id=1527877394]
 transform = Transform3D(6.0666184e-07, 0, -3.27528, 8.801256e-07, -3.2752802, -5.684342e-14, -3.275281, -8.8012536e-07, -6.0666184e-07, -0.00076556206, -0.007899404, -9.795167e-08)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=227635064 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=227635064 node_paths=PackedStringArray("flash_particles", "light", "gas_particles", "ejection_gas_particles")]
 transform = Transform3D(0.9999417, 0.009721402, 0.0046989457, -0.009678353, 0.9999118, -0.009100334, -0.0047869855, 0.009054332, 0.99994755, -0.062213432, 0.6318785, -2.9197752)
 script = ExtResource("1_mf45t")
 flash_particles = NodePath("../Btr_m10/Armature/Skeleton3D/UnderBarrel/MuzzleFlash")
 light = NodePath("OmniLight3D")
 gas_particles = NodePath("SmokeEffect/GPUParticles3D")
+ejection_gas_particles = NodePath("EjectionGas/EjectionGas")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=1057061963]
 
 [node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("8_afpo4")]
+
+[node name="EjectionGas" parent="Muzzle" unique_id=1381707431 instance=ExtResource("9_afpo4")]
+transform = Transform3D(1.0000001, -2.6557245e-10, -9.313226e-10, -1.0186341e-10, 1.0000002, -9.313226e-10, 0, 9.313226e-10, 1.0000001, -0.01319135, 0.024950683, 2.7555182)
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=553518216]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2738106, 0.800875, 0)
@@ -140,3 +145,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47601122, 0.098496675)
 
 [editable path="Btr_m10"]
 [editable path="Muzzle/SmokeEffect"]
+[editable path="Muzzle/EjectionGas"]

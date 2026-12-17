@@ -1,40 +1,89 @@
 [gd_scene format=3 uid="uid://b8j77gil8vg70"]
 
-[ext_resource type="Texture2D" uid="uid://c1amatg6j1arj" path="res://_Assets/VFX/Textures/gas_puff_sheet.png" id="1_u3tey"]
+[ext_resource type="Texture2D" uid="uid://c3nyc14n3vrhy" path="res://Art/2D/VFX/brackeys_vfx_bundle/flipbooks/explosion_smoke_01_8x8.tga" id="1_t4hg6"]
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bwwb7"]
-spread = 0.0
-direction = Vector3(1, 0, 0)
-initial_velocity_min = 0.5
-initial_velocity_max = 1.0
-gravity = Vector3(0, 1, 0)
-turbulence_enabled = true
+[sub_resource type="Curve" id="Curve_u3tey"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.108391605, 0.2777778), 0.0, 0.0, 0, 0, Vector2(0.31118882, 1), 0.0, 0.0, 0, 0, Vector2(0.70979017, 0.23148149), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 5
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gas"]
+[sub_resource type="CurveTexture" id="CurveTexture_tdxsd"]
+curve = SubResource("Curve_u3tey")
+
+[sub_resource type="Curve" id="Curve_0wcgo"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_p7son"]
+curve = SubResource("Curve_0wcgo")
+
+[sub_resource type="Curve" id="Curve_t4hg6"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.46153846, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_2mjqt"]
+curve = SubResource("Curve_t4hg6")
+
+[sub_resource type="Curve" id="Curve_nx3sx"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.10139861, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_jpd42"]
+curve = SubResource("Curve_nx3sx")
+
+[sub_resource type="Curve" id="Curve_jtmf3"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.08041958, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -4.010053, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_5bas6"]
+curve = SubResource("Curve_jtmf3")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_nfsfc"]
+angle_min = -179.99998
+angle_max = 180.00002
+direction = Vector3(1, 0, 0.5)
+spread = 18.117
+initial_velocity_min = 6.0
+initial_velocity_max = 6.0
+angular_velocity_min = 7.999984
+angular_velocity_max = 7.999984
+gravity = Vector3(0, 0, 0)
+linear_accel_min = 1.9999977
+linear_accel_max = 1.9999977
+damping_max = 2.0
+damping_curve = SubResource("CurveTexture_jpd42")
+attractor_interaction_enabled = false
+scale_min = 0.5
+scale_curve = SubResource("CurveTexture_5bas6")
+color = Color(1, 1, 1, 0.10980392)
+alpha_curve = SubResource("CurveTexture_tdxsd")
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+anim_speed_curve = SubResource("CurveTexture_2mjqt")
+anim_offset_curve = SubResource("CurveTexture_p7son")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0pm4o"]
 transparency = 1
+blend_mode = 1
 shading_mode = 0
-diffuse_mode = 3
+diffuse_mode = 1
+specular_mode = 1
 vertex_color_use_as_albedo = true
-albedo_color = Color(1, 1, 1, 0.41568628)
-albedo_texture = ExtResource("1_u3tey")
+albedo_texture = ExtResource("1_t4hg6")
 disable_receive_shadows = true
 billboard_mode = 3
 billboard_keep_scale = true
-particles_anim_h_frames = 4
-particles_anim_v_frames = 4
-particles_anim_loop = false
+particles_anim_h_frames = 5
+particles_anim_v_frames = 5
 
-[sub_resource type="QuadMesh" id="QuadMesh_ffg4n"]
-material = SubResource("StandardMaterial3D_gas")
-size = Vector2(0.04, 0.04)
+[sub_resource type="QuadMesh" id="QuadMesh_6de1u"]
+material = SubResource("StandardMaterial3D_0pm4o")
+size = Vector2(0.6, 0.6)
 
-[node name="EjectionGas" type="GPUParticles3D" unique_id=43295143]
-transform = Transform3D(0.08, 0, 0, 0, 0.08, 0, 0, 0, 0.08, 0, 0, 0)
-cast_shadow = 0
-amount = 5
-lifetime = 0.25
-one_shot = true
-emitting = false
+[node name="EjectionGas" type="Node3D" unique_id=1381707431]
+
+[node name="EjectionGas" type="GPUParticles3D" parent="." unique_id=1696615525]
+amount = 3
+lifetime = 0.22
 explosiveness = 1.0
-process_material = SubResource("ParticleProcessMaterial_bwwb7")
-draw_pass_1 = SubResource("QuadMesh_ffg4n")
+process_material = SubResource("ParticleProcessMaterial_nfsfc")
+draw_pass_1 = SubResource("QuadMesh_6de1u")
