@@ -3,7 +3,7 @@ shader_type spatial;
 // Two looks from one shader:
 //   jet_stretch = 0  -> a lumpy round puff that swells in place (billboard)
 //   jet_stretch > 0  -> an elongated streak along the particle's travel direction, so many of them
-//                       form a jet / cone of gas. Needs the particle's "Align Y" flag, which GasBurst sets.
+//                       form a jet / cone of gas. Needs the particle's "Align Y" flag enabled in its draw pass.
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, fog_disabled;
 
 instance uniform vec4 blast_color : source_color = vec4(0.92, 0.94, 1.0, 1.0);

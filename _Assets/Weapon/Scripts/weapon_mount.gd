@@ -93,6 +93,10 @@ func is_mounted() -> bool:
 	return _mounted
 
 
+func force_unmount() -> void:
+	_unmount()
+
+
 func _ready() -> void:
 	process_priority = 11   # after WeaponController (animator) and WeaponWallTuck (10)
 	_register_action(mount_action, KEY_X)
@@ -183,6 +187,7 @@ func _mount() -> void:
 	if debug:
 		print("WeaponMount: mounted on ", _cand.get("kind", &"?"), " drop=", snappedf(_target_drop, 0.001))
 	mounted_changed.emit(true)
+	EventBus.on_mount_changed.emit(true)
 
 
 func _unmount() -> void:
@@ -195,6 +200,7 @@ func _unmount() -> void:
 	if debug:
 		print("WeaponMount: dismounted")
 	mounted_changed.emit(false)
+	EventBus.on_mount_changed.emit(false)
 
 
 func _set_available(value: bool) -> void:

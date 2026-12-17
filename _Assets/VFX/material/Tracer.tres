@@ -5,7 +5,11 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_8y7ui")
-shader_parameter/core_color = Color(1.0413129, 0.923134, 0.3200142, 1)
-shader_parameter/tail_power = 0.4
-shader_parameter/flicker_amount = 0.15
-shader_parameter/min_pixel_width = 1.5
+shader_parameter/core_color = Color(0.985, 1, 0.100000024, 1)
+shader_parameter/halo_scale = 3.0
+shader_parameter/halo_strength = 0.35
+shader_parameter/tail_power = 9.0
+shader_parameter/head_flare = 2.0
+shader_parameter/head_size = 0.08
+shader_parameter/flicker_amount = 0.12
+shader_parameter/min_pixel_width = 100.0

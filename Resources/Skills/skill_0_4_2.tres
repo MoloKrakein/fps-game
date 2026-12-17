@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SkillNodeData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_bg3by"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_hjpce"]
+
+[sub_resource type="Resource" id="Resource_c7km7"]
+script = ExtResource("1_bg3by")
+flat_modifiers = Dictionary[StringName, float]({
+&"melee_reach": 0.07500000000000001,
+&"melee_speed": 0.07500000000000001
+})
+
+[sub_resource type="Resource" id="Resource_a5vkc"]
+script = ExtResource("1_bg3by")
+flat_modifiers = Dictionary[StringName, float]({
+&"melee_reach": 0.05,
+&"melee_speed": 0.05
+})
+
+[resource]
+script = ExtResource("2_hjpce")
+node_id = &"skill_0_4_2"
+display_name = "Precision Strike"
+tier = 4
+description = "Tier 4 Swords specialization node."
+basic_stat_modifiers = Array[ExtResource("1_bg3by")]([SubResource("Resource_a5vkc")])
+ace_stat_modifiers = Array[ExtResource("1_bg3by")]([SubResource("Resource_c7km7")])

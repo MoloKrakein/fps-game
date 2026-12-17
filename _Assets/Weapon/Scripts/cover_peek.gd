@@ -87,6 +87,10 @@ func _physics_process(delta: float) -> void:
 	_target_roll = 0.0
 	if not enabled or _player == null or _weapon == null or _rig == null:
 		return
+	if _weapon.melee.phase != WeaponMelee.Phase.NONE:
+		_reset_latch()
+		_set_mode(&"none")
+		return
 	if (require_grounded and not _player.is_on_floor()) \
 			or _player.is_sprinting or _player.is_sliding or _player.is_diving:
 		_reset_latch()
@@ -123,6 +127,13 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	delta = PlayerTime.real(delta)
 	if _rig == null:
+		return
+	if _weapon != null and _weapon.melee.phase != WeaponMelee.Phase.NONE:
+		_offset = Vector3.ZERO
+		_roll = 0.0
+		_target_offset = Vector3.ZERO
+		_target_roll = 0.0
+		_rig.set_peek(_offset, _roll)
 		return
 	var goal_is_active := _target_offset != Vector3.ZERO
 	var speed := peek_in_speed if goal_is_active else peek_out_speed

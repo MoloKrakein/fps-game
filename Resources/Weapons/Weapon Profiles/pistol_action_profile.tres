@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_06f5c")
 ads_reload_enabled = true
-ads_body_position_scale = 0.97
-ads_body_rotation_scale = 0.08
+ads_body_position_scale = 0.42
+ads_body_rotation_scale = 0.26
+ads_fov_blend = 0.52
 metadata/_custom_type_script = "uid://45ljaim4pd2t"

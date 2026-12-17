@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/CardData.gd" id="card_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
+[ext_resource type="Resource" path="res://Resources/Gadgets/bullet_time.tres" id="gadget"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/HangedManEffect.gd" id="effect_script"]
+
+[sub_resource type="Resource" id="mod_0"]
+script = ExtResource("modifier_script")
+flat_modifiers = {
+&"bullet_time_drain_multiplier": -0.1
+}
+[sub_resource type="Resource" id="slot_0"]
+script = ExtResource("slot_script")
+role = 0
+summary = "Bullet Time drains more slowly."
+modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0")])
+gadget = ExtResource("gadget")
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_script")
+effect_id = &"hanged_man_support"
+internal_cooldown = 0.25
+slot_index = 1
+requires_gadget = &"bullet_time"
+[sub_resource type="Resource" id="slot_1"]
+script = ExtResource("slot_script")
+role = 1
+summary = "Bullet Time grants dodge chance and faster armor regeneration."
+effect = SubResource("effect_1")
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("effect_script")
+effect_id = &"hanged_man_payoff"
+internal_cooldown = 0.05
+slot_index = 2
+requires_gadget = &"bullet_time"
+[sub_resource type="Resource" id="slot_2"]
+script = ExtResource("slot_script")
+role = 2
+summary = "Enemies hit during Bullet Time are pinned until it ends, then take the stored damage again."
+effect = SubResource("effect_2")
+
+[resource]
+script = ExtResource("card_script")
+card_id = &"DECK_12"
+display_name = "The Hanged Man"
+arcana_tag = "XII - The Hanged Man"
+role_summary = "Identity, support and payoff entries for The Hanged Man."
+slot_entries = Array[ExtResource("slot_script")]([SubResource("slot_0"), SubResource("slot_1"), SubResource("slot_2")])

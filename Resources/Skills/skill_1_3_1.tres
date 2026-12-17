@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillNodeData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_wnjmg"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_iyvuk"]
+
+[sub_resource type="Resource" id="Resource_gugt3"]
+script = ExtResource("1_wnjmg")
+flat_modifiers = Dictionary[StringName, float]({
+&"weapon_handling": 0.15000000000000002
+})
+
+[sub_resource type="Resource" id="Resource_ssulh"]
+script = ExtResource("1_wnjmg")
+flat_modifiers = Dictionary[StringName, float]({
+&"weapon_handling": 0.1
+})
+
+[resource]
+script = ExtResource("2_iyvuk")
+node_id = &"skill_1_3_1"
+display_name = "Fluid Handling"
+branch = 1
+tier = 3
+description = "Builds on lower-tier mobility and handling."
+basic_stat_modifiers = Array[ExtResource("1_wnjmg")]([SubResource("Resource_ssulh")])
+ace_stat_modifiers = Array[ExtResource("1_wnjmg")]([SubResource("Resource_gugt3")])

@@ -22,11 +22,17 @@ var _next: int = 0
 var _serial: int = 0 # bumps on start/stop/cancel so a running tick can notice
 
 
-func start(def: ActionDef, target_duration: float) -> void:
+func start(def: ActionDef, target_duration: float, clip_length: float = 0.0) -> void:
 	_serial += 1
 	action = def.id
 	_events.assign(def.events)
-	_events.sort_custom(func(a: ActionEvent, b: ActionEvent) -> bool: return a.fraction < b.fraction)
+	for ev: ActionEvent in _events:
+		if ev.at_seconds >= 0.0 and clip_length > 0.0:
+			ev.at = clampf(ev.at_seconds / clip_length, 0.0, 1.0)
+		elif ev.at >= 0.0:
+			ev.at = clampf(ev.at, 0.0, 1.0)
+	_events.sort_custom(func(a: ActionEvent, b: ActionEvent) -> bool:
+		return _event_fraction(a) < _event_fraction(b))
 	duration = maxf(target_duration, 0.0)
 	elapsed = 0.0
 	_next = 0
@@ -44,8 +50,16 @@ func progress() -> float:
 func fraction_of(event_name: StringName, fallback: float = 0.0) -> float:
 	for ev: ActionEvent in _events:
 		if ev.event_name == event_name:
-			return ev.fraction
+			return _event_fraction(ev)
 	return fallback
+
+
+func _event_fraction(ev: ActionEvent) -> float:
+	if ev.at_seconds >= 0.0:
+		return ev.at
+	if ev.at >= 0.0:
+		return ev.at
+	return ev.fraction
 
 
 func tick(delta: float) -> void:
@@ -56,7 +70,7 @@ func tick(delta: float) -> void:
 	var p: float = progress()
 	var serial: int = _serial
 
-	while _next < _events.size() and _events[_next].fraction <= p:
+	while _next < _events.size() and _event_fraction(_events[_next]) <= p:
 		var ev: ActionEvent = _events[_next]
 		_next += 1
 		event.emit(action, ev.event_name, ev)

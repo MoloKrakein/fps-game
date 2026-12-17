@@ -3,12 +3,11 @@
 importer="aseprite_wizard.plugin.static-texture"
 type="PortableCompressedTexture2D"
 uid="uid://vbxgu41o8jvo"
-path="res://.godot/imported/Metal.aseprite-c7f4351ce7b08ddaf5daa88d92739e92.res"
+valid=false
 
 [deps]
 
 source_file="res://Art/Metal.aseprite"
-dest_files=["res://.godot/imported/Metal.aseprite-c7f4351ce7b08ddaf5daa88d92739e92.res"]
 
 [params]
 

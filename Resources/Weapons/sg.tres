@@ -7,11 +7,13 @@
 [ext_resource type="PackedScene" uid="uid://6baebp0xgdtr" path="res://Art/Assets/Weapon/SG/sg_model.tscn" id="3_dv3g3"]
 [ext_resource type="Resource" uid="uid://b2llrbw6smyqo" path="res://_Assets/Weapon/resources/shell_casing_prof.tres" id="3_end7h"]
 [ext_resource type="Resource" uid="uid://ur2ivv0jywcs" path="res://Resources/Sounds/Profiles/Weapon Profiles/SG/shotgun_profile.tres" id="5_6ttat"]
+[ext_resource type="Script" uid="uid://4ujtku2r08ip" path="res://_Assets/Player/components/StatModifier.gd" id="7_1er8x"]
 
 [resource]
 script = ExtResource("1_awtbi")
 weapon_name = "SG"
 weapon_type = 3
+mags_ammo = 8
 is_hitscan = false
 is_reload_per_bullet = true
 recoil_cam_pitch = 4.31
@@ -22,11 +24,12 @@ fire_rate_rpm = 300.0
 accuracy = 67.391
 spread_angle = 0.135
 pellet_count = 8
-reload_time = 2.5
 action_profile = ExtResource("1_j2xcc")
 projectile_speed = 600.0
+shell_time = 1.0
+rack_time = 0.4
 aim_accuracy_modifier = 100.0
-aim_ADS_position = Vector3(0, -0.142, -0.348)
+aim_ADS_position = Vector3(0, -0.111, -0.448)
 canted_sight_position = Vector3(0.03, -0.135, -0.345)
 canted_sight_rotation = Vector3(0, 0, 0.7889586)
 weapon_model = ExtResource("3_dv3g3")
@@ -34,7 +37,7 @@ projectile_scene = ExtResource("1_i6r2f")
 bullet_case_scene = ExtResource("2_end7h")
 sound_profile = ExtResource("5_6ttat")
 casing_profile = ExtResource("3_end7h")
-weapon_position = Vector3(0.044, -0.227, -0.378)
+weapon_position = Vector3(0.044, -0.17, -0.478)
 weapon_scale = Vector3(0.6, 0.6, 0.6)
 bullet_case_scale = Vector3(0.2, 0.2, 0.2)
 override_tactical_sprint_pose = true

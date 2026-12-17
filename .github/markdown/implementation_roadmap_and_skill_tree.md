@@ -1,37 +1,36 @@
-# Implementation Roadmap & Complementary Skill Tree
+# Skill and Card Implementation Foundation
 
-## 1. Complementary 4-Tier "Ace-to-Skip" Skill Tree
-The Skill Tree supports the **3-Slot Perk Deck** by tuning gunplay/handling, armor/stagger numbers, stamina/Swiftness, and objective speed.
+The canonical gameplay decisions and 14-card roster live in [skill_card_design_reference.md](./skill_card_design_reference.md). The complementary [Perk Deck & Skill Tree Blueprint](../Perk%20Deck%20%26%20Skill%20Tree%20Blueprint.md) describes the design layers and recommended build order. This file tracks the implementation foundation; it must not redefine those decisions.
 
-### Progression & Skip Rules
-- **Basic (`1 pt`):** Unlocks the skill and allows normal progression to the next tier.
-- **Ace (`+2 pts`, `3 pts` total):** Boosts the skill's effect and provides **Tier Skip** leverage:
-  - Buying any Basic skill on Tier $N$ unlocks Tier $N+1$ normally.
-  - **Acing both skills on a tier** (e.g., Tier 1 or Tier 2) lets the player **bypass/skip the next tier** (e.g., jump from Tier 1 to Tier 3), trading breadth/points for deeper specialization and faster access to higher-tier nodes.
-- **Constraint:** Keep point budgets and capstone requirements balanced so skipping a tier feels earned rather than mandatory.
+## Skill tree contract
 
-### Suggested Complementary Skill Domains (Mechanics First)
-- **Mobility & Handling:** Stamina/tiredness efficiency, dodge/Swiftness tuning (mindful of the `55%` dodge cap and reload-speed overflow penalty), recoil/spread/swap/reload speed.
-- **Impact & Armor:** Stumble intensity/knockdown tuning, armor mitigation/regen timing, objective interaction speed.
-- **Payoff & Control:** Bonus damage or cooldown/Focus refunds tied to stumbles, armor breaks, crits, or *Broken* morale.
+- Four Minor Arcana branches: Swords, Wands, Pentacles, Cups.
+- Four tiers and two numeric-only skill nodes per tier in each branch.
+- Basic costs 1 point; Ace costs 2 additional points and adds to Basic by default.
+- Skills may use only flat stat values and multipliers. Do not use rule flags, effects, event listeners, gadgets, or card-only mechanics.
+- Dodge remains a flat per-hit chance, independent of movement, capped at 55%; skill bonuses do not convert overflow into other stats.
+- The K menu and F9 menu expose rank state and the live stat values produced by selected ranks.
 
----
+## Card and event implementation order
 
-## 2. Mechanic Verification Checklist (Before Theming)
-Ensure every underlying combat hook actually executes in gameplay before writing final Tarot copy/UI:
+1. **Foundation:** keep `PlayerStats`, `PlayerBuildResolver`, `EventBus`, `WeaponTraits`, and effect context contracts consistent with the canonical reference.
+2. **Identity:** implement one card's passive and usable gadget through its slot-I entry.
+3. **Support:** add one event-driven setup/resource effect with an internal cooldown and a hard cap.
+4. **Payoff:** consume or escalate that setup, proving that slot entries compose without direct card-to-card references.
+5. **Roster:** repeat the verified pattern for remaining Major Arcana using `.tres` resources wherever generic triggers/conditions/actions suffice.
+6. **Validation:** test one build for each branch, a mixed-slot combination, intended and off-home weapon fit, trigger-pull counting, cooldown/cap limits, reset behavior, and headless startup.
 
-1. **Gadgets & Rule-Breakers Actually Trigger:** Replace placeholder rule flags with real scenes/abilities/modifiers (e.g., Mini ECM/disruption pulse, Concussion Charge, objective zone field, dive/slide state hooks).
-2. **Stumble, Fall & Ragdoll Loop:** Confirm damage thresholds (`<35`, `35–80`, `>=80`), headshot (`>=45%`) and leg (`+35%`) bonuses, `65%` fall / 3-stagger knockdown, `1.5s` post-recovery immunity, and `3–12 m/s` ragdoll impulse work cleanly.
-3. **Enemy Morale & Squad Tokens:** Verify shock/fear shifts `Aggressive` -> `Steady` -> `Cautious` -> `Broken` and affect attack-token allocation, spread, and retreat behavior.
-4. **Dodge Cap & Overflow Rule:** Verify `dodge_chance` caps at `55%` and any overflow/reload penalty behaves predictably without breaking weapon reloads.
-5. **Bullet Time + Perk Coexistence:** Confirm Bullet Time (`12%` world scale, `100` Focus) runs cleanly alongside active perk rule-breakers and Focus refund/regen hooks.
-6. **Build Resolver Order:** Ensure `PlayerBuildResolver` applies base stats -> Perk Slots I, II, III -> Skill Tree modifiers deterministically, and cleanly resets on build change.
+## Performance and correctness gates
 
----
+- Events, not per-frame enemy polling, drive combat effects.
+- Temporary effects expire and disconnect cleanly when their slot is removed.
+- Resource-producing effects have per-effect cooldowns and caps.
+- Build refreshes should be immediate for player selections and coalesced for bursts of temporary-stat changes.
+- UI subscriptions exist only while menus are open; hidden UI does not allocate labels or rebuild controls.
+- Keep headless validation logs separate from gameplay tests: known unrelated project errors should be reported, not mistaken for passing validation.
 
-## 3. Recommended Build Order for Coding Assistant
-1. **Phase 1 — Stat & Event Bus:** Expose shared player/enemy stats and emit core combat events (`stumbled`, `fallen`, `ragdolled`, `armor_broken`, `crit`, `dive_slide`, `bullet_time`, `objective_tick`).
-2. **Phase 2 — Core Gadget & Rule-Breaker Hooks:** Implement the missing role tools/zone/dive/morale/armor hooks in the controller, weapons, and enemy components.
-3. **Phase 3 — 3-Slot Deck Resolver & 6–8 Test Decks:** Wire Slot I/II/III stacking + cross-deck combos and test full-commitment, weakness-patch, and combo builds in combat.
-4. **Phase 4 — 4-Tier Ace-to-Skip Tree:** Implement Basic/Ace point costs, tier-unlock + tier-skip checks, and reset logic.
-5. **Phase 5 — Tarot Theming Pass:** Map `00`–`13` to Tarot names (`0 The Fool` through `13 Death`), visuals, and flavor text once all mechanics are proven fun.
+## Known implementation status
+
+- The project currently contains 32 skill resources and 14 card resource files.
+- The 14 resource files still reflect an earlier generated card draft; treat the detailed 00–13 slot designs in the canonical reference as the target, not as already shipped behavior.
+- Legacy deck fallback code remains in `PlayerBuildResolver`. Do not add new features to it; migrate away from it separately with runtime coverage.

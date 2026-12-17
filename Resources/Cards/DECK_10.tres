@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/CardData.gd" id="card_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/GadgetDef.gd" id="gadget_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/LegacyDeckEffect.gd" id="effect_script"]
+
+[sub_resource type="Resource" id="gadget_0"]
+script = ExtResource("gadget_script")
+gadget_name = "Stumble inversion"
+effect_id = &"stumble_inversion"
+cooldown = 22.0
+radius = 7.0
+[sub_resource type="Resource" id="mod_0"]
+script = ExtResource("modifier_script")
+flat_modifiers = {
+&"impact_multiplier": 0.25
+}
+[sub_resource type="Resource" id="effect_0"]
+script = ExtResource("effect_script")
+effect_id = &"DECK_10"
+deck_id = &"DECK_10"
+internal_cooldown = 0.5
+slot_index = 0
+[sub_resource type="Resource" id="slot_0"]
+script = ExtResource("slot_script")
+role = 0
+summary = "Identity effect"
+modifiers = Array[ExtResource("modifier_script")]([SubResource("mod_0" )])
+effect = SubResource("effect_0")
+gadget = SubResource("gadget_0")
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("effect_script")
+effect_id = &"DECK_10"
+deck_id = &"DECK_10"
+internal_cooldown = 0.5
+slot_index = 1
+[sub_resource type="Resource" id="slot_1"]
+script = ExtResource("slot_script")
+role = 1
+summary = "Support effect"
+modifiers = Array[ExtResource("modifier_script")]([])
+effect = SubResource("effect_1")
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("effect_script")
+effect_id = &"DECK_10"
+deck_id = &"DECK_10"
+internal_cooldown = 0.5
+slot_index = 2
+[sub_resource type="Resource" id="slot_2"]
+script = ExtResource("slot_script")
+role = 2
+summary = "Payoff effect"
+modifiers = Array[ExtResource("modifier_script")]([])
+effect = SubResource("effect_2")
+
+[resource]
+script = ExtResource("card_script")
+card_id = &"DECK_10"
+display_name = "Wheel of Fortune"
+arcana_tag = "X - Wheel of Fortune"
+role_summary = "Identity, support and payoff entries for Wheel of Fortune."
+slot_entries = Array[ExtResource("slot_script")]([SubResource("slot_0"), SubResource("slot_1"), SubResource("slot_2")])

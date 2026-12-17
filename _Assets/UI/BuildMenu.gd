@@ -1,7 +1,7 @@
 extends Control
 
-const SLOT_NAMES: Array[String] = ["SLOT I", "SLOT II", "SLOT III"]
-const BRANCH_NAMES: Array[String] = ["SWIFTNESS & AGILITY", "ARMOR & STAGGER", "FIELDCRAFT"]
+const SLOT_NAMES: Array[String] = ["SLOT I / IDENTITY", "SLOT II / SUPPORT", "SLOT III / PAYOFF"]
+const BRANCH_NAMES: Array[String] = ["SWORDS", "WANDS", "PENTACLES", "CUPS"]
 
 var resolver: PlayerBuildResolver
 var _selected_slot: int = 0
@@ -11,6 +11,7 @@ var _deck_buttons: Array[Button] = []
 var _skill_buttons: Dictionary = {}
 var _slot_summary: Label
 var _gadget_summary: Label
+var _wildcard_option: OptionButton
 var _points_summary: Label
 var _stats_summary: Label
 var _feedback: Label
@@ -37,12 +38,14 @@ func toggle() -> void:
 	show()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
+	_connect_build_signal()
 	_refresh()
 
 
 func close_menu() -> void:
 	if not visible:
 		return
+	_disconnect_build_signal()
 	get_tree().paused = _was_tree_paused
 	Input.mouse_mode = _previous_mouse_mode
 	hide()
@@ -68,9 +71,17 @@ func _ensure_player_stats() -> bool:
 	if _player_stats != stats:
 		_player_stats = stats
 		resolver.bind_player_stats(stats)
+	return true
+
+
+func _connect_build_signal() -> void:
 	if not resolver.build_changed.is_connected(_refresh):
 		resolver.build_changed.connect(_refresh)
-	return true
+
+
+func _disconnect_build_signal() -> void:
+	if resolver.build_changed.is_connected(_refresh):
+		resolver.build_changed.disconnect(_refresh)
 
 
 func _build_ui() -> void:
@@ -152,7 +163,7 @@ func _build_columns(parent: VBoxContainer) -> void:
 	perk_column.custom_minimum_size.x = 390.0
 	perk_column.add_theme_constant_override("separation", 10)
 	columns.add_child(perk_column)
-	_add_section_title(perk_column, "PERK DECK  /  THREE-SLOT RESOLVER")
+	_add_section_title(perk_column, "PERK CARDS  /  THREE-SLOT BUILD")
 
 	var slot_row := HBoxContainer.new()
 	slot_row.add_theme_constant_override("separation", 6)
@@ -172,7 +183,7 @@ func _build_columns(parent: VBoxContainer) -> void:
 	perk_column.add_child(_slot_summary)
 
 	var deck_title := Label.new()
-	deck_title.text = "SELECT A DECK FOR THE ACTIVE SLOT"
+	deck_title.text = "SELECT A CARD FOR THE ACTIVE SLOT"
 	deck_title.add_theme_color_override("font_color", Color("#8ee0c1"))
 	perk_column.add_child(deck_title)
 	var deck_scroll := ScrollContainer.new()
@@ -183,14 +194,25 @@ func _build_columns(parent: VBoxContainer) -> void:
 	deck_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	deck_list.add_theme_constant_override("separation", 6)
 	deck_scroll.add_child(deck_list)
-	for deck: PerkDeckData in resolver.perk_decks:
+	for card: CardData in resolver.cards:
 		var deck_button := Button.new()
 		deck_button.custom_minimum_size.y = 48.0
 		deck_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		deck_button.tooltip_text = deck.role_summary
-		deck_button.pressed.connect(_on_deck_selected.bind(deck.deck_id))
+		deck_button.tooltip_text = card.role_summary
+		deck_button.pressed.connect(_on_card_selected.bind(card.card_id))
 		_deck_buttons.append(deck_button)
 		deck_list.add_child(deck_button)
+
+	_wildcard_option = OptionButton.new()
+	_wildcard_option.add_item("No Wildcard")
+	_wildcard_option.set_item_metadata(0, &"")
+	for wildcard: WildcardData in resolver.wildcards:
+		_wildcard_option.add_item("%s  /  %s" % [wildcard.display_name, wildcard.summary])
+		_wildcard_option.set_item_metadata(
+			_wildcard_option.item_count - 1, wildcard.wildcard_id
+		)
+	_wildcard_option.item_selected.connect(_on_wildcard_selected)
+	perk_column.add_child(_wildcard_option)
 
 	var clear_slot_button := Button.new()
 	clear_slot_button.text = "CLEAR ACTIVE SLOT"
@@ -267,16 +289,24 @@ func _on_slot_selected(slot: int) -> void:
 	_refresh()
 
 
-func _on_deck_selected(deck_id: StringName) -> void:
-	if not resolver.select_perk(_selected_slot, deck_id):
-		_feedback.text = "Choose the previous slot first; slots resolve in order."
-	_refresh()
+func _on_card_selected(card_id: StringName) -> void:
+	if not resolver.select_card(_selected_slot, card_id):
+		_feedback.text = "Could not select that card."
+		_refresh()
+
+
+func _on_wildcard_selected(index: int) -> void:
+	var wildcard_id: StringName = _wildcard_option.get_item_metadata(index)
+	if wildcard_id == &"":
+		resolver.clear_wildcard()
+	elif not resolver.select_wildcard(wildcard_id):
+		_feedback.text = "Could not select that wildcard."
+		_refresh()
 
 
 func _on_clear_slot_pressed() -> void:
-	resolver.clear_perk_slot(_selected_slot)
+	resolver.clear_card_slot(_selected_slot)
 	_feedback.text = ""
-	_refresh()
 
 
 func _on_skill_pressed(node_id: StringName) -> void:
@@ -284,63 +314,91 @@ func _on_skill_pressed(node_id: StringName) -> void:
 		_feedback.text = "This node is locked, already owned, or you need more skill points."
 	else:
 		_feedback.text = ""
-	_refresh()
 
 
 func _on_reset_pressed() -> void:
-	resolver.reset_build()
 	_selected_slot = 0
 	_feedback.text = "Build reset."
-	_refresh()
+	resolver.reset_build()
 
 
 func _refresh() -> void:
-	if resolver == null:
+	if not visible or resolver == null:
 		return
 	for slot: int in range(_slot_buttons.size()):
-		var deck := resolver.get_slot_deck(slot)
+		var card: CardData = resolver.card_slots[slot]
 		var slot_text := SLOT_NAMES[slot]
-		if deck == null:
+		if card == null:
 			slot_text += "\n-- EMPTY --"
 		else:
-			slot_text += "\n%s  T%d" % [deck.display_name, resolver.get_slot_tier(slot)]
+			slot_text += "\n%s" % card.display_name
 		_slot_buttons[slot].text = slot_text
 		_slot_buttons[slot].button_pressed = slot == _selected_slot
 
-	var active_deck := resolver.get_slot_deck(_selected_slot)
-	if active_deck == null:
-		_slot_summary.text = "%s is empty. Select a deck below." % SLOT_NAMES[_selected_slot]
+	var active_card: CardData = resolver.card_slots[_selected_slot]
+	if active_card == null:
+		_slot_summary.text = "%s is empty. Select a card below." % SLOT_NAMES[_selected_slot]
 	else:
-		var tier := resolver.get_slot_tier(_selected_slot)
+		var entry: SlotEntry = active_card.get_entry(_selected_slot)
+		var requirement_note: String = ""
+		if entry != null and entry.effect != null:
+			var blocked_reason: String = resolver.get_effect_requirement_reason(entry.effect)
+			if not blocked_reason.is_empty():
+				requirement_note = "\nINACTIVE: %s" % blocked_reason
 		_slot_summary.text = (
-			"%s  /  %s\nT%d - %s"
+			"%s  /  %s\n%s"
 			% [
-				active_deck.display_name,
-				active_deck.archetype_tag,
-				tier,
-				active_deck.get_tier_summary(tier),
+				active_card.display_name,
+				active_card.arcana_tag,
+				(entry.summary if entry != null else "No entry is configured for this slot.")
+				+ requirement_note,
 			]
 		)
 
 	for index: int in range(_deck_buttons.size()):
-		var deck := resolver.perk_decks[index]
-		var deck_tier := resolver.get_deck_tier(deck.deck_id)
-		var suffix := "  |  ACTIVE T%d" % deck_tier if deck_tier > 0 else ""
+		var card: CardData = resolver.cards[index]
+		var card_tier := resolver.get_deck_tier(card.card_id)
+		var suffix := "  |  EQUIPPED x%d" % card_tier if card_tier > 0 else ""
 		_deck_buttons[index].text = (
 			"%s  |  %s  |  %s%s"
 			% [
-				deck.deck_id,
-				deck.display_name,
-				deck.signature_gadget_name,
+				card.arcana_tag,
+				card.display_name,
+				card.role_summary,
 				suffix,
 			]
 		)
-	if resolver.get_slot_deck(0) == null:
-		_gadget_summary.text = "ROLE GADGET  /  %s" % resolver.get_active_gadget_name()
+	var wildcard_index: int = 0
+	for index: int in range(_wildcard_option.item_count):
+		if _wildcard_option.get_item_metadata(index) == (
+			resolver.wildcard_slot.wildcard_id if resolver.wildcard_slot else &""
+		):
+			wildcard_index = index
+			break
+	_wildcard_option.select(wildcard_index)
+	var gadget: GadgetDef = resolver.get_active_gadget()
+	if gadget == null:
+		_gadget_summary.text = "SLOT I GADGET  /  None"
+	elif gadget.get_id() == &"bullet_time":
+		var bullet_time: BulletTime = resolver.get_bullet_time()
+		_gadget_summary.text = (
+			"SLOT I GADGET  /  %s  |  G (%s)  |  FOCUS %.0f / %.0f"
+			% [
+				gadget.gadget_name,
+				"toggle" if bool(gadget.params.get(&"toggle_mode", true)) else "hold",
+				bullet_time.focus if bullet_time != null else 0.0,
+				bullet_time.max_focus if bullet_time != null else 0.0,
+			]
+		)
 	else:
 		_gadget_summary.text = (
-			"ROLE GADGET  /  %s  |  PRESS G  |  COOLDOWN %.1fs"
-			% [resolver.get_active_gadget_name(), resolver.signature_cooldown_left]
+			"SLOT I GADGET  /  %s  |  PRESS G  |  COOLDOWN %.1fs"
+			% [gadget.gadget_name, resolver.signature_cooldown_left]
+		)
+	if resolver.wildcard_slot != null:
+		_gadget_summary.text += (
+			"\nWILDCARD  /  %s  |  %s"
+			% [resolver.wildcard_slot.display_name, resolver.wildcard_slot.summary]
 		)
 
 	_points_summary.text = (
@@ -380,13 +438,13 @@ func _refresh() -> void:
 	if _player_stats != null:
 		_stats_summary.text = (
 			(
-				"ARMOR  %.0f     SWIFTNESS  %.0f     DODGE (MOVE)  %.0f%%     CRIT  %.0f%%"
+				"ARMOR  %.0f     SWIFTNESS  %.0f     DODGE  %.0f%%     CRIT  %.0f%%"
 				+ "\nIMPACT  %.2f     RELOAD  %.2f     DAMAGE  %.2f     ACTIVE SKILLS  %d"
 			)
 			% [
 				_player_stats.get_stat("max_armor", 0.0),
 				_player_stats.get_stat("swiftness", 0.0),
-				_player_stats.get_stat("dodge_chance_moving", 0.0) * 100.0,
+				_player_stats.get_stat("dodge_chance", 0.0) * 100.0,
 				_player_stats.get_stat("crit_chance", 0.0) * 100.0,
 				_player_stats.get_stat("impact_multiplier", 1.0),
 				_player_stats.get_stat("reload_speed", 1.0),

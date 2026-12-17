@@ -131,6 +131,7 @@ const TIREDNESS_PER_SHOT: float = 1.5
 
 @export_group("Weapon Handling")
 @export var rack_lockout_time: float = 0.5
+@export var melee_profile: MeleeProfile
 #endregion
 
 
@@ -141,6 +142,7 @@ var shooter: WeaponShooter
 var reload: WeaponReload
 var attachments: WeaponAttachments
 var actions: WeaponActions
+var melee: WeaponMelee
 
 # Cached data (avoids digging through singletons every frame)
 var active_weapon_data: WeaponData
@@ -167,6 +169,7 @@ var _rack_timer: float = 0.0
 var current_fire_mode: Weapon.WeaponFireMode
 var shots_fired_this_trigger: int = 0
 var trigger_held: bool = false
+var _weapon_pull_fired: bool = false
 var burst_shots_remaining: int = 0
 
 # Stance (tweened when aiming, read by the animator)
@@ -185,9 +188,19 @@ var accuracy_modifier: float = 1.0
 var dynamic_accuracy_spread: float = 0.0
 
 # Set by WeaponMount (all 1.0 = no change)
+# Set by WeaponMount (all 1.0 = no change)
 var recoil_multiplier: float = 1.0
 var spread_multiplier: float = 1.0
 var sway_multiplier: float = 1.0
+# TODO: port the Strength card to set_handling_modifier(), then delete this field.
+var strength_sway_multiplier: float = 1.0
+
+# Handling modifiers from cards and abilities. Key = source id, value = Vector2(spread, sway).
+# They multiply together with the values above. See set_handling_modifier().
+var _handling_modifiers: Dictionary[StringName, Vector2] = {}
+
+# One-shot buff for the next trigger pull (null = none). Cleared after every shot.
+var next_shot_buff: WeaponShotBuff = null
 #endregion
 
 
@@ -198,6 +211,7 @@ func _init() -> void:
 	reload = WeaponReload.new(self)
 	attachments = WeaponAttachments.new(self)
 	actions = WeaponActions.new(self)
+	melee = WeaponMelee.new(self)
 	attachments.changed.connect(_refresh_muzzle_effects)
 	attachments.changed.connect(_on_attachments_changed)
 
@@ -217,6 +231,11 @@ func _ready() -> void:
 		current_fire_mode = current_weapon.fire_mode
 		is_loaded = current_ammo > 0
 
+	melee.set_profile(melee_profile)
+	if player_stats_component != null:
+		player_stats_component.set_melee_loadout_weight(
+			melee_profile.loadout_weight if melee_profile != null else 0.0
+		)
 	call_deferred("update_weapon_ui")
 
 
@@ -234,6 +253,7 @@ func _process(delta: float) -> void:
 
 	reload.process(delta)
 	actions.process(delta)
+	melee.process(delta)
 	animator.apply_offsets(delta)
 	_handle_combat_input()
 
@@ -242,6 +262,10 @@ func _process(delta: float) -> void:
 
 
 func _handle_combat_input() -> void:
+	if melee.phase != WeaponMelee.Phase.NONE:
+		return
+	if Input.is_action_just_pressed("combat_melee"):
+		melee.request()
 	if Input.is_action_just_pressed("combat_switch_fire_mode"):
 		toggle_fire_mode()
 	if Input.is_action_just_pressed("combat_rack_gun"):
@@ -329,6 +353,7 @@ func has_ammo() -> bool:
 #region Trigger & fire mode
 func start_trigger() -> void:
 	trigger_held = true
+	_weapon_pull_fired = false
 	if current_fire_mode == Weapon.WeaponFireMode.BURST and burst_shots_remaining <= 0:
 		burst_shots_remaining = get_burst_shot_count()
 	if weapon_animation_player != null:
@@ -346,6 +371,7 @@ func stop_trigger() -> void:
 func reset_trigger() -> void:
 	shots_fired_this_trigger = 0
 	burst_shots_remaining = 0
+	_weapon_pull_fired = false
 
 
 func toggle_fire_mode() -> void:
@@ -390,13 +416,16 @@ func can_fire() -> bool:
 	if fire_timer > 0.0:
 		return false
 
+	if active_weapon_data.must_rack_after_reload:
+		return false
+
 	if wall_tuck != null and wall_tuck.is_blocked():
 		return false
 
 	if current_weapon.is_open_bolt:
 		if active_weapon_data.ammo_in_magazine <= 0 or not actions.is_bolt_ready():
 			return false
-	elif not active_weapon_data.is_loaded:
+	elif not active_weapon_data.is_loaded or active_weapon_data.action_open or active_weapon_data.bolt_held_open:
 		return false
 
 	match current_fire_mode:
@@ -416,6 +445,8 @@ func fire_weapon() -> void:
 	if not can_fire():
 		return
 
+	var is_first_shot_of_pull: bool = not _weapon_pull_fired
+	_weapon_pull_fired = true
 	fire_timer = current_weapon.get_fire_interval_seconds()
 	_register_shot()
 	_apply_recoil()
@@ -424,10 +455,20 @@ func fire_weapon() -> void:
 		shooter.fire_hitscan()
 	else:
 		shooter.fire_projectile()
+	next_shot_buff = null
 
 	if player != null:
 		player.increase_tiredness(TIREDNESS_PER_SHOT)
 
+	if is_first_shot_of_pull:
+		EventBus.on_weapon_fired.emit(
+			current_weapon,
+			{
+				"pellet_count": current_weapon.pellet_count,
+				"damage": current_weapon.get_calculated_damage(),
+				"trigger_held": trigger_held,
+			}
+		)
 	_play_fire_feedback()
 	_cycle_weapon()
 
@@ -451,12 +492,13 @@ func _register_shot() -> void:
 func _apply_recoil() -> void:
 	if camera != null:
 		var recoil_scale: float = current_weapon.get_calculated_recoil_multiplier() * recoil_multiplier
+		var aim_recoil_multiplier: float = (
+			current_weapon.get_aim_recoil_multiplier() if is_aiming else 1.0
+		)
+		recoil_scale *= aim_recoil_multiplier
 		var pitch: float = current_weapon.get_calculated_recoil() * randf_range(0.9, 1.1)
 		var yaw: float = current_weapon.recoil_cam_yaw * recoil_scale
-		if is_aiming:
-			pitch *= 0.7
-			yaw *= 0.7
-		pitch *= recoil_multiplier
+		pitch *= recoil_multiplier * aim_recoil_multiplier
 		camera.add_weapon_recoil(pitch, yaw, current_weapon.recoil_cam_roll * recoil_scale)
 		camera.add_fov_punch(current_weapon.recoil_fov_punch * recoil_scale)
 	animator.add_recoil()
@@ -475,13 +517,11 @@ func _play_fire_feedback() -> void:
 
 
 func _play_fire_sound() -> void:
-	if current_weapon == null or current_weapon.sound_profile == null:
-		return
 	var profile: WeaponSoundProfile = current_weapon.sound_profile
-	var pos: Vector3 = shoot_position.global_position if is_instance_valid(shoot_position) else Vector3.ZERO
-	SoundEngine.play_sound(profile.fire, pos, 1.0, 1.0, false)
-	SoundEngine.play_sound(profile.fire_tail, pos, 1.0, 1.0, false)
-
+	if profile == null:
+		return
+	var pos: Vector3 = shoot_position.global_position if shoot_position != null else Vector3.ZERO
+	profile.play_fire(pos, false, current_weapon.has_suppressor)
 
 func play_dry_fire_sound() -> void:
 	if current_weapon == null or current_weapon.sound_profile == null:
@@ -591,14 +631,7 @@ func _bind_model_nodes(model: WeaponModel) -> void:
 	_weapon_smear = null
 	if muzzle != null:
 		shoot_position = muzzle
-		# var found: Array[Node] = model.find_children("*", "MuzzleFlash", true, false)
-		# In _bind_model_nodes, replace the find_children("*", "MuzzleFlash", ...) and configure lines with a call to _refresh_muzzle_effects(), but keep the muzzle lookup if you rely on it.
-		var found: Array[Node] = model.find_children("*", "MuzzleFlash", true, false)
 		_refresh_muzzle_effects()
-		_muzzle_flash = (found[0] as MuzzleFlash) if not found.is_empty() else null
-		print("Muzzle flash found: ", _muzzle_flash != null)
-		if _muzzle_flash:
-			_muzzle_flash.configure(current_weapon)
 
 	var smear_nodes: Array[Node] = model.find_children("*", "MotionSmear", true, false)
 	if not smear_nodes.is_empty():
@@ -623,8 +656,14 @@ func switch_weapon(weapon_data: WeaponData) -> void:
 	if weapon_data == null or weapon_data.weapon == null or weapon_data == active_weapon_data:
 		return
 
+	var from_weapon: Weapon = current_weapon
+	melee.cancel()
 	reload.cancel_for_weapon_switch()
 	actions.on_weapon_switching()
+	# Card rule (Magician, slot I): a swap leaves both weapons chambered and ready to fire.
+	if player_stats_component != null and player_stats_component.has_flag("swap_auto_chamber"):
+		actions.complete_cycle_instantly(active_weapon_data, current_weapon)
+		actions.complete_cycle_instantly(weapon_data, weapon_data.weapon)
 	shooter.flush_casing_tube()
 	if is_aiming:
 		send_state_event("onHipfire")
@@ -639,6 +678,7 @@ func switch_weapon(weapon_data: WeaponData) -> void:
 
 	# Inject stats into the weapon for damage calculations
 	current_weapon.stats_component = player_stats_component
+	current_weapon.active_weapon_data_ref = active_weapon_data
 
 	# An empty weapon leaves the trigger chart in EmptyState. Weapon swapping
 	# must re-arm the chart for the newly selected weapon.
@@ -646,6 +686,7 @@ func switch_weapon(weapon_data: WeaponData) -> void:
 
 	spawn_weapon_model(weapon_data.weapon)
 	update_weapon_ui()
+	EventBus.on_weapon_swapped.emit(player, from_weapon, weapon_data.weapon)
 
 
 func get_weapon_position() -> Vector3:
@@ -654,6 +695,37 @@ func get_weapon_position() -> Vector3:
 	return Vector3.ZERO
 #endregion
 
+## Cards that make a swap snappier call this. `equip_multiplier` < 1 shortens the equip lockout.
+func apply_swap_grace(equip_multiplier: float = 1.0, clear_spread: bool = true) -> void:
+	fire_timer *= clampf(equip_multiplier, 0.0, 1.0)
+	if clear_spread:
+		dynamic_accuracy_spread = 0.0
+
+## Cards and abilities that change handling register under their own source id.
+## `spread` and `sway` multiply the weapon's spread and sway. 1.0 = no change.
+func set_handling_modifier(source: StringName, spread: float = 1.0, sway: float = 1.0) -> void:
+	if is_equal_approx(spread, 1.0) and is_equal_approx(sway, 1.0):
+		_handling_modifiers.erase(source)
+	else:
+		_handling_modifiers[source] = Vector2(spread, sway)
+
+
+func clear_handling_modifier(source: StringName) -> void:
+	_handling_modifiers.erase(source)
+
+
+func get_spread_multiplier() -> float:
+	var result: float = spread_multiplier
+	for modifier: Vector2 in _handling_modifiers.values():
+		result *= modifier.x
+	return result
+
+
+func get_sway_multiplier() -> float:
+	var result: float = sway_multiplier * strength_sway_multiplier
+	for modifier: Vector2 in _handling_modifiers.values():
+		result *= modifier.y
+	return result
 
 #region Aiming
 func aim_hipfire() -> void:
@@ -745,8 +817,8 @@ func dump_magazine_and_reload() -> void:
 func finish_reload_step() -> void:
 	reload.finish_reload_step()
 
-func execute_reload() -> void:
-	reload.execute_reload()
+func execute_reload(load_chamber: bool = false) -> void:
+	reload.execute_reload(load_chamber)
 
 func get_single_round_reload_time() -> float:
 	return reload.get_single_round_reload_time()

@@ -4,8 +4,10 @@
 [ext_resource type="Script" uid="uid://dtyhxdhs168m" path="res://_Assets/Components/health_component.gd" id="1_y3b75"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7b23g"]
-shading_mode = 0
 albedo_color = Color(0.6627451, 1, 1, 1)
+emission_enabled = true
+emission = Color(0.6187097, 0.7997619, 0.8353167, 1)
+emission_energy_multiplier = 13.92
 
 [sub_resource type="BoxMesh" id="BoxMesh_bhunq"]
 material = SubResource("StandardMaterial3D_7b23g")
@@ -31,16 +33,21 @@ metadata/_custom_type_script = "uid://dtyhxdhs168m"
 shape = SubResource("ConcavePolygonShape3D_7b23g")
 
 [node name="SpotLight3D" type="SpotLight3D" parent="." unique_id=1625406025]
-transform = Transform3D(1, 0, 0, 0, -0.019197226, 0.9998157, 0, -0.9998157, -0.019197226, 0, -0.077622294, 0)
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, -0.021205842, 0)
 visible = false
 light_color = Color(0.92689455, 0.9635816, 0.99385756, 1)
-light_energy = 9.696
+light_bake_mode = 1
 shadow_enabled = true
 distance_fade_enabled = true
-spot_range = 189.39
-spot_angle = 65.171135
+spot_range = 4096.0
+spot_angle = 35.94
+spot_angle_attenuation = 0.03716271
 
 [node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=951964092]
-omni_range = 43.48
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.13187963, 0)
+light_indirect_energy = 4.723
+light_volumetric_fog_energy = 7.742
+light_size = 0.346
+omni_range = 52.571
 
 [connection signal="died" from="MeshInstance3D/StaticBody3D/HealthComponent" to="." method="_on_health_component_died"]

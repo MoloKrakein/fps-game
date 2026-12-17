@@ -1,80 +1,51 @@
-# Player Base Stats & Loadout Scaling Design
+# Player Stats and Loadout Foundation
 
-## 1. Overview & Design Philosophy
-This document defines the foundational player statistics, loadout weight interactions, and combat formulas for the game. 
+This document records the current stat model, not aspirational or superseded formulas. The [Skill Card System Design Reference](./markdown/skill_card_design_reference.md) is authoritative for skill/card decisions.
 
-Unlike stealth-focused concealment systems, player agility and critical scaling are governed by **Swiftness** (Loadout Mobility)—a direct reflection of how light or heavy the player's equipped armor and weapons are. This creates a transparent build spectrum ranging from **Heavy Juggernauts** (high armor, high stagger, slow movement) to **Swift Skirmishers** (high dodge, high critical rate, fast movement, fragile armor).
+## Core stat pipeline
 
----
+`PlayerStats` resolves base stats, armor-rig modifiers, card modifiers, skill modifiers, temporary modifiers, and manual debug overrides. Flat values are added before multipliers; derived values such as swiftness, movement speed, stamina multipliers, dodge and crit are then calculated. The resolver submits skill and card modifiers through `set_build_modifiers()`.
 
-## 2. Core Stat Categories
+| Stat | Current base / rule |
+|---|---|
+| Max health | 100 |
+| Max armor | 50 without an armor rig; an equipped rig supplies its configured armor value |
+| Armor regeneration | 5 per second after a 3 second damage-free delay |
+| Damage mitigation | 0 |
+| Crit chance | 5%, capped at 45% |
+| Crit multiplier | 2.0 |
+| Dodge chance | 0%, capped at 55%; one independent roll per incoming hit |
+| Stamina pool | 100 |
+| Movement speed multiplier | 0.85 at 0 swiftness to 1.20 at 100 swiftness |
 
-### A. Survival Stats
-| Stat | Base Value | Description | Scaling & Mechanics |
-| :--- | :--- | :--- | :--- |
-| **Max Health** | `100` | Raw vitality pool. Reaching `0` triggers a downed/incapacitated state. | Does **not** regenerate passively; restored via medical items, skills, or specific Perk Deck triggers. |
-| **Max Armor** | `50` (Base) | Regenerating protective buffer that absorbs damage before Health is touched. | Determined by equipped **Armor Rig** (`20` Light up to `180` Heavy) + Skill Tree bonuses. |
-| **Armor Regen Delay** | `3.0s` | Time without taking damage before Armor begins regenerating. | Reduced by combat skills or active Perk Deck triggers (e.g., on-kill or on-stagger). |
-| **Damage Mitigation** | `0%` (Base) | Percentage reduction applied to incoming Armor/Health damage. | Gained through heavy armor rigs, cover/stance skills, or defensive Perk Decks. |
+Actual health/armor damage handling is defined in `HealthComponent`; armor gating and penetration depend on `DamageInfo` and the selected armor path. Do not promise universal no-overflow armor gating: some attacks can explicitly bypass it.
 
-> **Armor-Gating Rule:** When an incoming hit breaks the player's remaining Armor, excess damage from that single hit **does not** bleed into Health (except against specific heavy sniper/explosive attacks). This rewards maintaining even a sliver of Armor during intense firefights.
+## Loadout weight and swiftness
 
----
+Current swiftness is `clamp(100 - total_loadout_weight + flat_swiftness_bonus, 0, 100)`. Total weight includes the armor rig, equipped weapon data (including weapon attachments), and melee loadout weight. The resulting movement-speed multiplier is derived linearly from swiftness. Stamina drain and recovery multipliers also shift with swiftness.
 
-### B. Swiftness & Agility Stats (Concealment Replacement)
-**Swiftness** is a `0` to `100` rating calculated directly from the player's equipped **Armor Rig**, **Primary Weapon**, and **Secondary Weapon**.
+The loadout UI should expose the actual resolved value. Avoid hard-coded archetype numbers unless they are calculated from real armor and weapon resources.
 
-$$\text{Swiftness} = \text{clamp}\left(100 - (\text{Armor Weight} + \text{Primary Weight} + \text{Secondary Weight}),\ 0,\ 100\right)$$
+## Dodge and critical chance
 
-| Stat | Base / Range | Description | How Swiftness Scales It |
-| :--- | :--- | :--- | :--- |
-| **Swiftness** | `0 – 100` | Master agility rating displayed clearly on the loadout screen. | Light gear keeps Swiftness near `80–100`; heavy rigs + LMGs drop it toward `10–30`. |
-| **Move Speed** | `6.0 m/s` (Base) | Base walk/jog speed (Sprint is `1.45x` base speed). | Scales linearly from `-15%` (at `0` Swiftness) up to `+20%` (at `100` Swiftness). |
-| **Stamina Pool** | `100` (Base) | Resource spent on sprinting, sliding, and vaulting. | High Swiftness reduces sprint/slide stamina drain and speeds up stamina recovery. |
-| **Dodge Chance** | `0%` (Base) | Chance to completely negate an incoming bullet/projectile hit. | Requires Dodge-enabling skills/perks; scales with Swiftness and active movement states. |
+- Dodge is a flat per-hit chance, independent of sprinting, sliding, diving, vaulting, or being idle.
+- `HealthComponent.take_damage_with_info()` rolls dodge once per hit, unless `DamageInfo.bypass_evasion` is set. A successful dodge emits `EventBus.on_attack_dodged`.
+- Dodge resolves from its base/evasion contributions plus flat `dodge_chance` modifiers and is capped at 0.55.
+- There is no dodge overflow conversion into movement or reload speed and no movement-state dodge bonus in the skill tree.
+- Crit starts at 0.05 and is capped at 0.45. Swiftness contributes additional crit only when the `crit_swiftness_enabled` rule flag is active; cards may enable rules, skills remain numeric-only.
+- Aiming, mounting, and bullet-time crit bonuses are state-dependent card rules, not skill-tree defaults.
 
----
+## Skill and card boundaries
 
-### C. Offensive & Combat Handling Stats
-| Stat | Base Value | Description | Scaling & Mechanics |
-| :--- | :--- | :--- | :--- |
-| **Crit Chance** | `5%` (Base) | Chance for a hit to deal **Critical Damage** (`2.0x` base) and apply bonus stagger. | Scales with **Swiftness** via Agility skills/perks (rewarding light, fast loadouts with burst lethality). |
-| **Crit Multiplier** | `2.0x` | Damage multiplier applied on a successful Critical Hit. | Can be increased by precision/marksman skills or weapon attachments. |
-| **Impact / Stagger** | `1.0x` | Multiplier to how easily hits stumble enemies or break enemy armor thresholds. | Heavier weapons and Bruiser skills increase Impact; Critical Hits also apply a `1.5x` stagger bonus. |
-| **Weapon Handling** | `100%` | Governs ADS speed, weapon swap speed, recoil recovery, and reload speed. | Tuned through the normal Skill Tree and weapon mods. |
+- Minor Arcana skills are always flat or multiplier stat modifiers. They never add `rule_flags`.
+- Major Arcana cards own event reactions, state/rule changes, gadgets, resource loops, and their cooldown/cap behavior.
+- Keep Swords focused on weapon/melee numbers; Wands on mobility; Pentacles on armor/loadout; Cups on sustain and objectives.
+- Use `WeaponTraits` and the card's weapon-fit multiplier rather than branching on weapon classes.
 
----
+## Godot source of truth
 
-## 3. Dodge & Crit Scaling Formulas
-
-To prevent pure RNG tanking while keeping fast playstyles rewarding, **Dodge** is split into a modest **Passive Base** and a stronger **Active Movement Bonus**:
-
-### Dodge Calculation
-$$\text{Total Dodge} = \min\left(\text{Skill/Perk Base Dodge} + \text{Swiftness Bonus} + \text{Action State Bonus},\ 55\%\right)$$
-
-* **Swiftness Bonus:** Unlocks at `50+` Swiftness, granting `+0.4%` Dodge per point above `50` (up to `+20%` at `100` Swiftness) when the player has a Dodge Perk/Skill active.
-* **Action State Bonus:** Sprinting, sliding, or mid-air vaulting grants an additional `+15%` Dodge (and `+10%` for `1.5s` immediately after a slide/vault).
-* **Hard Cap:** Total Dodge is capped at **`55%`**. Any excess Dodge/Swiftness bonuses above the cap convert into `+0.5%` Move Speed and `+0.5%` Reload Speed per excess percent.
-
-### Crit Chance Calculation
-$$\text{Total Crit Chance} = \min\left(5\% + \text{Weapon/Skill Crit} + \text{Swiftness Crit Bonus},\ 45\%\right)$$
-
-* **Swiftness Crit Bonus:** With the appropriate Agility skill/perk, every `2` points of Swiftness above `40` grants `+1%` Crit Chance (up to `+30%` at `100` Swiftness).
-
----
-
-## 4. Loadout Archetype Examples
-
-| Archetype | Armor & Weapons | Swiftness | Max Armor | Typical Dodge (Active) | Typical Crit Chance | Combat Role |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Swift Skirmisher** | Light Vest + SMG + Pistol | `90` | `30` | `45% – 55%` | `30% – 40%` | High-speed flanker; relies on sprinting/sliding, armor-gating, and crit staggers. |
-| **Tactical Bruiser** | Medium Rig + Rifle + Shotgun | `55` | `85` | `15% – 25%` | `12% – 20%` | Balanced frontline fighter; mixes moderate armor sustain with light dodge/crit. |
-| **Heavy Vanguard** | Heavy Rig + LMG + Launcher | `20` | `180` | `0%` | `5%` | Anchor tank; absorbs sustained fire, suppresses corridors, and shatters enemy armor. |
-
----
-
-## 5. Godot Implementation Notes (Resource Architecture)
-To keep this clean and modular in Godot 4:
-* **`PlayerStatsResource` (`Resource`):** Holds base values (`base_health`, `base_armor`, `base_speed`, `armor_regen_delay`) plus equipment weight inputs.
-* **`StatModifier` / Buff Pipeline:** Collects flat and percentage modifiers from equipped **Armor**, **Weapons**, **Skill Tree nodes**, and the **3-Tier Perk Deck** slots, recalculating derived stats (`swiftness`, `dodge_chance`, `crit_chance`, `move_speed`) whenever equipment or temporary combat states (e.g., `is_sprinting`, `is_sliding`) change.
-* **UI Feedback:** Display `Swiftness` (`0–100`) alongside live previews of `Max Armor`, `Dodge % (Idle / Moving)`, and `Crit %` directly in the loadout menu so players can optimize breakpoints effortlessly.
+- Base and derived values: `_Assets/Player/components/PlayerStats.gd`
+- Loadout weight: `PlayerStats._get_loadout_weight()` and `Weapon.get_loadout_weight()`
+- Incoming damage, dodge and armor behavior: `_Assets/Components/health_component.gd`
+- Player build and skill ranks: `_Assets/Player/components/PlayerBuildResolver.gd`
+- Card and skill design decisions: `.github/markdown/skill_card_design_reference.md`

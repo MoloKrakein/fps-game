@@ -28,6 +28,8 @@ var bypass_armor: bool = false
 # Whether the damage bypasses evasion.
 var bypass_evasion: bool = false
 var bypass_armor_gating: bool = false
+var is_melee: bool = false
+var is_execution: bool = false
 
 func _init(p_damage: float = 0.0, p_attacker: Node = null, p_type: String = "bullet") -> void:
 	raw_damage = p_damage

@@ -1,0 +1,170 @@
+[gd_scene format=3 uid="uid://uh6cfflmaimf"]
+
+[ext_resource type="Script" uid="uid://5t8m65hpuu7i" path="res://_Assets/Weapon/Scripts/Model/Scripts/weapon_model.gd" id="1_qfc63"]
+[ext_resource type="Script" uid="uid://c6s8by6wlubla" path="res://_Assets/Weapon/attachment/Scripts/attachment_fit.gd" id="2_oo46r"]
+[ext_resource type="Resource" uid="uid://bft80mdfaslva" path="res://Resources/Attachments/Optics/4x_scope.tres" id="3_jtlrl"]
+[ext_resource type="PackedScene" uid="uid://gypergadlhjc" path="res://Art/3D/Blender/Weapon/AR416/export/AR416.glb" id="3_omrth"]
+[ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="4_631vl"]
+[ext_resource type="Resource" uid="uid://dq37t57tyb7v5" path="res://Resources/Attachments/Optics/red_dot.tres" id="4_jtlrl"]
+[ext_resource type="Resource" uid="uid://bewoeqyukvpk6" path="res://Resources/Attachments/Module/Laser/laser1.tres" id="5_3xira"]
+[ext_resource type="Script" uid="uid://bnk6xtqvb0hqq" path="res://_Assets/Weapon/VFX/muzzle_flash.gd" id="5_vgxpt"]
+[ext_resource type="Resource" uid="uid://c2pwq7v11v2gy" path="res://Resources/Attachments/Muzzle Device/Supp_gen_1.tres" id="6_uer85"]
+[ext_resource type="Resource" uid="uid://dconbcf2phnk6" path="res://Resources/Attachments/Optics/holo_sight.tres" id="7_oh2wu"]
+[ext_resource type="Resource" uid="uid://c64camypxducp" path="res://Resources/Attachments/Underbarrels/vertical_grip.tres" id="8_bwwb7"]
+[ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="10_ex8ux"]
+[ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="11_ex8ux"]
+[ext_resource type="Script" uid="uid://csp53xj462vmj" path="res://_Assets/Weapon/Scripts/weapon_animation.gd" id="13_75jmf"]
+[ext_resource type="PackedScene" uid="uid://b8j77gil8vg70" path="res://Art/Assets/Weapon/VFX/ejection_gas.tscn" id="13_egbc5"]
+[ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="14_614sg"]
+[ext_resource type="PackedScene" uid="uid://c3l7qo7dkkxio" path="res://Art/Assets/Weapon/Animations/general_weapon_animation_tree.tscn" id="17_ex8ux"]
+
+[sub_resource type="Resource" id="Resource_qllkt"]
+script = ExtResource("2_oo46r")
+attachment = ExtResource("3_jtlrl")
+scale_multiplier = Vector3(1.3, 1.3, 1.3)
+ads_offset = Vector3(0, 0.04, 0)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_mg82a"]
+script = ExtResource("2_oo46r")
+attachment = ExtResource("4_jtlrl")
+scale_multiplier = Vector3(1.4, 1.4, 1.4)
+ads_offset = Vector3(0, 0.045, 0)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_5yekf"]
+script = ExtResource("2_oo46r")
+attachment = ExtResource("5_3xira")
+position_offset = Vector3(0, 0, -0.02)
+scale_multiplier = Vector3(1.3, 1.3, 1.3)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_3dwt8"]
+script = ExtResource("2_oo46r")
+attachment = ExtResource("6_uer85")
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_dwpih"]
+script = ExtResource("2_oo46r")
+attachment = ExtResource("7_oh2wu")
+position_offset = Vector3(0, 0.04, 0.008)
+scale_multiplier = Vector3(1.5, 1.5, 1.5)
+ads_offset = Vector3(0, 0.05, 0.254)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_oh2wu"]
+script = ExtResource("2_oo46r")
+attachment = ExtResource("8_bwwb7")
+position_offset = Vector3(0, 0.1, 0)
+scale_multiplier = Vector3(0.4, 0.4, 0.4)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_o08ba"]
+script = ExtResource("14_614sg")
+slide_bones = PackedStringArray()
+body_bones = PackedStringArray()
+metadata/_custom_type_script = "uid://drvmna7qr33n4"
+
+[node name="AR416_model" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("muzzle_socket", "ejection_socket", "optic_socket", "underbarrel_socket", "muzzle_socket_attachment", "accessory_socket", "builtin_iron_sight_mesh", "default_stock_mesh", "default_grip_mesh", "default_magazine_mesh", "iron_sight_point", "ammo_display")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.066431046)
+script = ExtResource("1_qfc63")
+muzzle_socket = NodePath("Muzzle")
+ejection_socket = NodePath("EjectionPort")
+optic_socket = NodePath("AR416/Armature/Skeleton3D/BodySkelleton/Optics")
+underbarrel_socket = NodePath("AR416/Armature/Skeleton3D/BodySkelleton/Underbarrels")
+muzzle_socket_attachment = NodePath("AR416/Armature/Skeleton3D/BodySkelleton/MuzzleDevice")
+accessory_socket = NodePath("AR416/Armature/Skeleton3D/BodySkelleton/Accessories")
+builtin_iron_sight_mesh = [NodePath("AR416/Armature/Skeleton3D/Front Sight"), NodePath("AR416/Armature/Skeleton3D/Back Sight")]
+default_stock_mesh = NodePath("AR416/Armature/Skeleton3D/Stock")
+default_grip_mesh = NodePath("AR416/Armature/Skeleton3D/Grip")
+default_magazine_mesh = NodePath("AR416/Armature/Skeleton3D/Magazine")
+iron_sight_point = NodePath("AR416/Armature/Skeleton3D/BodySkelleton/Optics")
+attachment_fits = Array[ExtResource("2_oo46r")]([SubResource("Resource_qllkt"), SubResource("Resource_mg82a"), SubResource("Resource_5yekf"), SubResource("Resource_3dwt8"), SubResource("Resource_dwpih"), SubResource("Resource_oh2wu")])
+ammo_display = NodePath("AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition")
+
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17400041, -3.4161327)
+script = ExtResource("5_vgxpt")
+flash_particles = NodePath("../AR416/Armature/Skeleton3D/BodySkelleton/MuzzleFlash")
+light = NodePath("OmniLight3D")
+gas_particles = NodePath("SmokeEffect/GPUParticles3D")
+
+[node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
+shadow_enabled = true
+
+[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("11_ex8ux")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04387918, -0.03757739)
+
+[node name="EjectionPort" type="Node3D" parent="." unique_id=1273286915]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1286308, 0.17789151, -0.39674383)
+
+[node name="EjectionGas" parent="EjectionPort" unique_id=43295143 instance=ExtResource("13_egbc5")]
+transform = Transform3D(0.08, 0, 0, 0, 0.08, 0, 0, 0, 0.08, 0.1300508, -0.008623421, 0)
+
+[node name="AR416" parent="." unique_id=1425081176 instance=ExtResource("3_omrth")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -0.27754605, -0.46143073)
+
+[node name="BodySkelleton" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 604442225) index="0" unique_id=1242988179]
+bone_name = "body"
+bone_idx = 0
+use_external_skeleton = true
+external_skeleton = NodePath("..")
+
+[node name="MuzzleFlash" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=1167202502 instance=ExtResource("10_ex8ux")]
+transform = Transform3D(-5.403562e-22, -1.739784, -1.2361909e-14, -7.604837e-08, 1.2361909e-14, -1.739784, 1.739784, 0, -7.604837e-08, -0.23818345, 4.294296, 2.2470026e-07)
+
+[node name="Optics" type="Marker3D" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=581117067]
+transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, -0.661, -1.195, 0)
+
+[node name="MuzzleDevice" type="Marker3D" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=52446211]
+transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, -0.19254667, 4.3496065, 5.677633e-07)
+
+[node name="Accessories" type="Marker3D" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=526806416]
+transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, -1.0658141e-14, -4.371139e-08, -1, 1, -4.371139e-08, -1.0658141e-14, -0.19254667, 1.2824063, 0.4132454)
+
+[node name="Underbarrels" type="Marker3D" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=216068345]
+transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, 0.1545935, 1.243, 6.757503e-09)
+
+[node name="magazine" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 604442225) index="8" unique_id=937029292]
+bone_name = "mag"
+bone_idx = 10
+
+[node name="AmmoCounterPosition" type="Node3D" parent="AR416/Armature/Skeleton3D/magazine" unique_id=629444751]
+transform = Transform3D(-0.725, 4.0000344e-08, 6.963694e-08, 6.131875e-08, 0.68169034, 0.24682571, -5.1858944e-08, 0.24682571, -0.68169034, 1.156283, 0.49990964, -0.06290448)
+
+[node name="GUI" parent="AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_631vl")]
+transform = Transform3D(1.0000006, 2.6645346e-15, 1.5987205e-14, -2.6645353e-15, 1.0000005, 2.9802322e-08, -1.598721e-14, -2.9802326e-08, 1.0000004, -0.040603045, 0.023514083, -0.030486345)
+
+[node name="Dummy" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 604442225) index="9" unique_id=2103295706]
+bone_name = "dummymags"
+bone_idx = 21
+
+[node name="AmmoCounterPosition" type="Node3D" parent="AR416/Armature/Skeleton3D/Dummy" unique_id=1493062228]
+transform = Transform3D(-0.725, 4.0000344e-08, 6.963694e-08, 6.131875e-08, 0.68169034, 0.24682571, -5.1858944e-08, 0.24682571, -0.68169034, 1.156283, 0.49990964, -0.06290448)
+
+[node name="GUI" parent="AR416/Armature/Skeleton3D/Dummy/AmmoCounterPosition" unique_id=1534545971 instance=ExtResource("4_631vl")]
+transform = Transform3D(1.0000006, 2.6645346e-15, 1.5987205e-14, -2.6645353e-15, 1.0000005, 2.9802322e-08, -1.598721e-14, -2.9802326e-08, 1.0000004, -0.040603045, 0.023514083, -0.030486345)
+
+[node name="GripHand" type="Marker3D" parent="." unique_id=1897020530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.47601122, 0.098496675)
+
+[node name="SupportHand" type="Marker3D" parent="." unique_id=816410030]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.046890527, -1.3306532)
+
+[node name="RecoilPivot" type="Marker3D" parent="." unique_id=1733188836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05807057, 1.1021491)
+
+[node name="WeaponAnimation" type="Node" parent="." unique_id=1110659900 node_paths=PackedStringArray("weapon_animation_tree", "animation_player")]
+script = ExtResource("13_75jmf")
+weapon_animation_tree = NodePath("../AnimationTree")
+animation_player = NodePath("../AR416/AnimationPlayer")
+clip_map = SubResource("Resource_o08ba")
+metadata/_custom_type_script = "uid://csp53xj462vmj"
+
+[node name="AnimationTree" parent="." unique_id=1277320455 instance=ExtResource("17_ex8ux")]
+root_node = NodePath("../AR416")
+anim_player = NodePath("../AR416/AnimationPlayer")
+parameters/ActionLayer/observer = null
+
+[editable path="Muzzle/SmokeEffect"]
+[editable path="AR416"]

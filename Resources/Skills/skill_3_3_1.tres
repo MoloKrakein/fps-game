@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="SkillNodeData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="1_1arre"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SkillNodeData.gd" id="2_cpxey"]
+
+[sub_resource type="Resource" id="Resource_o3tld"]
+script = ExtResource("1_1arre")
+flat_modifiers = Dictionary[StringName, float]({
+&"bullet_time_regen_multiplier": 0.15000000000000002
+})
+
+[sub_resource type="Resource" id="Resource_ewpgr"]
+script = ExtResource("1_1arre")
+flat_modifiers = Dictionary[StringName, float]({
+&"bullet_time_regen_multiplier": 0.1
+})
+
+[resource]
+script = ExtResource("2_cpxey")
+node_id = &"skill_3_3_1"
+display_name = "Combat Logistics"
+branch = 3
+tier = 3
+description = "Builds on lower-tier fieldcraft utility."
+basic_stat_modifiers = Array[ExtResource("1_1arre")]([SubResource("Resource_ewpgr")])
+ace_stat_modifiers = Array[ExtResource("1_1arre")]([SubResource("Resource_o3tld")])

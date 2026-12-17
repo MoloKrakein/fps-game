@@ -6,14 +6,12 @@
 [ext_resource type="Resource" uid="uid://dq37t57tyb7v5" path="res://Resources/Attachments/Optics/red_dot.tres" id="3_k02rg"]
 [ext_resource type="Resource" uid="uid://bft80mdfaslva" path="res://Resources/Attachments/Optics/4x_scope.tres" id="4_2ib5x"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="4_rjpr8"]
-[ext_resource type="Script" uid="uid://c284xg3j4logh" path="res://_Assets/Weapon/Scripts/Actions/action_event.gd" id="5_evt01"]
 [ext_resource type="PackedScene" uid="uid://c0ugfy7fv16ij" path="res://Art/3D/Blender/Weapon/Pistol HM40/Husqvarna m40.glb" id="5_tdxsd"]
-[ext_resource type="Script" uid="uid://chw0y0ybqasl0" path="res://_Assets/Weapon/Scripts/Actions/action_def.gd" id="6_def01"]
 [ext_resource type="PackedScene" path="res://_Assets/Weapon/Rig/weapon_animation_rig.tscn" id="7_rig01"]
 [ext_resource type="Texture2D" uid="uid://c2qcunyo5bi4n" path="res://_Assets/VFX/Textures/muzzle_flash_sheet.png" id="8_flashtex"]
-[ext_resource type="Texture2D" uid="uid://c1amatg6j1arj" path="res://_Assets/VFX/Textures/gas_puff_sheet.png" id="9_gastex"]
-[ext_resource type="Script" uid="uid://d3g0bspq6rbg" path="res://_Assets/Weapon/VFX/gas_burst.gd" id="10_gas"]
+[ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="11_jpd42"]
 [ext_resource type="PackedScene" uid="uid://b3omxsrtjs340" path="res://Art/Assets/Weapon/Pistol/ejection_gas.tscn" id="11_tdxsd"]
+[ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="12_fannd"]
 
 [sub_resource type="Resource" id="Resource_cbvsw"]
 script = ExtResource("2_cbvsw")
@@ -47,106 +45,6 @@ particles_anim_loop = false
 material = SubResource("StandardMaterial3D_flash")
 size = Vector2(0.2, 0.2)
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_blast"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bwwb7"]
-transparency = 1
-shading_mode = 0
-vertex_color_use_as_albedo = true
-albedo_texture = ExtResource("9_gastex")
-disable_receive_shadows = true
-billboard_mode = 3
-billboard_keep_scale = true
-particles_anim_h_frames = 4
-particles_anim_v_frames = 4
-particles_anim_loop = false
-
-[sub_resource type="QuadMesh" id="QuadMesh_blast"]
-material = SubResource("StandardMaterial3D_bwwb7")
-size = Vector2(0.4, 0.4)
-
-[sub_resource type="Resource" id="Event_rack_pull"]
-script = ExtResource("5_evt01")
-event_name = &"pull"
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rack_peak"]
-script = ExtResource("5_evt01")
-event_name = &"peak"
-fraction = 0.45
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rack_release"]
-script = ExtResource("5_evt01")
-event_name = &"release"
-fraction = 0.55
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rack_closed"]
-script = ExtResource("5_evt01")
-event_name = &"closed"
-fraction = 1.0
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="ActionDef_rack"]
-script = ExtResource("6_def01")
-id = &"rack"
-clip_role = &"rack"
-fade_in = 0.05
-fade_out = 0.1
-events = Array[ExtResource("5_evt01")]([SubResource("Event_rack_pull"), SubResource("Event_rack_peak"), SubResource("Event_rack_release"), SubResource("Event_rack_closed")])
-
-[sub_resource type="Resource" id="Event_rl_out"]
-script = ExtResource("5_evt01")
-event_name = &"mag_out"
-fraction = 0.3
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_rl_in"]
-script = ExtResource("5_evt01")
-event_name = &"mag_in"
-fraction = 0.85
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="ActionDef_reload_loaded"]
-script = ExtResource("6_def01")
-id = &"loaded_reload"
-clip_role = &"reload_loaded"
-events = Array[ExtResource("5_evt01")]([SubResource("Event_rl_out"), SubResource("Event_rl_in")])
-
-[sub_resource type="Resource" id="Event_re_out"]
-script = ExtResource("5_evt01")
-event_name = &"mag_out"
-fraction = 0.3
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="Event_re_in"]
-script = ExtResource("5_evt01")
-event_name = &"mag_in"
-fraction = 0.85
-show_parts = null
-hide_parts = null
-
-[sub_resource type="Resource" id="ActionDef_reload_empty"]
-script = ExtResource("6_def01")
-id = &"empty_reload"
-clip_role = &"reload_empty"
-events = Array[ExtResource("5_evt01")]([SubResource("Event_re_out"), SubResource("Event_re_in")])
-
-[sub_resource type="Resource" id="ActionDef_equip"]
-script = ExtResource("6_def01")
-id = &"equip"
-clip_role = &"equip"
-fade_in = 0.0
-fade_out = 0.12
-
 [node name="PistolModel" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("muzzle_socket", "ejection_socket", "optic_socket", "iron_sight_point", "ammo_display")]
 script = ExtResource("1_2kfvb")
 muzzle_socket = NodePath("Muzzle")
@@ -154,12 +52,12 @@ ejection_socket = NodePath("EjectionPort")
 optic_socket = NodePath("Husqvarna m40/Armature/Skeleton3D/slide/Optic_slot")
 iron_sight_point = NodePath("Husqvarna m40/Armature/Skeleton3D/slide/Optic_slot")
 attachment_fits = Array[ExtResource("2_cbvsw")]([SubResource("Resource_cbvsw"), SubResource("Resource_6cgx4")])
-ammo_display = NodePath("Husqvarna m40/Armature/Skeleton3D/slide/AmmoCounterPosition")
+ammo_display = NodePath("Husqvarna m40/Armature/Skeleton3D/Magazine/AmmoCounterPosition")
 
 [node name="Husqvarna m40" parent="." unique_id=924978777 instance=ExtResource("5_tdxsd")]
 transform = Transform3D(-3.934025e-09, 0, 0.09, 0, 0.09, 0, -0.09, 0, -3.934025e-09, 0, 0.021161556, 0.22105104)
 
-[node name="Skeleton3D" parent="Husqvarna m40/Armature" parent_id_path=PackedInt32Array(924978777, 1573197285) index="0" unique_id=1760882106]
+[node name="Skeleton3D" parent="Husqvarna m40/Armature" parent_id_path=PackedInt32Array(924978777, 112657087) index="0" unique_id=2035898327]
 bones/0/position = Vector3(1.9035252, 0.71347374, -1.2086669e-07)
 bones/0/rotation = Quaternion(3.463971e-08, 3.951305e-16, 0.5097015, 0.8603514)
 bones/1/position = Vector3(-1.5794901, 3.0401938, 4.4999783e-07)
@@ -169,25 +67,29 @@ bones/3/position = Vector3(-2.5479477e-07, 1.6879048, -0.5344526)
 bones/5/position = Vector3(-0.427473, 3.9968894, 6.720239e-07)
 bones/6/rotation = Quaternion(0.70031726, 0.09775448, 0.70031697, -0.09775473)
 
-[node name="slide" parent="Husqvarna m40/Armature/Skeleton3D" index="0" unique_id=1304565519]
+[node name="slide" parent="Husqvarna m40/Armature/Skeleton3D" index="0" unique_id=1080443769]
 transform = Transform3D(2.3106114e-07, 1.0523744e-15, 0.99999994, 4.961812e-08, 1.0000001, -2.9802337e-08, -1, 8.940698e-08, 2.0310674e-07, -1.8072871, 2.2587018, 7.7429553e-07)
 
 [node name="Optic_slot" type="Marker3D" parent="Husqvarna m40/Armature/Skeleton3D/slide" index="0" unique_id=1129605692]
 transform = Transform3D(-2.3888888, -4.8519945e-07, -1.0916184e-07, 1.41105305e-08, 7.8313883e-07, -2.3888888, 5.519794e-07, -2.3888888, -8.543335e-07, 0.0034639125, 0.44537073, -0.35429144)
 
-[node name="AmmoCounterPosition" type="Node3D" parent="Husqvarna m40/Armature/Skeleton3D/slide" index="1" unique_id=1112189428]
-transform = Transform3D(-11.111111, -1.949075e-06, -1.2457039e-06, 6.563038e-08, 3.7827656, -10.447367, 2.567346e-06, -10.447368, -3.7827663, 1.5894691, 0.21607438, 2.698578)
+[node name="Magazine" type="BoneAttachment3D" parent="Husqvarna m40/Armature/Skeleton3D" index="2" unique_id=1591740799]
+transform = Transform3D(3.987523e-09, -0.84862596, 0.52899355, 1.7399965e-07, 0.52899355, 0.84862596, -1, 8.943668e-08, 1.511116e-07, 0.4827485, 2.4910588, 3.084375e-07)
+bone_name = "mag"
+bone_idx = 2
 
-[node name="GUI" parent="Husqvarna m40/Armature/Skeleton3D/slide/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_rjpr8")]
+[node name="AmmoCounterPosition" type="Node3D" parent="Husqvarna m40/Armature/Skeleton3D/Magazine" unique_id=1112189428]
+transform = Transform3D(-11.111111, 4.565146e-07, -1.3926298e-06, 7.2819705e-07, 10.866963, -2.3164365, 1.2519481e-06, -2.3164356, -10.866962, 1.5894681, -0.35531333, 0.20229812)
+
+[node name="GUI" parent="Husqvarna m40/Armature/Skeleton3D/Magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_rjpr8")]
 transform = Transform3D(1, -9.4232415e-21, -1.4823077e-21, 0, 1.0000002, 0, -1.323489e-23, 0, 1.0000002, -0.087416366, 0.1318486, 0.097934395)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("particles", "muzzle_gas", "ejection_gas", "light")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17425191, -0.6091657)
 script = ExtResource("1_w2u2j")
-particles = NodePath("GPUParticles3D")
-muzzle_gas = NodePath("MuzzleGas")
-ejection_gas = NodePath("../EjectionPort/EjectionGas")
+flash_particles = NodePath("MuzzleFlash")
 light = NodePath("OmniLight3D")
+gas_particles = NodePath("SmokeEffect/GPUParticles3D")
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="Muzzle" unique_id=25292793]
 emitting = false
@@ -199,25 +101,21 @@ local_coords = true
 process_material = SubResource("ParticleProcessMaterial_flash")
 draw_pass_1 = SubResource("QuadMesh_flash")
 
-[node name="MuzzleGas" type="GPUParticles3D" parent="Muzzle" unique_id=581755438]
-cast_shadow = 0
-amount = 12
-lifetime = 0.25
-process_material = SubResource("ParticleProcessMaterial_blast")
-draw_pass_1 = SubResource("QuadMesh_blast")
-script = ExtResource("10_gas")
-reach = 0.35
-
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
+
+[node name="MuzzleFlash" parent="Muzzle" unique_id=1167202502 instance=ExtResource("11_jpd42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02822429, -0.009126842)
+
+[node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("12_fannd")]
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1273286915]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04194942, 0.15890002, -0.11664744)
 
 [node name="EjectionGas" parent="EjectionPort" unique_id=905505901 instance=ExtResource("11_tdxsd")]
+visible = false
 
 [node name="WeaponAnimation" parent="." unique_id=2133800285 node_paths=PackedStringArray("animation_player") instance=ExtResource("7_rig01")]
 animation_player = NodePath("../Husqvarna m40/AnimationPlayer")
-actions = Array[ExtResource("6_def01")]([SubResource("ActionDef_rack"), SubResource("ActionDef_reload_loaded"), SubResource("ActionDef_reload_empty"), SubResource("ActionDef_equip")])
 
 [node name="Magazine" type="Node3D" parent="." unique_id=2029134148]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18483877, 0.083248034)
@@ -226,3 +124,4 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18483877, 0.083248034)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07926726, 0.05194989)
 
 [editable path="Husqvarna m40"]
+[editable path="Muzzle/SmokeEffect"]

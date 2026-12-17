@@ -61,30 +61,27 @@ const NODE_HELD_OPEN_LAYER: StringName = &"HeldOpenLayer"
 ## clips that would animate a bone twice are always printed in debug builds.
 @export var audit_verbose: bool = false
 
-@export_category("Body motion and physics")
-## How fast the ADS body scaling eases in and out.
+@export_category("ADS action motion")
+## Ease the ADS body-motion scale into and out of weapon actions.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var body_damping_blend_time: float = 0.12
-## Influence of spring bone physics (a SpringBoneSimulator3D under the skeleton) while an action
-## plays. 1 = unchanged. Lower it to calm jiggle during reloads.
-@export_range(0.0, 1.0, 0.01) var action_physics_influence: float = 1.0
 
 ## role -> resolved clip name ("" = not found)
 var _clips: Dictionary = {}
 var _warned_roles: Dictionary = {}
-var _skeleton: Skeleton3D
 var _slide_paths: Array[String] = []   # track paths of the slide bones, as written in the layer filter
+var _skeleton: Skeleton3D
 var _slide_driven: bool = false        # the current action's clip animates the slide bone
 var _shot_started: bool = false        # the ActionLayer has been seen playing since play_action()
 var _shot_wait: float = 0.0            # seconds since play_action() while the shot has not started
 var _slide_bone_names: PackedStringArray = PackedStringArray()
 var _body_bones: PackedStringArray = PackedStringArray()
 var _body_bone_idx: PackedInt32Array = PackedInt32Array()
-var _damp_pos: float = 1.0         # body movement kept while scaling is fully on (1 = no change)
-var _damp_rot: float = 1.0         # body rotation kept
-var _damp_requested: bool = false  # the current action asked for body scaling
-var _damp_blend: float = 0.0       # 0 = clip as authored, 1 = fully scaled
 var _physics_nodes: Array[SkeletonModifier3D] = []
-var _physics_blend: float = 1.0
+var _active_action_id: StringName = &""
+var _damp_pos: float = 1.0
+var _damp_rot: float = 1.0
+var _damp_requested: bool = false
+var _damp_blend: float = 0.0
 var _part_cache: Dictionary = {}     # part name -> Node3D (or null)
 var _part_original: Dictionary = {}  # Node3D -> visibility before the action changed it
 var _warned_parts: Dictionary = {}
@@ -109,11 +106,10 @@ func _process(delta: float) -> void:
 	var dt: float = PlayerTime.real(delta)
 	weapon_animation_tree.advance(dt)
 
-	# advance() has just written the animated pose into the skeleton, so what follows adjusts
-	# that pose before it is drawn.
+	# advance() has just written the animated pose into the skeleton, so ADS action
+	# scaling adjusts the body pose before it is drawn.
 	var active: bool = bool(weapon_animation_tree.get(action_active_param))
 	_update_body_scaling(dt, active)
-	_update_physics_influence(dt, active)
 	# The slide bone goes back to the code only after the shot has really played and ended. Right after
 	# play_action() the layer can still read "not active" for a frame, which must not count as "ended".
 	if active:
@@ -377,9 +373,8 @@ func _report(lines: PackedStringArray, critical_missing: PackedStringArray, no_s
 #region Actions (reload / rack / equip)
 ## Plays an action's clip through the ActionLayer. Returns false when the weapon has no
 ## clip for that role yet: the visual is skipped, gameplay timing is unaffected.
-## `speed` scales the clip (1.0 = authored speed).
-## `body_motion` scales the clip's movement (x) and rotation (y) of the weapon body bone, for
-## reloads while aiming down sights. Vector2.ONE leaves the clip as authored.
+## `speed` scales the clip (1.0 = authored speed). `body_motion` scales the
+## body movement and rotation for ADS actions, leaving hands and weapon parts intact.
 func play_action(def: ActionDef, speed: float = 1.0, body_motion: Vector2 = Vector2.ONE) -> bool:
 	if weapon_animation_tree == null or def == null:
 		return false
@@ -401,41 +396,29 @@ func play_action(def: ActionDef, speed: float = 1.0, body_motion: Vector2 = Vect
 		return false
 
 	clip_node.animation = StringName(clip)
-	# A clip that animates the slide itself has no fades: they would blend the handle with the code's pose.
-	layer.fadein_time = 0.0 if def.drives_slide else def.fade_in
-	layer.fadeout_time = 0.0 if def.drives_slide else def.fade_out
+	_active_action_id = def.id
+	if def.id == &"empty_reload" or def.id == &"loaded_reload" or def.id == &"quick_reload":
+		# Reload clips own the complete pose and must never blend.
+		layer.fadein_time = 0.0
+		layer.fadeout_time = 0.0
+	else:
+		# Rack clips retain their OneShot fades, except clips that explicitly
+		# drive the slide/bolt so they remain in sole control of that bone.
+		layer.fadein_time = 0.0 if def.drives_slide else def.fade_in
+		layer.fadeout_time = 0.0 if def.drives_slide else def.fade_out
 	_shot_started = false
 	_shot_wait = 0.0
-	set_slide_driven(def.drives_slide)
 	_damp_pos = body_motion.x
 	_damp_rot = body_motion.y
 	_damp_requested = body_motion.x < 1.0 or body_motion.y < 1.0
+	set_slide_driven(def.drives_slide)
 	set_action_speed(speed)
 	weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE)
 	return true
 
 
-## Fade the action out (if its clip is still playing) and reset the playback speed.
-func end_action() -> void:
-	if weapon_animation_tree == null:
-		return
-	set_action_speed(1.0)
-	weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
-
-
-## Synchronizes the held-open clip's final frame with WeaponData.bolt_held_open.
-func set_bolt_held_open(held: bool) -> void:
-	var blend: float = 1.0 if held else 0.0
-	if held and get_clip(ClipResolver.ROLE_HELD_OPEN) == "":
-		_note_missing_role(ClipResolver.ROLE_HELD_OPEN)
-		blend = 0.0
-	if weapon_animation_tree != null and weapon_animation_tree.get(held_open_blend_param) != null:
-		weapon_animation_tree.set(held_open_blend_param, blend)
-
-
-## Scales the clip's movement and rotation of the body bone(s) around their rest pose. The weapon
-## model is already placed at the aim by the procedural stance, so scaling the body's own motion
-## keeps the weapon near the aim while the other bones animate normally. Eases in and out.
+## Scale the action's body bones around their rest pose while ADS, easing both
+## the scale-in and restore to avoid snapping at action boundaries.
 func _update_body_scaling(dt: float, active: bool) -> void:
 	var target: float = 1.0 if (active and _damp_requested) else 0.0
 	var step: float = dt / maxf(body_damping_blend_time, 0.001)
@@ -447,23 +430,32 @@ func _update_body_scaling(dt: float, active: bool) -> void:
 	var rot_scale: float = lerpf(1.0, _damp_rot, _damp_blend)
 	for idx: int in _body_bone_idx:
 		var rest: Transform3D = _skeleton.get_bone_rest(idx)
-		var rest_pos: Vector3 = rest.origin
 		var rest_rot: Quaternion = rest.basis.get_rotation_quaternion()
 		var pos: Vector3 = _skeleton.get_bone_pose_position(idx)
 		var rot: Quaternion = _skeleton.get_bone_pose_rotation(idx)
-		_skeleton.set_bone_pose_position(idx, rest_pos + (pos - rest_pos) * pos_scale)
+		_skeleton.set_bone_pose_position(idx, rest.origin + (pos - rest.origin) * pos_scale)
 		_skeleton.set_bone_pose_rotation(idx, rest_rot.slerp(rot, rot_scale))
 
 
-## Calms spring bone physics while an action plays (action_physics_influence).
-func _update_physics_influence(dt: float, active: bool) -> void:
-	if _physics_nodes.is_empty():
+## Fade the action out (if its clip is still playing) and reset the playback speed.
+func end_action() -> void:
+	if weapon_animation_tree == null:
 		return
-	var target: float = action_physics_influence if active else 1.0
-	_physics_blend = move_toward(_physics_blend, target, dt * 6.0)
-	for node: SkeletonModifier3D in _physics_nodes:
-		if is_instance_valid(node):
-			node.influence = _physics_blend
+	set_action_speed(1.0)
+	if _active_action_id == &"empty_reload" or _active_action_id == &"loaded_reload" or _active_action_id == &"quick_reload":
+		weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_ABORT)
+	else:
+		weapon_animation_tree.set(action_request_param, AnimationNodeOneShot.ONE_SHOT_REQUEST_FADE_OUT)
+
+
+## Synchronizes the held-open clip's final frame with WeaponData.bolt_held_open.
+func set_bolt_held_open(held: bool) -> void:
+	var blend: float = 1.0 if held else 0.0
+	if held and get_clip(ClipResolver.ROLE_HELD_OPEN) == "":
+		_note_missing_role(ClipResolver.ROLE_HELD_OPEN)
+		blend = 0.0
+	if weapon_animation_tree != null and weapon_animation_tree.get(held_open_blend_param) != null:
+		weapon_animation_tree.set(held_open_blend_param, blend)
 
 
 ## Lets the action layer apply the slide / charging handle bone too (the clip animates it), or hands it back
@@ -499,6 +491,25 @@ func get_action_def(id: StringName) -> ActionDef:
 	return null
 
 
+func get_action_def_or_default(id: StringName) -> ActionDef:
+	var def: ActionDef = get_action_def(id)
+	return def if def != null else make_default_action_def(id)
+
+
+## A default rack card uses the authored slide tracks when the clip actually moves them.
+func make_default_action_def(id: StringName) -> ActionDef:
+	var def: ActionDef = ActionDef.make_default(id)
+	if id != &"rack" or animation_player == null:
+		return def
+
+	var clip: String = get_clip(def.get_clip_role())
+	if clip == "" or not animation_player.has_animation(clip):
+		return def
+	if _animation_moves_slide_bone(animation_player.get_animation(clip)):
+		def.drives_slide = true
+	return def
+
+
 func _action_layer() -> AnimationNodeOneShot:
 	var blend_tree: AnimationNodeBlendTree = weapon_animation_tree.tree_root as AnimationNodeBlendTree
 	if blend_tree == null or not blend_tree.has_node(NODE_ACTION_LAYER):
@@ -515,7 +526,10 @@ func _note_missing_role(role: StringName) -> void:
 
 
 #region Clip audit (finds bones that would be animated twice)
-const _AUDIT_ACTIONS: Array[StringName] = [&"rack", &"rack_hold", &"rack_release", &"loaded_reload", &"empty_reload", &"quick_reload", &"equip"]
+const _AUDIT_ACTIONS: Array[StringName] = [
+	&"rack", &"rack_hold", &"rack_release", &"rack_empty_open", &"rack_empty_close",
+	&"loaded_reload", &"empty_reload", &"quick_reload", &"equip",
+]
 
 
 ## Lists which bones each clip keys and warns about setups where one bone is animated by two things at
@@ -548,9 +562,7 @@ func audit_clips() -> void:
 	# action cards and their clips
 	var rack_clips: Dictionary = {}  # clip name -> action ids using it
 	for id: StringName in _AUDIT_ACTIONS:
-		var def: ActionDef = get_action_def(id)
-		if def == null:
-			def = ActionDef.make_default(id)
+		var def: ActionDef = get_action_def_or_default(id)
 		var role: StringName = def.get_clip_role()
 		var clip: String = get_clip(role)
 		if clip == "":
@@ -563,14 +575,15 @@ func audit_clips() -> void:
 		var bones: PackedStringArray = keyed_cache[clip]
 		table.append("  action %s  \"%s\"  %.2fs  drives_slide=%s  keys: %s" % [String(id).rpad(13), clip, animation_player.get_animation(clip).length, def.drives_slide, _join_or_none(bones)])
 
+		var clip_moves_slide: bool = _animation_moves_slide_bone(animation_player.get_animation(clip))
 		var keys_slide: PackedStringArray = PackedStringArray()
 		for b: String in bones:
 			if _slide_bone_names.has(b):
 				keys_slide.append(b)
-		if def.drives_slide and keys_slide.is_empty():
-			warnings.append("card '%s' has drives_slide ON but its clip '%s' keys no slide bone." % [id, clip])
-		elif not def.drives_slide and not keys_slide.is_empty() and id != &"equip":
-			warnings.append("card '%s' has drives_slide OFF but its clip '%s' keys the slide bone '%s': that motion is ignored (the code moves it). Turn drives_slide ON to use it." % [id, clip, keys_slide[0]])
+		if def.drives_slide and not clip_moves_slide:
+			warnings.append("card '%s' has drives_slide ON but its clip '%s' does not move a slide bone." % [id, clip])
+		elif not def.drives_slide and clip_moves_slide and id != &"equip":
+			warnings.append("card '%s' has drives_slide OFF but its clip '%s' moves the slide bone '%s': that motion is ignored (the code moves it). Turn drives_slide ON to use it." % [id, clip, keys_slide[0]])
 		if id == &"rack" or id == &"rack_hold" or id == &"rack_release":
 			if not rack_clips.has(clip):
 				rack_clips[clip] = []
@@ -605,6 +618,35 @@ func _keyed_bones(anim: Animation) -> PackedStringArray:
 		if not bones.has(bone):
 			bones.append(bone)
 	return bones
+
+
+func _animation_moves_slide_bone(anim: Animation) -> bool:
+	for i: int in anim.get_track_count():
+		var type: int = anim.track_get_type(i)
+		if type != Animation.TYPE_POSITION_3D and type != Animation.TYPE_ROTATION_3D \
+				and type != Animation.TYPE_SCALE_3D:
+			continue
+		var path: NodePath = anim.track_get_path(i)
+		if path.get_subname_count() == 0:
+			continue
+		var bone: String = String(path.get_concatenated_subnames())
+		if not _slide_bone_names.has(bone) or anim.track_get_key_count(i) < 2:
+			continue
+
+		match type:
+			Animation.TYPE_POSITION_3D, Animation.TYPE_SCALE_3D:
+				var first_vector: Vector3 = anim.track_get_key_value(i, 0)
+				for key: int in range(1, anim.track_get_key_count(i)):
+					var vector_value: Vector3 = anim.track_get_key_value(i, key)
+					if not first_vector.is_equal_approx(vector_value):
+						return true
+			Animation.TYPE_ROTATION_3D:
+				var first_quaternion: Quaternion = anim.track_get_key_value(i, 0)
+				for key: int in range(1, anim.track_get_key_count(i)):
+					var quaternion_value: Quaternion = anim.track_get_key_value(i, key)
+					if not first_quaternion.is_equal_approx(quaternion_value):
+						return true
+	return false
 
 
 func _join_or_none(names: PackedStringArray) -> String:
@@ -722,6 +764,10 @@ func get_animation_length(animation_name: String) -> float:
 			role = ClipResolver.ROLE_RACK_HOLD
 		"rack_release":
 			role = ClipResolver.ROLE_RACK_RELEASE
+		"rack_empty_open":
+			role = ClipResolver.ROLE_RACK_EMPTY_OPEN
+		"rack_empty_close":
+			role = ClipResolver.ROLE_RACK_EMPTY_CLOSE
 		"equip":
 			role = ClipResolver.ROLE_EQUIP
 
@@ -734,6 +780,5 @@ func get_animation_length(animation_name: String) -> float:
 
 
 func _def_or_default(id: StringName) -> ActionDef:
-	var def: ActionDef = get_action_def(id)
-	return def if def != null else ActionDef.make_default(id)
+	return get_action_def_or_default(id)
 #endregion

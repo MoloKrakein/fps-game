@@ -96,14 +96,24 @@ func _resolve_crosshair_references() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if (
-		event is InputEventKey
-		and event.pressed
-		and not event.echo
-		and event.keycode == KEY_K
-	):
-		$BuildMenu.toggle()
-		get_viewport().set_input_as_handled()
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	match event.keycode:
+		KEY_K:
+			$BuildMenu.toggle()
+			get_viewport().set_input_as_handled()
+		KEY_F9:
+			if OS.is_debug_build():
+				$DebugBuildMenu.toggle()
+				get_viewport().set_input_as_handled()
+		KEY_G:
+			var resolver := get_tree().get_first_node_in_group(
+				&"player_build_resolver"
+			) as PlayerBuildResolver
+			var player := get_tree().get_first_node_in_group(&"player") as PlayerController
+			if resolver != null:
+				resolver.activate_signature(player)
+				get_viewport().set_input_as_handled()
 
 
 func set_health_value(health: float, max_health: float) -> void:
@@ -166,14 +176,14 @@ func set_crosshair_visibility(_is_visible: bool) -> void:
 	if crosshair:
 		crosshair.visible = _is_visible
 
-func set_2d_ammo_visibility(is_visible: bool) -> void:
+func set_2d_ammo_visibility(ammo_visible: bool) -> void:
 	if ammo_container == null:
 		return
-	ammo_container.visible = is_visible
+	ammo_container.visible = ammo_visible
 	for child: Node in ammo_container.find_children("*", "CanvasItem", true, false):
 		var canvas_item: CanvasItem = child as CanvasItem
 		if canvas_item != null:
-			canvas_item.visible = is_visible
+			canvas_item.visible = ammo_visible
 
 func set_chamber_visual(is_chambered: bool) -> void:
 	if not chamber_indicator: return

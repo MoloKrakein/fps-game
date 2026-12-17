@@ -386,41 +386,6 @@ _surfaces = [{
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ukkn7"]
 points = PackedVector3Array(0.125, 1.375, 1, 0.125, -1.375, 1, -0.125, 1.375, 1, -0.125, -1.375, 1, 0.125, 1.375, -1, 0.125, -1.375, -1, -0.125, 1.375, -1, -0.125, -1.375, -1)
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_7emvt"]
-sky_top_color = Color(0.6687995, 0.81252944, 0.85646063, 1)
-sky_horizon_color = Color(0.6184432, 0.6567421, 0.6984855, 1)
-sun_angle_max = 360.0
-sun_curve = 1.8361785
-
-[sub_resource type="Sky" id="Sky_vx3u4"]
-sky_material = SubResource("ProceduralSkyMaterial_7emvt")
-radiance_size = 1
-
-[sub_resource type="Environment" id="Environment_o08ba"]
-background_mode = 2
-sky = SubResource("Sky_vx3u4")
-ambient_light_source = 3
-ambient_light_color = Color(0.6706895, 0.6706895, 0.6706895, 1)
-reflected_light_source = 2
-tonemap_white = 5.95
-ssao_radius = 1.37
-glow_enabled = true
-glow_intensity = 2.34
-glow_strength = 0.99
-glow_bloom = 0.06
-glow_blend_mode = 0
-glow_hdr_threshold = 0.83
-glow_hdr_scale = 2.25
-glow_map_strength = 0.39
-fog_enabled = true
-volumetric_fog_enabled = true
-volumetric_fog_albedo = Color(0.30383927, 0.30383927, 0.30383927, 1)
-volumetric_fog_emission = Color(0.03137255, 0, 0, 1)
-volumetric_fog_anisotropy = -0.43
-volumetric_fog_detail_spread = 0.53588676
-volumetric_fog_ambient_inject = 1.26
-volumetric_fog_sky_affect = 0.894
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_bhunq"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_vx3u4"]
@@ -693,9 +658,6 @@ script = ExtResource("11_kmrk6")
 weapon_slot = 2
 ammo_amount = 10
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="Environment" unique_id=31900754]
-environment = SubResource("Environment_o08ba")
-
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="Environment" unique_id=1359691075]
 transform = Transform3D(0.97893196, 0.20418677, 0, -0.1499749, 0.7190242, 0.6786102, 0.13856323, -0.6643132, 0.7344986, 0, 7.8621864, 0)
 light_energy = 0.0
@@ -703,8 +665,8 @@ light_volumetric_fog_energy = 1.464
 light_bake_mode = 1
 shadow_normal_bias = 0.0
 shadow_opacity = 0.8
-directional_shadow_mode = 0
 sky_mode = 2
+directional_shadow_mode = 0
 
 [node name="UnbreakableDiamond" parent="Environment" unique_id=1874879019 instance=ExtResource("19_e8byd")]
 transform = Transform3D(0.9874162, -0.1581429, 0, 0.1581429, 0.9874162, 0, 0, 0, 1, 23.420055, 8.446307, -0.24749517)

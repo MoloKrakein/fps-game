@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="CardData" format=3]
+
+[ext_resource type="Script" path="res://_Assets/Player/components/CardData.gd" id="card_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/SlotEntry.gd" id="slot_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/StatModifier.gd" id="modifier_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/MagicianSupportEffect.gd" id="support_effect_script"]
+[ext_resource type="Script" path="res://_Assets/Player/components/effects/MagicianPayoffEffect.gd" id="payoff_effect_script"]
+
+[sub_resource type="Resource" id="rule_modifier"]
+script = ExtResource("modifier_script")
+rule_flags = Array[StringName]([&"swap_auto_chamber"])
+[sub_resource type="Resource" id="slot_0"]
+script = ExtResource("slot_script")
+role = 0
+summary = "Swapping automatically chambers both the weapon you stow and the weapon you draw."
+modifiers = Array[ExtResource("modifier_script")]([SubResource("rule_modifier")])
+[sub_resource type="Resource" id="effect_1"]
+script = ExtResource("support_effect_script")
+effect_id = &"magician_support"
+slot_index = 1
+fit_by_category = {
+&"sniper": 1.25,
+&"shotgun": 1.25,
+&"pistol": 0.9,
+&"smg": 0.9,
+&"assault_rifle": 0.9,
+&"heavy": 0.8
+}
+[sub_resource type="Resource" id="slot_1"]
+script = ExtResource("slot_script")
+role = 1
+summary = "A stashed weapon continues an interrupted reload at half speed. Swaps are faster and clear weapon spread."
+modifiers = Array[ExtResource("modifier_script")]([])
+effect = SubResource("effect_1")
+[sub_resource type="Resource" id="effect_2"]
+script = ExtResource("payoff_effect_script")
+effect_id = &"magician_payoff"
+fit_by_category = {
+&"sniper": 1.25,
+&"shotgun": 1.25,
+&"pistol": 0.9,
+&"smg": 0.9,
+&"assault_rifle": 0.9,
+&"heavy": 0.8
+}
+[sub_resource type="Resource" id="slot_2"]
+script = ExtResource("slot_script")
+role = 2
+summary = "Fire, swap, fire to build up to four stacks. Each stack empowers a hit after the next swap; four stacks make it critical."
+modifiers = Array[ExtResource("modifier_script")]([])
+effect = SubResource("effect_2")
+
+[resource]
+script = ExtResource("card_script")
+card_id = &"DECK_01"
+display_name = "The Magician"
+arcana_tag = "I - The Magician"
+role_summary = "A fast weapon-cycling card that rewards deliberate fire-and-swap timing."
+slot_entries = Array[ExtResource("slot_script")]([SubResource("slot_0"), SubResource("slot_1"), SubResource("slot_2")])

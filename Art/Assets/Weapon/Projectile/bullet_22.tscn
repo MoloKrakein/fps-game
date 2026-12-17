@@ -29,7 +29,7 @@ disable_ambient_light = true
 disable_fog = true
 disable_specular_occlusion = true
 vertex_color_use_as_albedo = true
-albedo_color = Color(18.892157, 18.892157, 18.892157, 1)
+albedo_color = Color(18.892157, 18.892157, 18.892157, 0.7176471)
 albedo_texture = SubResource("GradientTexture2D_n5npx")
 emission_enabled = true
 emission = Color(1.2185748, 1.1980374, 0, 1)
@@ -45,7 +45,21 @@ use_particle_trails = true
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_vx3u4"]
 material = SubResource("ORMMaterial3D_0cluu")
-height = 21.184387
+height = 18.135
+radial_segments = 4
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ecdhd"]
+gravity = Vector3(0, 0, 0)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blvwf"]
+shading_mode = 0
+albedo_color = Color(1, 0.87666667, 0.26, 1)
+use_particle_trails = true
+
+[sub_resource type="RibbonTrailMesh" id="RibbonTrailMesh_0hlj1"]
+material = SubResource("StandardMaterial3D_blvwf")
+size = 0.09
+section_length = 0.01
 
 [node name="22_bullet_projectile" unique_id=2127658052 instance=ExtResource("1_tdwkw")]
 transform = Transform3D(0.22, 0, -1.2938413e-07, 0, 0.22, 0, 1.2938413e-07, 0, 0.22, 0, 0, 0)
@@ -70,3 +84,11 @@ mesh = SubResource("CylinderMesh_vx3u4")
 [node name="ProjectileTracer" type="Node3D" parent="." index="3" unique_id=1576024352]
 script = ExtResource("3_ecdhd")
 material = ExtResource("4_6stb4")
+
+[node name="GPUParticles3D" type="GPUParticles3D" parent="." index="4" unique_id=815347589]
+transform = Transform3D(1, -5.881097e-07, -5.881097e-07, 5.881097e-07, -4.371139e-08, 1, -5.881097e-07, -1, -4.3711044e-08, 1.2328347e-07, -0.013502992, 0.20962664)
+visible = false
+local_coords = true
+trail_enabled = true
+process_material = SubResource("ParticleProcessMaterial_ecdhd")
+draw_pass_1 = SubResource("RibbonTrailMesh_0hlj1")
