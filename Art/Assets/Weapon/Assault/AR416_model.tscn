@@ -104,8 +104,7 @@ transform = Transform3D(0.08, 0, 0, 0, 0.08, 0, 0, 0, 0.08, 0.1300508, -0.008623
 [node name="AR416" parent="." unique_id=1425081176 instance=ExtResource("3_omrth")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -0.27754605, -0.46143073)
 
-[node name="BodySkelleton" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 1707685125) index="0" unique_id=1242988179]
-transform = Transform3D(1, -7.1054274e-15, 3.1554436e-30, 7.1054274e-15, 1, -3.5527137e-15, 2.524355e-29, 3.5527137e-15, 1, 7.450581e-09, 0, 0)
+[node name="BodySkelleton" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 604442225) index="0" unique_id=1242988179]
 bone_name = "body"
 bone_idx = 0
 use_external_skeleton = true
@@ -126,8 +125,7 @@ transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, -1.0658141e-14, -4.3711
 [node name="Underbarrels" type="Marker3D" parent="AR416/Armature/Skeleton3D/BodySkelleton" unique_id=216068345]
 transform = Transform3D(-4.371139e-08, -1, 4.371139e-08, 0, -4.371139e-08, -1, 1, -4.371139e-08, 1.9106855e-15, 0.1545935, 1.243, 6.757503e-09)
 
-[node name="magazine" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 1707685125) index="8" unique_id=937029292]
-transform = Transform3D(-1.1920929e-07, -1, 1.1920928e-07, -8.593878e-22, 1.1920928e-07, 1, -1, 1.1920929e-07, -1.23549076e-23, 1.1312768, -0.51496726, -2.7858312e-07)
+[node name="magazine" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 604442225) index="8" unique_id=937029292]
 bone_name = "mag"
 bone_idx = 10
 
@@ -137,8 +135,7 @@ transform = Transform3D(-0.725, 4.0000344e-08, 6.963694e-08, 6.131875e-08, 0.681
 [node name="GUI" parent="AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_631vl")]
 transform = Transform3D(1.0000006, 2.6645346e-15, 1.5987205e-14, -2.6645353e-15, 1.0000005, 2.9802322e-08, -1.598721e-14, -2.9802326e-08, 1.0000004, -0.040603045, 0.023514083, -0.030486345)
 
-[node name="Dummy" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 1707685125) index="9" unique_id=2103295706]
-transform = Transform3D(0, -1, 0, 2.3841858e-07, 0, 1, -1, 0, 2.3841858e-07, 1.1312768, -13.059398, -2.7858306e-07)
+[node name="Dummy" type="BoneAttachment3D" parent="AR416/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1425081176, 604442225) index="9" unique_id=2103295706]
 bone_name = "dummymags"
 bone_idx = 21
 
@@ -167,6 +164,7 @@ metadata/_custom_type_script = "uid://csp53xj462vmj"
 [node name="AnimationTree" parent="." unique_id=1277320455 instance=ExtResource("17_ex8ux")]
 root_node = NodePath("../AR416")
 anim_player = NodePath("../AR416/AnimationPlayer")
+parameters/ActionLayer/observer = null
 
 [editable path="Muzzle/SmokeEffect"]
 [editable path="AR416"]

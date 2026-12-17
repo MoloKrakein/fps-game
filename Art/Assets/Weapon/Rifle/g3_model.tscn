@@ -1,13 +1,38 @@
 [gd_scene format=3 uid="uid://cu06ajduxlmxo"]
 
 [ext_resource type="Script" uid="uid://5t8m65hpuu7i" path="res://_Assets/Weapon/Scripts/Model/Scripts/weapon_model.gd" id="1_3py5y"]
+[ext_resource type="Script" uid="uid://c6s8by6wlubla" path="res://_Assets/Weapon/attachment/Scripts/attachment_fit.gd" id="2_226up"]
 [ext_resource type="PackedScene" uid="uid://wcnvgquebw0v" path="res://Art/3D/Blender/Weapon/BTR G3/G3.glb" id="2_dk45d"]
 [ext_resource type="Script" uid="uid://bnk6xtqvb0hqq" path="res://_Assets/Weapon/VFX/muzzle_flash.gd" id="3_31vj4"]
+[ext_resource type="Resource" uid="uid://dconbcf2phnk6" path="res://Resources/Attachments/Optics/holo_sight.tres" id="3_mi0iu"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="4_25e73"]
+[ext_resource type="Resource" uid="uid://bft80mdfaslva" path="res://Resources/Attachments/Optics/4x_scope.tres" id="4_mi0iu"]
 [ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="5_31vj4"]
+[ext_resource type="Resource" uid="uid://dq37t57tyb7v5" path="res://Resources/Attachments/Optics/red_dot.tres" id="5_f4tso"]
 [ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="6_25e73"]
 [ext_resource type="PackedScene" path="res://_Assets/Weapon/Rig/weapon_animation_rig.tscn" id="8_rig01"]
 [ext_resource type="Script" uid="uid://drvmna7qr33n4" path="res://_Assets/Weapon/Scripts/Actions/weapon_clip_map.gd" id="9_map01"]
+
+[sub_resource type="Resource" id="Resource_2yhjr"]
+script = ExtResource("2_226up")
+attachment = ExtResource("3_mi0iu")
+scale_multiplier = Vector3(1.5, 1.5, 1.5)
+ads_offset = Vector3(0, 0.04, 0)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_f4tso"]
+script = ExtResource("2_226up")
+attachment = ExtResource("4_mi0iu")
+ads_offset = Vector3(0, 0.045, 0)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
+
+[sub_resource type="Resource" id="Resource_v2w33"]
+script = ExtResource("2_226up")
+attachment = ExtResource("5_f4tso")
+position_offset = Vector3(0, 0, 0.3)
+scale_multiplier = Vector3(1.1, 1.1, 1.1)
+ads_offset = Vector3(0, 0.04, 0)
+metadata/_custom_type_script = "uid://c6s8by6wlubla"
 
 [sub_resource type="Resource" id="WeaponClipMap_g3"]
 resource_name = "G3 CLIP MAP: every field empty = auto-detect. If the console says the slide bone was not found, put the charging handle bone name in slide_bones"
@@ -25,6 +50,7 @@ optic_socket = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
 underbarrel_socket = NodePath("G3/Armature/Skeleton3D/body/Underbarrel_socket")
 builtin_iron_sight_mesh = [NodePath("G3/Armature/Skeleton3D/Cube_010"), NodePath("G3/Armature/Skeleton3D/Cube_011")]
 iron_sight_point = NodePath("G3/Armature/Skeleton3D/body/scope_socket")
+attachment_fits = Array[ExtResource("2_226up")]([SubResource("Resource_2yhjr"), SubResource("Resource_f4tso"), SubResource("Resource_v2w33")])
 ammo_display = NodePath("G3/Armature/Skeleton3D/Magazine/AmmoCounterPosition")
 
 [node name="G3" parent="." unique_id=1213099812 instance=ExtResource("2_dk45d")]

@@ -4,6 +4,7 @@
 [ext_resource type="Material" uid="uid://l88nst5hi2lf" path="res://Art/Materials/scope_glass.material" id="2_m3llt"]
 [ext_resource type="PackedScene" uid="uid://d2d67es7hovrb" path="res://Art/Assets/Weapon/Attachment/Scope/Reticle/reticle.tscn" id="3_ng60q"]
 [ext_resource type="Shader" uid="uid://c3yj4mxisrqka" path="res://Art/Shader/ScopeShader/scope.gdshader" id="4_gs3mx"]
+[ext_resource type="Texture2D" uid="uid://lf01k4nrotxp" path="res://Art/2D/reticle/sniper_rifle_reticle.png" id="5_m3llt"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fkjjm"]
 albedo_color = Color(0.15, 0.15, 0.15, 1)
@@ -50,9 +51,6 @@ shadow_mesh = SubResource("ArrayMesh_tfgg2")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ywwve"]
 resource_local_to_scene = true
 
-[sub_resource type="ViewportTexture" id="ViewportTexture_6f8o3"]
-viewport_path = NodePath("display/ReticleView")
-
 [sub_resource type="ViewportTexture" id="ViewportTexture_qr0ht"]
 viewport_path = NodePath("display/ScopeView")
 
@@ -60,7 +58,7 @@ viewport_path = NodePath("display/ScopeView")
 resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("4_gs3mx")
-shader_parameter/reticle_texture = SubResource("ViewportTexture_6f8o3")
+shader_parameter/reticle_texture = ExtResource("5_m3llt")
 shader_parameter/scope_texture = SubResource("ViewportTexture_qr0ht")
 shader_parameter/scope_radius = 4.55
 shader_parameter/lens_mask_center = Vector2(0.5, 0.5)
@@ -89,7 +87,7 @@ orientation = 2
 [node name="Sniper_scope" parent="." unique_id=2083935128 instance=ExtResource("1_2swnp")]
 transform = Transform3D(-2.9068074e-08, 0, 0.665, 0, 0.665, 0, -0.665, 0, -2.9068074e-08, 0, -0.3295081, -0.9014299)
 
-[node name="Cylinder_015" parent="Sniper_scope" index="0" unique_id=867710616]
+[node name="Cylinder_015" parent="Sniper_scope" index="0" unique_id=2102802759]
 material_override = SubResource("StandardMaterial3D_fkjjm")
 
 [node name="display" type="Node3D" parent="." unique_id=1787843111]

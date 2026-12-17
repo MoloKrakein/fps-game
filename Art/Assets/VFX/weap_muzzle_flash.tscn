@@ -11,6 +11,13 @@ point_count = 3
 [sub_resource type="CurveTexture" id="CurveTexture_uuecv"]
 curve = SubResource("Curve_7b1v7")
 
+[sub_resource type="Gradient" id="Gradient_7b1v7"]
+offsets = PackedFloat32Array(0.0038461538, 0.99615383)
+colors = PackedColorArray(9.571734, 9.580094, 3.550219, 1, 1, 1, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_puadt"]
+gradient = SubResource("Gradient_7b1v7")
+
 [sub_resource type="Curve" id="Curve_p76ii"]
 _data = [Vector2(0.0069930106, 0), 0.0, 0.0, 0, 0, Vector2(0.2027972, 1), 0.0, 0.0, 0, 0, Vector2(0.37062937, 0), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
@@ -27,6 +34,8 @@ gravity = Vector3(0, 0, 0)
 scale_min = 0.0
 scale_max = 0.5
 scale_curve = SubResource("CurveTexture_p76ii")
+color = Color(0.6967791, 0.6578996, 0, 1)
+color_ramp = SubResource("GradientTexture1D_puadt")
 alpha_curve = SubResource("CurveTexture_uuecv")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vx3u4"]
@@ -50,7 +59,7 @@ vertex_color_use_as_albedo = true
 albedo_color = Color(1.9754877, 1.6242421, 0.5705056, 0.30588236)
 albedo_texture = ExtResource("2_7b1v7")
 emission_enabled = true
-emission = Color(0.5626859, 0.0703134, 0.05489137, 1)
+emission = Color(0.87474924, 0.1508466, 0.12295959, 1)
 emission_energy_multiplier = 7.79
 billboard_mode = 3
 
@@ -63,7 +72,7 @@ transparency = 1
 blend_mode = 1
 cull_mode = 2
 vertex_color_use_as_albedo = true
-albedo_color = Color(3.9639714, 3.724947, 0.4533003, 0.8235294)
+albedo_color = Color(3.9639714, 3.724947, 1.394459, 0.8235294)
 albedo_texture = ExtResource("3_7b1v7")
 emission_enabled = true
 emission = Color(2.0241487, 1.5681696, 0, 1)
@@ -77,11 +86,9 @@ size = Vector2(0.6, 0.6)
 
 [node name="MuzzleFlash" type="GPUParticles3D" unique_id=1167202502]
 transform = Transform3D(0.9999884, -0.0012947343, 0.0046413057, 0.0013375987, 0.99995637, -0.009242189, -0.004629134, 0.009248291, 0.99994653, 0, 0, 0)
-emitting = false
-amount = 9
+amount = 18
 lifetime = 0.02
 interp_to_end = 0.42
-one_shot = true
 visibility_aabb = AABB(-0.5, -0.5, -0.5, 1, 1, 1)
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_3cyyj")
