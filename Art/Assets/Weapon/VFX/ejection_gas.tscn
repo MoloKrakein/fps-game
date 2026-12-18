@@ -41,7 +41,7 @@ curve = SubResource("Curve_jtmf3")
 angle_min = -179.99998
 angle_max = 180.00002
 direction = Vector3(1, 0, 0.5)
-spread = 18.117
+spread = 15.0
 initial_velocity_min = 6.0
 initial_velocity_max = 6.0
 angular_velocity_min = 7.999984
@@ -77,13 +77,14 @@ particles_anim_v_frames = 5
 
 [sub_resource type="QuadMesh" id="QuadMesh_6de1u"]
 material = SubResource("StandardMaterial3D_0pm4o")
-size = Vector2(0.6, 0.6)
+size = Vector2(0.5, 0.5)
 
 [node name="EjectionGas" type="Node3D" unique_id=1381707431]
 
 [node name="EjectionGas" type="GPUParticles3D" parent="." unique_id=1696615525]
-amount = 3
+amount = 7
 lifetime = 0.22
 explosiveness = 1.0
+local_coords = true
 process_material = SubResource("ParticleProcessMaterial_nfsfc")
 draw_pass_1 = SubResource("QuadMesh_6de1u")

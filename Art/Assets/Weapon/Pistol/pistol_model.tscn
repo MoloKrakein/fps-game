@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://_Assets/Weapon/Rig/weapon_animation_rig.tscn" id="7_rig01"]
 [ext_resource type="Texture2D" uid="uid://c2qcunyo5bi4n" path="res://_Assets/VFX/Textures/muzzle_flash_sheet.png" id="8_flashtex"]
 [ext_resource type="PackedScene" uid="uid://c7nvsjmsk5o3k" path="res://Art/Assets/VFX/weap_muzzle_flash.tscn" id="11_jpd42"]
+[ext_resource type="PackedScene" uid="uid://b8j77gil8vg70" path="res://Art/Assets/Weapon/VFX/ejection_gas.tscn" id="12_5bas6"]
 [ext_resource type="PackedScene" uid="uid://bwkcsrlqwyohq" path="res://Art/Assets/VFX/smoke_effect.tscn" id="12_fannd"]
 
 [sub_resource type="Resource" id="Resource_cbvsw"]
@@ -77,12 +78,13 @@ transform = Transform3D(-11.111111, 4.565146e-07, -1.3926298e-06, 7.2819705e-07,
 [node name="GUI" parent="Husqvarna m40/Armature/Skeleton3D/Magazine/AmmoCounterPosition" unique_id=1724784573 instance=ExtResource("4_rjpr8")]
 transform = Transform3D(1, -9.4232415e-21, -1.4823077e-21, 0, 1.0000002, 0, -1.323489e-23, 0, 1.0000002, -0.087416366, 0.1318486, 0.097934395)
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles", "ejection_gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17425191, -0.6091657)
 script = ExtResource("1_w2u2j")
 flash_particles = NodePath("MuzzleFlash")
 light = NodePath("OmniLight3D")
 gas_particles = NodePath("SmokeEffect/GPUParticles3D")
+ejection_gas_particles = NodePath("../EjectionPort/EjectionGas/EjectionGas")
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="Muzzle" unique_id=25292793]
 emitting = false
@@ -110,5 +112,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18483877, 0.083248034)
 [node name="GripHand" type="Marker3D" parent="." unique_id=166587296]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07926726, 0.05194989)
 
+[node name="EjectionPort" type="Node3D" parent="." unique_id=1610361414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04672256, 0.15827659, -0.10549338)
+
+[node name="EjectionGas" parent="EjectionPort" unique_id=1381707431 instance=ExtResource("12_5bas6")]
+
 [editable path="Husqvarna m40"]
 [editable path="Muzzle/SmokeEffect"]
+[editable path="EjectionPort/EjectionGas"]
