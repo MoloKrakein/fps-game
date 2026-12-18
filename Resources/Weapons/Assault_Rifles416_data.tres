@@ -4,16 +4,18 @@
 [ext_resource type="Script" uid="uid://qd0wv6hu5uby" path="res://_Assets/Weapon/Scripts/weapon_data.gd" id="2_aynac"]
 [ext_resource type="Resource" uid="uid://dconbcf2phnk6" path="res://Resources/Attachments/Optics/holo_sight.tres" id="2_mg82a"]
 [ext_resource type="Resource" uid="uid://rshmsh33r3p1" path="res://Resources/Weapons/Assault_Rifles416.tres" id="3_aynac"]
+[ext_resource type="Resource" uid="uid://c64camypxducp" path="res://Resources/Attachments/Underbarrels/vertical_grip.tres" id="3_ymdu4"]
 
 [resource]
 script = ExtResource("2_aynac")
 weapon = ExtResource("3_aynac")
 is_unlocked = true
-ammo_in_magazine = 30
+ammo_in_magazine = 9999
 reserve_ammo = 1000
 is_loaded = true
 fire_mode = 1
 equipped_attachment_data = Dictionary[int, ExtResource("1_ac8k0")]({
-0: ExtResource("2_mg82a")
+0: ExtResource("2_mg82a"),
+2: ExtResource("3_ymdu4")
 })
 metadata/_custom_type_script = "uid://qd0wv6hu5uby"

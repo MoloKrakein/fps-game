@@ -21,6 +21,10 @@ extends Resource
 @export var hole_lifetime: float = 30.0
 @export var hole_fade_time: float = 3.0
 
+@export_group("Debris / Particles")
+@export var debris_particles: PackedScene
+@export var puff_particles: PackedScene
+
 
 ## Slices hole_sheet into one texture per non-empty cell and stores them in hole_albedo.
 ## A Decal can't use an AtlasTexture region (it would sample the whole sheet), so each frame
@@ -35,7 +39,6 @@ func build_hole_frames() -> void:
 	if img.is_compressed():
 		img.decompress()
 	img.convert(Image.FORMAT_RGBA8)
-
 	var cell_w: int = floori(float(img.get_width()) / hole_sheet_columns)
 	var cell_h: int = floori(float(img.get_height()) / hole_sheet_rows)
 	hole_albedo.clear()

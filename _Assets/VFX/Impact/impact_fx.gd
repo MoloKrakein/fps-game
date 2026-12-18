@@ -174,3 +174,36 @@ static func _get_default_profile() -> SurfaceProfile:
 		push_warning("ImpactFX: no bullet hole frames built from %s" % DEFAULT_HOLE_SHEET)
 	_default_profile = p
 	return p
+
+# function to call the surface profile to get the debris particles and puff particles
+static func get_surface_profile(surface_name: String) -> SurfaceProfile:
+	var profile := SurfaceProfile.new()
+	profile.surface_name = surface_name
+	# Load the surface profile resource based on the surface name for now debugging purposes, get the path to the resource based on the default
+	var profile_path := "res://Assets/VFX/Impact/surface_profiles/%s.tres" % surface_name
+	if ResourceLoader.exists(profile_path):
+		profile = load(profile_path)
+	else:
+		push_warning("ImpactFX: no surface profile found for %s, using default" % surface_name)
+		profile = _get_default_profile()
+	return profile
+
+# function to spawn the debris particles and puff particles based on the surface profile
+static func spawn_debris_and_puff(root: Node, position: Vector3, normal: Vector3, surface_name: String) -> void:
+	var profile := get_surface_profile(surface_name)
+	if profile.debris_particles != null:
+		var debris := profile.debris_particles.instantiate() as GPUParticles3D
+		if debris != null:
+			root.add_child(debris)
+			debris.global_transform.origin = position
+			debris.emitting = true
+	if profile.puff_particles != null:
+		var puff := profile.puff_particles.instantiate() as GPUParticles3D
+		if puff != null:
+			root.add_child(puff)
+			puff.global_transform.origin = position
+			puff.emitting = true
+		elif profile.debris_particles == null:
+		push_warning("ImpactFX: no debris particles found for surface profile %s" % surface_name)
+	elif profile.puff_particles == null:
+		push_warning("ImpactFX: no puff particles found for surface profile %s" % surface_name)

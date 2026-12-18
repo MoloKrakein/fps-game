@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SurfaceProfile" format=3 uid="uid://b2h1os6my706v"]
+
+[ext_resource type="Texture2D" uid="uid://g7nwoq3q3be0" path="res://Art/2D/VFX/custom_vfx/Bullet_hole_1-Sheet.png" id="1_a2d5h"]
+[ext_resource type="Script" uid="uid://dgl2oea5tynrk" path="res://_Assets/VFX/Impact/surface_profile.gd" id="1_ksm1j"]
+
+[resource]
+script = ExtResource("1_ksm1j")
+hole_sheet = ExtResource("1_a2d5h")
+metadata/_custom_type_script = "uid://dgl2oea5tynrk"
