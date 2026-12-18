@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dwppjf8mjq3im" path="res://Art/2D/VFX/brackeys_vfx_bundle/flipbooks/wispy_smoke_02_8x8.tga" id="1_pdgc1"]
 
 [sub_resource type="Curve" id="Curve_s5owp"]
-_data = [Vector2(0.0034965053, 0.37962967), 0.0, 0.0, 0, 0, Vector2(0.39473686, 0.1836735), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.5174825, 0.49074078), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_cffgl"]
@@ -17,24 +17,25 @@ point_count = 3
 curve = SubResource("Curve_kgylg")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_32hsg"]
+lifetime_randomness = 1.0
+particle_flag_align_y = true
+particle_flag_rotate_y = true
 angle_min = -179.99998
 angle_max = 180.00002
-direction = Vector3(0, 0, -5)
+direction = Vector3(0, 1, 0)
+spread = 26.0
 initial_velocity_min = 6.0
-initial_velocity_max = 6.0
+initial_velocity_max = 12.0
 gravity = Vector3(0, 0, 0)
 damping_min = 15.672001
-damping_max = 15.672001
-use_scale_3d = true
-scale_3d_min = Vector3(1, 1, 1)
-scale_3d_max = Vector3(1, 1, 1)
-scale_min = 0.79999995
+damping_max = 30.000002
 scale_max = 3.0
 scale_curve = SubResource("CurveTexture_kgylg")
-color = Color(1, 1, 1, 0.3137255)
 alpha_curve = SubResource("CurveTexture_cffgl")
 anim_speed_min = 1.0
 anim_speed_max = 1.0
+anim_offset_min = 0.0725
+anim_offset_max = 0.22469999
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gitms"]
 transparency = 1
@@ -51,41 +52,46 @@ particles_anim_v_frames = 8
 
 [sub_resource type="QuadMesh" id="QuadMesh_m6gxf"]
 material = SubResource("StandardMaterial3D_gitms")
-size = Vector2(1.5, 1.5)
+size = Vector2(0.9, 0.9)
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ksrxt"]
 angle_min = -179.99998
 angle_max = 180.00002
 direction = Vector3(0, 0, -5)
+angular_velocity_min = 9.999984
+angular_velocity_max = 19.999983
 gravity = Vector3(0, 0.5, 0)
-use_scale_3d = true
-scale_3d_min = Vector3(1, 1, 1)
-scale_3d_max = Vector3(1, 1, 1)
-scale_min = 0.79999995
-scale_max = 3.0
+scale_min = 0.5
+scale_max = 0.5
 scale_curve = SubResource("CurveTexture_kgylg")
 color = Color(1, 1, 1, 0.3137255)
 alpha_curve = SubResource("CurveTexture_cffgl")
 anim_speed_min = 1.0
 anim_speed_max = 1.0
+turbulence_enabled = true
+turbulence_noise_strength = 1.88
+turbulence_noise_scale = 1.937
 
 [sub_resource type="QuadMesh" id="QuadMesh_mta50"]
 material = SubResource("StandardMaterial3D_gitms")
-size = Vector2(1.5, 1.5)
+size = Vector2(0.7, 0.7)
 
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=2045360989]
 amount = 3
-interp_to_end = 0.05
+interp_to_end = 0.04
 explosiveness = 1.0
+randomness = 1.0
 fixed_fps = 0
+local_coords = true
 process_material = SubResource("ParticleProcessMaterial_32hsg")
 draw_pass_1 = SubResource("QuadMesh_m6gxf")
 
 [node name="linger" type="GPUParticles3D" parent="." unique_id=652431071]
 amount = 2
-lifetime = 4.43
+lifetime = 2.0
+randomness = 1.0
 fixed_fps = 0
 process_material = SubResource("ParticleProcessMaterial_ksrxt")
 draw_pass_1 = SubResource("QuadMesh_mta50")
