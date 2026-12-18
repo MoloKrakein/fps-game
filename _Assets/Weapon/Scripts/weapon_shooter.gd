@@ -178,7 +178,7 @@ func _resolve_hit(
 	# else:
 	# 	# _spawn_impact_effect(result.position)
 	# 	ImpactFX.Spaw
-		else:
+	else:
 		ImpactFX.spawn_surface_hit(ctrl.get_tree().current_scene, result.position, result.normal, result.collider)
 
 
@@ -254,15 +254,6 @@ func _get_armor_penetration(weapon: Weapon) -> float:
 		bonus = ctrl.player.player_stats.get_stat("armor_penetration_bonus", 0.0)
 	return clampf(weapon.armor_penetration + bonus, 0.0, 1.0)
 
-
-func _spawn_impact_effect(hit_position: Vector3) -> void:
-	if IMPACT_DECAL:
-		var marker: Node3D = IMPACT_DECAL.instantiate()
-		ctrl.get_tree().current_scene.add_child(marker)
-		marker.global_transform.origin = hit_position
-
-		# Not a true object pool (it still frees the node), but far cheaper than building meshes per hit.
-		ctrl.get_tree().create_timer(IMPACT_LIFETIME).timeout.connect(marker.queue_free)
 
 
 ## Legacy direct damage (no hitboxes / headshots). fire_hitscan() now goes through HitResolver.

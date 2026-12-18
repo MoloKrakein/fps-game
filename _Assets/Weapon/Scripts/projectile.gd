@@ -111,8 +111,8 @@ func _on_body_entered(body: Node3D) -> void:
 		if hit.flesh:
 			HitEffects.spawn_flesh_hit(get_tree().current_scene, hit.position, _hit_normal, direction, hit.headshot)
 		else:
-			# _spawn_impact_effect(global_position)
 			ImpactFX.spawn_surface_hit(get_tree().current_scene, global_position, _hit_normal, body)
+			# _spawn_impact_effect(global_position)
 	queue_free()
 
 

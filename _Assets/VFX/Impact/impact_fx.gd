@@ -15,8 +15,10 @@ const DECAL_DEPTH := 0.12
 ## Put enemies / viewmodel on another render layer if holes show up on them.
 const DECAL_CULL_MASK := 1
 
-const PLACEHOLDER_DIR := "res://_Assets/VFX/Textures/impact/"
-const PLACEHOLDER_VARIANTS := 3
+## Default bullet hole spritesheet (2x2 grid, empty cells are skipped).
+const DEFAULT_HOLE_SHEET := "res://Art/2D/VFX/custom_vfx/Bullet_hole_1-Sheet.png"
+const DEFAULT_SHEET_COLUMNS := 2
+const DEFAULT_SHEET_ROWS := 2
 
 static var decals_enabled: bool = true
 
@@ -163,15 +165,12 @@ static func _get_default_profile() -> SurfaceProfile:
 		return _default_profile
 	var p := SurfaceProfile.new()
 	p.surface_name = &"default"
-	for i in PLACEHOLDER_VARIANTS:
-		var albedo_path := "%sbullet_hole_%d.png" % [PLACEHOLDER_DIR, i]
-		var normal_path := "%sbullet_hole_%d_n.png" % [PLACEHOLDER_DIR, i]
-		if not ResourceLoader.exists(albedo_path):
-			continue
-		p.hole_albedo.append(load(albedo_path))
-		if ResourceLoader.exists(normal_path):
-			p.hole_normal.append(load(normal_path))
+	if ResourceLoader.exists(DEFAULT_HOLE_SHEET):
+		p.hole_sheet = load(DEFAULT_HOLE_SHEET)
+		p.hole_sheet_columns = DEFAULT_SHEET_COLUMNS
+		p.hole_sheet_rows = DEFAULT_SHEET_ROWS
+		p.build_hole_frames()
 	if p.hole_albedo.is_empty():
-		push_warning("ImpactFX: no bullet hole textures found in %s" % PLACEHOLDER_DIR)
+		push_warning("ImpactFX: no bullet hole frames built from %s" % DEFAULT_HOLE_SHEET)
 	_default_profile = p
 	return p
