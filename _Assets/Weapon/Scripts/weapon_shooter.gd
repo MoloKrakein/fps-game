@@ -2,8 +2,8 @@ class_name WeaponShooter extends RefCounted
 ## Everything that happens when a shot leaves the barrel: hitscan rays,
 ## projectiles, pellet spread, impact effects, damage and ejected casings.
 
-const IMPACT_DECAL = preload("res://Scenes/debug/impact_node.tscn") # Replace with your actual path!
-const IMPACT_LIFETIME: float = 0.5
+# const IMPACT_DECAL = preload("res://Scenes/debug/impact_node.tscn") # Replace with your actual path!
+# const IMPACT_LIFETIME: float = 0.5
 var ctrl: WeaponController
 var _casing_tube: CasingTube = CasingTube.new()
 
@@ -175,8 +175,11 @@ func _resolve_hit(
 	)
 	if hit.flesh:
 		HitEffects.spawn_flesh_hit(ctrl.get_tree().current_scene, hit.position, result.normal, direction, hit.headshot)
-	else:
-		_spawn_impact_effect(result.position)
+	# else:
+	# 	# _spawn_impact_effect(result.position)
+	# 	ImpactFX.Spaw
+		else:
+		ImpactFX.spawn_surface_hit(ctrl.get_tree().current_scene, result.position, result.normal, result.collider)
 
 
 func _fire_penetrating_pellet(

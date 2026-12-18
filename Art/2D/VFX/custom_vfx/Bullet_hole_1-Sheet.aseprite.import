@@ -1,0 +1,14 @@
+[remap]
+
+importer="aseprite_wizard.plugin.noop"
+type="PackedDataContainer"
+uid="uid://bg5ffneabgj72"
+path="res://.godot/imported/Bullet_hole_1-Sheet.aseprite-1c1fddb1cce78688acc35a16cde90866.res"
+
+[deps]
+
+source_file="res://Art/2D/VFX/custom_vfx/Bullet_hole_1-Sheet.aseprite"
+dest_files=["res://.godot/imported/Bullet_hole_1-Sheet.aseprite-1c1fddb1cce78688acc35a16cde90866.res"]
+
+[params]
+
