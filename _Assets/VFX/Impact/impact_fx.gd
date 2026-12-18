@@ -1,14 +1,19 @@
 class_name ImpactFX
 extends RefCounted
 ## Single entry point for bullet impact visuals. Static, no autoload needed.
-## Phase 1: pooled bullet hole decals.
+## Bullet hole decals (pooled) + puff / debris bursts taken from the SurfaceProfile scenes.
 ##
 ## Usage (hitscan or projectile):
 ##   ImpactFX.spawn_surface_hit(get_tree().current_scene, hit_pos, hit_normal, collider)
+##
+## Surface type: put metadata "surface_type" (e.g. &"concrete") on the collider to pick
+## res://_Assets/VFX/Impact/surface_profiles/<surface_type>.tres. No metadata = "default".
 
 const POOL_SIZE := 96
 ## Shotguns fire many pellets in one frame; extra decals past this are skipped.
 const MAX_DECALS_PER_FRAME := 4
+## Same idea for puff / debris bursts.
+const MAX_BURSTS_PER_FRAME := 2
 ## Decal box depth (Decal size.y). Keep small so it does not wrap around corners.
 const DECAL_DEPTH := 0.12
 ## Render layers the decal projects onto. Layer 1 = default level geometry.
@@ -20,7 +25,13 @@ const DEFAULT_HOLE_SHEET := "res://Art/2D/VFX/custom_vfx/Bullet_hole_1-Sheet.png
 const DEFAULT_SHEET_COLUMNS := 2
 const DEFAULT_SHEET_ROWS := 2
 
+## Note the leading underscore in _Assets.
+const PROFILE_DIR := "res://_Assets/VFX/Impact/surface_profiles/"
+## Profile used when a collider has no "surface_type" metadata. Assign puff / debris scenes in this .tres.
+const DEFAULT_PROFILE_PATH := "res://Resources/VFX/Impact Profiles/generic_impact_profile.tres"
+
 static var decals_enabled: bool = true
+static var bursts_enabled: bool = true
 
 static var _pool_root: Node3D
 # Untyped on purpose: entries can become freed objects (decal attached to a prop that got freed).
@@ -28,7 +39,10 @@ static var _slots: Array = []
 static var _next: int = 0
 static var _frame: int = -1
 static var _frame_count: int = 0
+static var _burst_frame: int = -1
+static var _burst_count: int = 0
 static var _default_profile: SurfaceProfile
+static var _profile_cache: Dictionary = {}
 
 
 ## Spawns the visuals for a bullet hitting world geometry (not flesh).
@@ -38,18 +52,52 @@ static func spawn_surface_hit(
 		normal: Vector3,
 		collider: Object = null,
 		profile: SurfaceProfile = null) -> void:
-	if not decals_enabled or root == null or not root.is_inside_tree():
+	if root == null or not root.is_inside_tree():
 		return
 	if _is_flesh(collider):
 		return
 	if not _take_frame_budget():
 		return
 
-	var p: SurfaceProfile = profile if profile != null else _get_default_profile()
+	var surface_name: StringName = _surface_name_of(collider)
+	var p: SurfaceProfile = profile if profile != null else get_surface_profile(surface_name)
+	var n := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.UP
+
+	if decals_enabled:
+		_spawn_decal(root, p, position, n, collider)
+	if bursts_enabled:
+		_spawn_bursts(root, p, position, n, surface_name)
+
+
+## Loads <PROFILE_DIR>/<surface_name>.tres (cached). Falls back to a code-built default.
+static func get_surface_profile(surface_name: StringName = &"default") -> SurfaceProfile:
+	if _profile_cache.has(surface_name):
+		return _profile_cache[surface_name]
+
+	var profile: SurfaceProfile = null
+	var path := DEFAULT_PROFILE_PATH if surface_name == &"default" else "%s%s.tres" % [PROFILE_DIR, surface_name]
+	if ResourceLoader.exists(path):
+		profile = load(path) as SurfaceProfile
+		# A .tres only stores the sheet; the per-frame textures have to be cut at runtime.
+		if profile != null and profile.hole_albedo.is_empty() and profile.hole_sheet != null:
+			profile.build_hole_frames()
+	if profile == null:
+		profile = _get_default_profile()
+
+	_profile_cache[surface_name] = profile
+	return profile
+
+
+static func _surface_name_of(collider: Object) -> StringName:
+	if collider != null and collider.has_meta(&"surface_type"):
+		return StringName(str(collider.get_meta(&"surface_type")))
+	return &"default"
+
+
+#region Decal
+static func _spawn_decal(root: Node, p: SurfaceProfile, position: Vector3, n: Vector3, collider: Object) -> void:
 	if p.hole_albedo.is_empty():
 		return
-
-	var n := normal.normalized() if normal.length_squared() > 0.0001 else Vector3.UP
 	var decal := _acquire_decal(root)
 	if decal == null:
 		return
@@ -74,6 +122,72 @@ static func spawn_surface_hit(
 		decal.reparent(collider as Node, true)
 
 	_start_fade(decal, p)
+#endregion
+
+
+#region Puff / debris bursts
+static func _spawn_bursts(root: Node, p: SurfaceProfile, position: Vector3, n: Vector3, surface_name: StringName) -> void:
+	if p.puff_particles == null and p.debris_particles == null:
+		if not p.has_meta(&"warned_no_bursts"):
+			p.set_meta(&"warned_no_bursts", true)
+			push_warning("ImpactFX: profile '%s' (%s) has no puff_particles / debris_particles assigned" % [p.surface_name, p.resource_path])
+		return
+	var frame := Engine.get_physics_frames()
+	if frame != _burst_frame:
+		_burst_frame = frame
+		_burst_count = 0
+	if _burst_count >= MAX_BURSTS_PER_FRAME:
+		return
+	_burst_count += 1
+
+	# Local +Y = surface normal, so particles authored to shoot "up" come out of the wall.
+	var basis := _surface_basis(n, 0.0)
+	var origin := position + n * 0.02
+	if p.puff_particles != null:
+		_spawn_burst(p.puff_particles, root, origin, basis, surface_name)
+	if p.debris_particles != null:
+		_spawn_burst(p.debris_particles, root, origin, basis, surface_name)
+
+
+static func _spawn_burst(scene: PackedScene, root: Node, origin: Vector3, basis: Basis, surface_name: StringName) -> void:
+	var inst := scene.instantiate() as Node3D
+	if inst == null:
+		push_warning("ImpactFX: burst scene root must be a Node3D / GPUParticles3D")
+		return
+	var particles: Array[GPUParticles3D] = []
+	_collect_particles(inst, particles)
+	if particles.is_empty():
+		push_warning("ImpactFX: burst scene '%s' has no GPUParticles3D" % scene.resource_path)
+		inst.queue_free()
+		return
+
+	for fx: GPUParticles3D in particles:
+		fx.one_shot = true
+		fx.emitting = false
+	root.add_child(inst) # _ready runs here (SurfaceDebrisColor duplicates its materials)
+	inst.global_transform = Transform3D(basis, origin)
+
+	# Free the whole scene once every particle node in it has finished.
+	var remaining: Array[int] = [particles.size()]
+	for fx: GPUParticles3D in particles:
+		var debris := fx as SurfaceDebrisColor
+		if debris != null:
+			debris.apply_surface_color(String(surface_name))
+		fx.finished.connect(func() -> void:
+			remaining[0] -= 1
+			if remaining[0] <= 0 and is_instance_valid(inst):
+				inst.queue_free())
+		fx.restart()
+		fx.emitting = true
+
+
+static func _collect_particles(node: Node, out: Array[GPUParticles3D]) -> void:
+	var gp := node as GPUParticles3D
+	if gp != null:
+		out.append(gp)
+	for child: Node in node.get_children():
+		_collect_particles(child, out)
+#endregion
 
 
 static func _take_frame_budget() -> bool:
@@ -174,36 +288,3 @@ static func _get_default_profile() -> SurfaceProfile:
 		push_warning("ImpactFX: no bullet hole frames built from %s" % DEFAULT_HOLE_SHEET)
 	_default_profile = p
 	return p
-
-# function to call the surface profile to get the debris particles and puff particles
-static func get_surface_profile(surface_name: String) -> SurfaceProfile:
-	var profile := SurfaceProfile.new()
-	profile.surface_name = surface_name
-	# Load the surface profile resource based on the surface name for now debugging purposes, get the path to the resource based on the default
-	var profile_path := "res://Assets/VFX/Impact/surface_profiles/%s.tres" % surface_name
-	if ResourceLoader.exists(profile_path):
-		profile = load(profile_path)
-	else:
-		push_warning("ImpactFX: no surface profile found for %s, using default" % surface_name)
-		profile = _get_default_profile()
-	return profile
-
-# function to spawn the debris particles and puff particles based on the surface profile
-static func spawn_debris_and_puff(root: Node, position: Vector3, normal: Vector3, surface_name: String) -> void:
-	var profile := get_surface_profile(surface_name)
-	if profile.debris_particles != null:
-		var debris := profile.debris_particles.instantiate() as GPUParticles3D
-		if debris != null:
-			root.add_child(debris)
-			debris.global_transform.origin = position
-			debris.emitting = true
-	if profile.puff_particles != null:
-		var puff := profile.puff_particles.instantiate() as GPUParticles3D
-		if puff != null:
-			root.add_child(puff)
-			puff.global_transform.origin = position
-			puff.emitting = true
-		elif profile.debris_particles == null:
-		push_warning("ImpactFX: no debris particles found for surface profile %s" % surface_name)
-	elif profile.puff_particles == null:
-		push_warning("ImpactFX: no puff particles found for surface profile %s" % surface_name)

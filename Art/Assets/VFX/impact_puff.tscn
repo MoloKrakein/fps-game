@@ -53,6 +53,26 @@ particles_anim_v_frames = 8
 material = SubResource("StandardMaterial3D_gitms")
 size = Vector2(1.5, 1.5)
 
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ksrxt"]
+angle_min = -179.99998
+angle_max = 180.00002
+direction = Vector3(0, 0, -5)
+gravity = Vector3(0, 0.5, 0)
+use_scale_3d = true
+scale_3d_min = Vector3(1, 1, 1)
+scale_3d_max = Vector3(1, 1, 1)
+scale_min = 0.79999995
+scale_max = 3.0
+scale_curve = SubResource("CurveTexture_kgylg")
+color = Color(1, 1, 1, 0.3137255)
+alpha_curve = SubResource("CurveTexture_cffgl")
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_mta50"]
+material = SubResource("StandardMaterial3D_gitms")
+size = Vector2(1.5, 1.5)
+
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=2045360989]
@@ -62,3 +82,10 @@ explosiveness = 1.0
 fixed_fps = 0
 process_material = SubResource("ParticleProcessMaterial_32hsg")
 draw_pass_1 = SubResource("QuadMesh_m6gxf")
+
+[node name="linger" type="GPUParticles3D" parent="." unique_id=652431071]
+amount = 2
+lifetime = 4.43
+fixed_fps = 0
+process_material = SubResource("ParticleProcessMaterial_ksrxt")
+draw_pass_1 = SubResource("QuadMesh_mta50")
