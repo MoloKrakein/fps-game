@@ -51,7 +51,7 @@ particles_anim_v_frames = 8
 
 [sub_resource type="QuadMesh" id="QuadMesh_m6gxf"]
 material = SubResource("StandardMaterial3D_gitms")
-size = Vector2(1.5, 1.5)
+size = Vector2(1.2, 1.2)
 
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 

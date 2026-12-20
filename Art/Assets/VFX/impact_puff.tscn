@@ -3,15 +3,15 @@
 [ext_resource type="Texture2D" uid="uid://dwppjf8mjq3im" path="res://Art/2D/VFX/brackeys_vfx_bundle/flipbooks/wispy_smoke_02_8x8.tga" id="1_pdgc1"]
 
 [sub_resource type="Curve" id="Curve_s5owp"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.5174825, 0.49074078), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.25524476, 0.5092593), 1.6615834, 1.6615834, 0, 0, Vector2(0.3881119, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
 
 [sub_resource type="CurveTexture" id="CurveTexture_cffgl"]
 curve = SubResource("Curve_s5owp")
 
 [sub_resource type="Curve" id="Curve_kgylg"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.17832169, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 1.4, 0.0, 0, 0]
+point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_kgylg"]
 curve = SubResource("Curve_kgylg")
@@ -23,13 +23,13 @@ particle_flag_rotate_y = true
 angle_min = -179.99998
 angle_max = 180.00002
 direction = Vector3(0, 1, 0)
-spread = 26.0
+spread = 15.0
 initial_velocity_min = 6.0
 initial_velocity_max = 12.0
 gravity = Vector3(0, 0, 0)
 damping_min = 15.672001
 damping_max = 30.000002
-scale_max = 3.0
+scale_max = 6.0
 scale_curve = SubResource("CurveTexture_kgylg")
 alpha_curve = SubResource("CurveTexture_cffgl")
 anim_speed_min = 1.0
@@ -37,47 +37,77 @@ anim_speed_max = 1.0
 anim_offset_min = 0.0725
 anim_offset_max = 0.22469999
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gitms"]
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_pdgc1"]
+load_path = "res://.godot/imported/wispy_smoke_02_8x8.tga-21b639d997072ade11218cf746793aef.s3tc.ctex"
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ysmkk"]
 transparency = 1
 blend_mode = 1
+cull_mode = 2
+no_depth_test = true
 shading_mode = 0
-diffuse_mode = 3
 vertex_color_use_as_albedo = true
 albedo_color = Color(1.0842435, 1.0842435, 1.0842435, 1)
-albedo_texture = ExtResource("1_pdgc1")
+albedo_texture = SubResource("CompressedTexture2D_pdgc1")
 disable_receive_shadows = true
 billboard_mode = 3
 particles_anim_h_frames = 8
 particles_anim_v_frames = 8
+particles_anim_loop = true
+proximity_fade_enabled = true
+proximity_fade_distance = 0.3
 
-[sub_resource type="QuadMesh" id="QuadMesh_m6gxf"]
-material = SubResource("StandardMaterial3D_gitms")
-size = Vector2(0.9, 0.9)
+[sub_resource type="QuadMesh" id="QuadMesh_ysmkk"]
+material = SubResource("StandardMaterial3D_ysmkk")
+size = Vector2(1.4, 1.4)
+
+[sub_resource type="Curve" id="Curve_ysmkk"]
+_data = [Vector2(0.0034965053, 0.027777791), 0.0, 0.0, 0, 0, Vector2(0.11188812, 1), 0.0, 0.0, 0, 0, Vector2(0.465035, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_ysmkk"]
+curve = SubResource("Curve_ysmkk")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ksrxt"]
+lifetime_randomness = 1.0
 angle_min = -179.99998
 angle_max = 180.00002
-direction = Vector3(0, 0, -5)
-angular_velocity_min = 9.999984
-angular_velocity_max = 19.999983
-gravity = Vector3(0, 0.5, 0)
-scale_min = 0.5
-scale_max = 0.5
+direction = Vector3(0, 0, 0)
+gravity = Vector3(0, 0.03, 0)
+damping_max = 30.000002
+damping_curve = SubResource("CurveTexture_ysmkk")
+scale_min = 3.0
+scale_max = 40.0
 scale_curve = SubResource("CurveTexture_kgylg")
 color = Color(1, 1, 1, 0.3137255)
 alpha_curve = SubResource("CurveTexture_cffgl")
 anim_speed_min = 1.0
 anim_speed_max = 1.0
 turbulence_enabled = true
-turbulence_noise_strength = 1.88
-turbulence_noise_scale = 1.937
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gitms"]
+transparency = 1
+cull_mode = 2
+no_depth_test = true
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(3.8114057, 3.8114057, 3.8114057, 0.0627451)
+albedo_texture = ExtResource("1_pdgc1")
+disable_receive_shadows = true
+billboard_mode = 3
+particles_anim_h_frames = 8
+particles_anim_v_frames = 8
+particles_anim_loop = true
+proximity_fade_enabled = true
+proximity_fade_distance = 0.3
 
 [sub_resource type="QuadMesh" id="QuadMesh_mta50"]
 material = SubResource("StandardMaterial3D_gitms")
-size = Vector2(0.7, 0.7)
+size = Vector2(3, 3)
+center_offset = Vector3(0.1, 0.1, 0.1)
 
 [sub_resource type="Curve" id="Curve_pdgc1"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.4205234, 0.0, 0, 0]
+_data = [Vector2(0, 1), 0.0, -1.0, 0, 1, Vector2(1, 0), -1.0, 0.0, 1, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_yhl0e"]
@@ -88,26 +118,13 @@ colors = PackedColorArray(1, 0, 0, 1, 1, 1, 0.011764706, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_e1avh"]
 gradient = SubResource("Gradient_pdgc1")
+use_hdr = true
 
 [sub_resource type="Gradient" id="Gradient_ysmkk"]
 colors = PackedColorArray(0.88431424, 3.0563026e-06, 1.8289685e-06, 1, 1, 1, 0.023529412, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_ysmkk"]
 gradient = SubResource("Gradient_ysmkk")
-
-[sub_resource type="Curve" id="Curve_ysmkk"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_la0a4"]
-curve = SubResource("Curve_ysmkk")
-
-[sub_resource type="Curve" id="Curve_xud02"]
-_data = [Vector2(0, 0.027777791), 0.0, 0.0, 0, 0, Vector2(1, 1), -0.32207206, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="CurveTexture" id="CurveTexture_xud02"]
-curve = SubResource("Curve_xud02")
 
 [sub_resource type="Curve" id="Curve_vmlff"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.4825175, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -124,7 +141,7 @@ point_count = 3
 curve = SubResource("Curve_e1avh")
 
 [sub_resource type="Curve" id="Curve_51di2"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.0895047, 0.0, 0, 0]
+_data = [Vector2(0.0069930106, 0.33333337), 0.0, -0.30482292, 0, 1, Vector2(1, 0.08333337), -0.20089392, 0.0, 1, 0]
 point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_b276u"]
@@ -135,39 +152,42 @@ lifetime_randomness = 0.85
 particle_flag_align_y = true
 angle_min = -179.99998
 angle_max = 180.00002
+velocity_pivot = Vector3(0, 1, 0)
 direction = Vector3(0, 1, 0)
-initial_velocity_min = 2.0
-initial_velocity_max = 8.0
+spread = 20.779
+initial_velocity_min = 6.0
+initial_velocity_max = 12.0
+gravity = Vector3(0, -90, 0)
 linear_accel_min = -11.000002
 linear_accel_max = 29.999996
 linear_accel_curve = SubResource("CurveTexture_6kl5x")
-damping_curve = SubResource("CurveTexture_la0a4")
 attractor_interaction_enabled = false
 scale_min = 0.19999999
 scale_max = 0.5
 scale_curve = SubResource("CurveTexture_b276u")
+color = Color(1.4696658, 1.4696658, 1.2373034, 1)
 color_ramp = SubResource("GradientTexture1D_ysmkk")
 color_initial_ramp = SubResource("GradientTexture1D_e1avh")
 alpha_curve = SubResource("CurveTexture_yhl0e")
-emission_curve = SubResource("CurveTexture_xud02")
 hue_variation_min = -0.17000002
 hue_variation_max = 0.18999997
 hue_variation_curve = SubResource("CurveTexture_qx6yg")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vmlff"]
+transparency = 1
 shading_mode = 0
-diffuse_mode = 3
 vertex_color_use_as_albedo = true
-albedo_color = Color(18.892157, 12.905694, 0, 1)
+albedo_color = Color(1.7254514, 1.7254514, 0.2959281, 1)
 disable_receive_shadows = true
+billboard_mode = 3
+billboard_keep_scale = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_pdgc1"]
+[sub_resource type="QuadMesh" id="QuadMesh_pdgc1"]
 material = SubResource("StandardMaterial3D_vmlff")
-size = Vector3(0.2, 0.2, 0.2)
 
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 
-[node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=2045360989]
+[node name="puff" type="GPUParticles3D" parent="." unique_id=2045360989]
 amount = 3
 interp_to_end = 0.04
 explosiveness = 1.0
@@ -175,24 +195,28 @@ randomness = 1.0
 fixed_fps = 0
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_32hsg")
-draw_pass_1 = SubResource("QuadMesh_m6gxf")
+draw_pass_1 = SubResource("QuadMesh_ysmkk")
 
 [node name="linger" type="GPUParticles3D" parent="." unique_id=652431071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9142034, 0)
+cast_shadow = 0
 amount = 2
-lifetime = 2.0
+lifetime = 8.0
+explosiveness = 1.0
 randomness = 1.0
 fixed_fps = 0
 process_material = SubResource("ParticleProcessMaterial_ksrxt")
 draw_pass_1 = SubResource("QuadMesh_mta50")
 
 [node name="spark" type="GPUParticles3D" parent="." unique_id=849666049]
-amount = 9
-lifetime = 0.38
-interp_to_end = 0.05
-explosiveness = 0.84
-randomness = 1.0
-fixed_fps = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15214103, 0)
+amount = 16
+amount_ratio = 0.6477
+lifetime = 0.6900000000000001
+interp_to_end = 0.26
+explosiveness = 0.81
+fixed_fps = 12
 local_coords = true
 trail_lifetime = 2.0599999999999996
 process_material = SubResource("ParticleProcessMaterial_xud02")
-draw_pass_1 = SubResource("BoxMesh_pdgc1")
+draw_pass_1 = SubResource("QuadMesh_pdgc1")

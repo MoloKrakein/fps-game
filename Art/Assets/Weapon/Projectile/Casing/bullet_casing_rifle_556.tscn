@@ -24,15 +24,15 @@ streak_time = 0.018
 streak_min_speed = 5.0
 streak_alpha = 1.0
 streak_width = 0.084
-streak_color = Color(0.42745098, 0.32156864, 0.13333334, 1)
+streak_color = Color(0.89634496, 0.605154, 0.14895496, 1)
 despawn_after_rest = 10.0
 metadata/collision_preset_name = &"__custom__"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1420161970]
-transform = Transform3D(1.1920929e-07, -0.99999994, -8.742279e-08, 0.99999994, 1.1920929e-07, 1.2246469e-16, 1.0299145e-14, -8.742279e-08, 1, -0.02520354, -0.009177238, -0.0011678636)
+transform = Transform3D(1.1920929e-07, -0.99999994, -8.742279e-08, 0.99999994, 1.1920929e-07, 1.2246469e-16, 1.0299145e-14, -8.742279e-08, 1, 0, 0, 0)
 shape = SubResource("ConvexPolygonShape3D_wlg72")
 
 [node name="case_556" parent="." unique_id=692933094 instance=ExtResource("3_rjcgm")]
-transform = Transform3D(-1, -8.22112e-24, -8.742279e-08, 0, -1, 1.2246469e-16, -8.742279e-08, 1.2246469e-16, 1, -0.02520354, -0.009177238, -0.0011678636)
+transform = Transform3D(-1, -8.22112e-24, -8.742279e-08, 0, -1, 1.2246469e-16, -8.742279e-08, 1.2246469e-16, 1, 0, 0, 0)
 
 [editable path="case_556"]

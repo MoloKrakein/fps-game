@@ -77,7 +77,7 @@ particles_anim_v_frames = 5
 
 [sub_resource type="QuadMesh" id="QuadMesh_6de1u"]
 material = SubResource("StandardMaterial3D_0pm4o")
-size = Vector2(0.5, 0.5)
+size = Vector2(0.3, 0.3)
 
 [node name="EjectionGas" type="Node3D" unique_id=1381707431]
 
