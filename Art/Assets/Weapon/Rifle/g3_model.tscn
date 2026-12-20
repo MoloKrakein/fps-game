@@ -85,6 +85,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.044470966, -0.028495118, 0
 [node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles", "ejection_gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18747401, -5.513848)
 script = ExtResource("3_31vj4")
+chance_of_flash = 0.1
+chance_of_gas = 0.2
 flash_particles = NodePath("../G3/Armature/Skeleton3D/body/MuzzleFlash")
 light = NodePath("OmniLight3D")
 gas_particles = NodePath("SmokeEffect/GPUParticles3D")

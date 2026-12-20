@@ -66,7 +66,6 @@ body_bones = PackedStringArray()
 metadata/_custom_type_script = "uid://drvmna7qr33n4"
 
 [node name="AR416_model" type="Node3D" unique_id=1425760719 node_paths=PackedStringArray("muzzle_socket", "ejection_socket", "optic_socket", "underbarrel_socket", "muzzle_socket_attachment", "accessory_socket", "builtin_iron_sight_mesh", "default_stock_mesh", "default_grip_mesh", "default_magazine_mesh", "iron_sight_point", "ammo_display")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.066431046)
 script = ExtResource("1_qfc63")
 muzzle_socket = NodePath("Muzzle")
 ejection_socket = NodePath("EjectionPort")
@@ -85,6 +84,8 @@ ammo_display = NodePath("AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition"
 [node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles", "ejection_gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17400041, -3.4161327)
 script = ExtResource("5_vgxpt")
+chance_of_ejection_gas = 1.0
+ejection_pool_size = 24
 flash_particles = NodePath("../AR416/Armature/Skeleton3D/BodySkelleton/MuzzleFlash")
 light = NodePath("OmniLight3D")
 gas_particles = NodePath("SmokeEffect/GPUParticles3D")

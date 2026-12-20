@@ -27,7 +27,7 @@ size = Vector3(0.1, 0.1, 0.1)
 [node name="DebrisEffect" type="Node3D" unique_id=616784544]
 
 [node name="SurfaceDebrisColor" type="GPUParticles3D" parent="." unique_id=1997006956]
-amount = 4
+amount = 2
 explosiveness = 1.0
 fixed_fps = 0
 process_material = SubResource("ParticleProcessMaterial_0cluu")

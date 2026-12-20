@@ -73,7 +73,7 @@ lifetime_randomness = 1.0
 angle_min = -179.99998
 angle_max = 180.00002
 direction = Vector3(0, 0, 0)
-gravity = Vector3(0, 0.03, 0)
+gravity = Vector3(0, 1, 0)
 damping_max = 30.000002
 damping_curve = SubResource("CurveTexture_ysmkk")
 scale_min = 3.0
@@ -84,6 +84,11 @@ alpha_curve = SubResource("CurveTexture_cffgl")
 anim_speed_min = 1.0
 anim_speed_max = 1.0
 turbulence_enabled = true
+turbulence_noise_strength = 11.5
+turbulence_noise_scale = 9.375
+turbulence_noise_speed_random = 2.81
+turbulence_influence_min = 0.52900004
+turbulence_influence_max = 0.52900004
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gitms"]
 transparency = 1
