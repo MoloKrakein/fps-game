@@ -143,14 +143,18 @@ static func _spawn_bursts(root: Node, p: SurfaceProfile, position: Vector3, n: V
 	# Local +Y = surface normal, so particles authored to shoot "up" come out of the wall.
 	var basis := _surface_basis(n, 0.0)
 	var origin := position + n * 0.02
+	# add a small offset start time so the particles don't all start at the same frame (which looks weird for multiple pellets hitting at once)
+	var start_time := randf() * 0.1
 	if p.puff_particles != null:
-		_spawn_burst(p.puff_particles, root, origin, basis, surface_name)
+		_spawn_burst(p.puff_particles, root, origin, basis, surface_name, start_time)
 	if p.debris_particles != null:
-		_spawn_burst(p.debris_particles, root, origin, basis, surface_name)
+		_spawn_burst(p.debris_particles, root, origin, basis, surface_name, start_time)
 
 
-static func _spawn_burst(scene: PackedScene, root: Node, origin: Vector3, basis: Basis, surface_name: StringName) -> void:
+
+static func _spawn_burst(scene: PackedScene, root: Node, origin: Vector3, basis: Basis, surface_name: StringName, start_time: float) -> void:
 	var inst := scene.instantiate() as Node3D
+	inst.set_meta(&"start_time", start_time)
 	if inst == null:
 		push_warning("ImpactFX: burst scene root must be a Node3D / GPUParticles3D")
 		return
@@ -160,7 +164,10 @@ static func _spawn_burst(scene: PackedScene, root: Node, origin: Vector3, basis:
 		push_warning("ImpactFX: burst scene '%s' has no GPUParticles3D" % scene.resource_path)
 		inst.queue_free()
 		return
-
+	# boolean spawn chance
+	if randf() > 0.5:
+		inst.queue_free()
+		return
 	for fx: GPUParticles3D in particles:
 		fx.one_shot = true
 		fx.emitting = false
@@ -178,6 +185,7 @@ static func _spawn_burst(scene: PackedScene, root: Node, origin: Vector3, basis:
 			if remaining[0] <= 0 and is_instance_valid(inst):
 				inst.queue_free())
 		fx.restart()
+		fx.set_meta(&"start_time", start_time)
 		fx.emitting = true
 
 

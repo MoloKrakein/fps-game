@@ -76,6 +76,95 @@ turbulence_noise_scale = 1.937
 material = SubResource("StandardMaterial3D_gitms")
 size = Vector2(0.7, 0.7)
 
+[sub_resource type="Curve" id="Curve_pdgc1"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.4205234, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_yhl0e"]
+curve = SubResource("Curve_pdgc1")
+
+[sub_resource type="Gradient" id="Gradient_pdgc1"]
+colors = PackedColorArray(1, 0, 0, 1, 1, 1, 0.011764706, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_e1avh"]
+gradient = SubResource("Gradient_pdgc1")
+
+[sub_resource type="Gradient" id="Gradient_ysmkk"]
+colors = PackedColorArray(0.88431424, 3.0563026e-06, 1.8289685e-06, 1, 1, 1, 0.023529412, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ysmkk"]
+gradient = SubResource("Gradient_ysmkk")
+
+[sub_resource type="Curve" id="Curve_ysmkk"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_la0a4"]
+curve = SubResource("Curve_ysmkk")
+
+[sub_resource type="Curve" id="Curve_xud02"]
+_data = [Vector2(0, 0.027777791), 0.0, 0.0, 0, 0, Vector2(1, 1), -0.32207206, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_xud02"]
+curve = SubResource("Curve_xud02")
+
+[sub_resource type="Curve" id="Curve_vmlff"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.4825175, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_qx6yg"]
+curve = SubResource("Curve_vmlff")
+
+[sub_resource type="Curve" id="Curve_e1avh"]
+_data = [Vector2(0.013986014, 0), 0.0, 0.0, 0, 0, Vector2(0.2027972, 0.9351852), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_6kl5x"]
+curve = SubResource("Curve_e1avh")
+
+[sub_resource type="Curve" id="Curve_51di2"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -3.0895047, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_b276u"]
+curve = SubResource("Curve_51di2")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_xud02"]
+lifetime_randomness = 0.85
+particle_flag_align_y = true
+angle_min = -179.99998
+angle_max = 180.00002
+direction = Vector3(0, 1, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+linear_accel_min = -11.000002
+linear_accel_max = 29.999996
+linear_accel_curve = SubResource("CurveTexture_6kl5x")
+damping_curve = SubResource("CurveTexture_la0a4")
+attractor_interaction_enabled = false
+scale_min = 0.19999999
+scale_max = 0.5
+scale_curve = SubResource("CurveTexture_b276u")
+color_ramp = SubResource("GradientTexture1D_ysmkk")
+color_initial_ramp = SubResource("GradientTexture1D_e1avh")
+alpha_curve = SubResource("CurveTexture_yhl0e")
+emission_curve = SubResource("CurveTexture_xud02")
+hue_variation_min = -0.17000002
+hue_variation_max = 0.18999997
+hue_variation_curve = SubResource("CurveTexture_qx6yg")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vmlff"]
+shading_mode = 0
+diffuse_mode = 3
+vertex_color_use_as_albedo = true
+albedo_color = Color(18.892157, 12.905694, 0, 1)
+disable_receive_shadows = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_pdgc1"]
+material = SubResource("StandardMaterial3D_vmlff")
+size = Vector3(0.2, 0.2, 0.2)
+
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=2045360989]
@@ -95,3 +184,15 @@ randomness = 1.0
 fixed_fps = 0
 process_material = SubResource("ParticleProcessMaterial_ksrxt")
 draw_pass_1 = SubResource("QuadMesh_mta50")
+
+[node name="spark" type="GPUParticles3D" parent="." unique_id=849666049]
+amount = 9
+lifetime = 0.38
+interp_to_end = 0.05
+explosiveness = 0.84
+randomness = 1.0
+fixed_fps = 0
+local_coords = true
+trail_lifetime = 2.0599999999999996
+process_material = SubResource("ParticleProcessMaterial_xud02")
+draw_pass_1 = SubResource("BoxMesh_pdgc1")
