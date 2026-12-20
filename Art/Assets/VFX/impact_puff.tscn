@@ -79,7 +79,7 @@ damping_curve = SubResource("CurveTexture_ysmkk")
 scale_min = 3.0
 scale_max = 40.0
 scale_curve = SubResource("CurveTexture_kgylg")
-color = Color(1, 1, 1, 0.3137255)
+color = Color(1, 1, 1, 0.105882354)
 alpha_curve = SubResource("CurveTexture_cffgl")
 anim_speed_min = 1.0
 anim_speed_max = 1.0
@@ -91,7 +91,7 @@ cull_mode = 2
 no_depth_test = true
 shading_mode = 0
 vertex_color_use_as_albedo = true
-albedo_color = Color(3.8114057, 3.8114057, 3.8114057, 0.0627451)
+albedo_color = Color(3.8114057, 3.8114057, 3.8114057, 0.047058824)
 albedo_texture = ExtResource("1_pdgc1")
 disable_receive_shadows = true
 billboard_mode = 3
@@ -200,7 +200,7 @@ draw_pass_1 = SubResource("QuadMesh_ysmkk")
 [node name="linger" type="GPUParticles3D" parent="." unique_id=652431071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9142034, 0)
 cast_shadow = 0
-amount = 2
+amount = 1
 lifetime = 8.0
 explosiveness = 1.0
 randomness = 1.0
@@ -210,7 +210,6 @@ draw_pass_1 = SubResource("QuadMesh_mta50")
 
 [node name="spark" type="GPUParticles3D" parent="." unique_id=849666049]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15214103, 0)
-amount = 16
 amount_ratio = 0.6477
 lifetime = 0.6900000000000001
 interp_to_end = 0.26

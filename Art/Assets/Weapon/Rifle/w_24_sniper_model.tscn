@@ -90,7 +90,7 @@ clip_map = SubResource("Resource_2ostu")
 [node name="MM24" parent="." unique_id=1928843273 instance=ExtResource("6_xaxj8")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0, 0, 0)
 
-[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1928843273, 1837452736) index="1" unique_id=1207389771]
+[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1928843273, 1686249322) index="1" unique_id=1207389771]
 bone_name = "body"
 bone_idx = 0
 
@@ -109,11 +109,11 @@ transform = Transform3D(3.8841924e-35, -1, 0, -4.3711395e-08, 0, -1, 1, -2.91314
 [node name="Underbarrel_socket" type="Marker3D" parent="MM24/Armature/Skeleton3D/Body" unique_id=1469228601]
 transform = Transform3D(3.8841924e-35, -1, 0, -4.3711395e-08, 0, -1, 1, -2.9131442e-35, -4.3711395e-08, 0.13251877, 1.2943598, -1.7136335e-07)
 
-[node name="Cylinder_015" parent="MM24" index="1" unique_id=1267209273]
+[node name="Cylinder_015" parent="MM24" index="1" unique_id=133007921]
 visible = false
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1219298218]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1658492, 0.3734172, -0.61549187)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08890049, 0.3734172, 0.959248)
 
 [editable path="Muzzle/SmokeEffect"]
 [editable path="MM24"]

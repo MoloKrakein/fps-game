@@ -24,7 +24,7 @@ streak_time = 0.018
 streak_min_speed = 5.0
 streak_alpha = 1.0
 streak_width = 0.084
-streak_color = Color(0.89634496, 0.605154, 0.14895496, 1)
+streak_color = Color(0.5197303, 0.34381488, 0.068214096, 1)
 despawn_after_rest = 10.0
 metadata/collision_preset_name = &"__custom__"
 

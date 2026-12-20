@@ -100,10 +100,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04387918, -0.03757739)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14928602, 0.17789151, -0.39674383)
 
 [node name="EjectionGas" parent="EjectionPort" unique_id=43295143 instance=ExtResource("13_egbc5")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.063161775, 0.038984478, -0.3086477)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.017709658, 0.038984478, -0.108720064)
 
 [node name="EjectionGas" parent="EjectionPort/EjectionGas" index="0" unique_id=1696615525]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32269543, 0, -0.23948264)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.12278831, -0.023202538, 0.052721024)
 
 [node name="AR416" parent="." unique_id=1425081176 instance=ExtResource("3_omrth")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -0.27754605, -0.46143073)

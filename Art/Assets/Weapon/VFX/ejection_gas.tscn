@@ -24,14 +24,14 @@ point_count = 3
 curve = SubResource("Curve_t4hg6")
 
 [sub_resource type="Curve" id="Curve_nx3sx"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.10139861, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
+_data = [Vector2(0, 0.018518567), 0.0, 0.0, 0, 0, Vector2(0.13286713, 0.92592597), 0.0, 0.0, 0, 0, Vector2(0.48601398, 1), 0.0, 0.0, 0, 0, Vector2(0.993007, 1), 0.0, 0.0, 0, 0]
+point_count = 4
 
 [sub_resource type="CurveTexture" id="CurveTexture_jpd42"]
 curve = SubResource("Curve_nx3sx")
 
 [sub_resource type="Curve" id="Curve_jtmf3"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.08041958, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -4.010053, 0.0, 0, 0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.08391609, 0.9814815), 0.0, 0.0, 0, 0, Vector2(1, 1), -3.123456, 0.0, 0, 0]
 point_count = 3
 
 [sub_resource type="CurveTexture" id="CurveTexture_5bas6"]
@@ -42,17 +42,17 @@ angle_min = -179.99998
 angle_max = 180.00002
 direction = Vector3(1, 0, 0.5)
 spread = 15.0
-initial_velocity_min = 6.0
-initial_velocity_max = 6.0
-angular_velocity_min = 7.999984
-angular_velocity_max = 7.999984
+initial_velocity_min = 0.5
+initial_velocity_max = 1.0
 gravity = Vector3(0, 0, 0)
 linear_accel_min = 1.9999977
 linear_accel_max = 1.9999977
-damping_max = 2.0
+damping_min = 1.0
+damping_max = 6.0000005
 damping_curve = SubResource("CurveTexture_jpd42")
 attractor_interaction_enabled = false
-scale_min = 0.5
+scale_min = 0.19999999
+scale_max = 0.5
 scale_curve = SubResource("CurveTexture_5bas6")
 color = Color(1, 1, 1, 0.10980392)
 alpha_curve = SubResource("CurveTexture_tdxsd")
@@ -68,6 +68,7 @@ shading_mode = 0
 diffuse_mode = 1
 specular_mode = 1
 vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 0.27450982)
 albedo_texture = ExtResource("1_t4hg6")
 disable_receive_shadows = true
 billboard_mode = 3
@@ -77,14 +78,14 @@ particles_anim_v_frames = 5
 
 [sub_resource type="QuadMesh" id="QuadMesh_6de1u"]
 material = SubResource("StandardMaterial3D_0pm4o")
-size = Vector2(0.3, 0.3)
+size = Vector2(0.6, 0.6)
 
 [node name="EjectionGas" type="Node3D" unique_id=1381707431]
 
 [node name="EjectionGas" type="GPUParticles3D" parent="." unique_id=1696615525]
-amount = 7
-lifetime = 0.22
+amount = 3
+lifetime = 6.0
+interp_to_end = 0.04
 explosiveness = 1.0
-local_coords = true
 process_material = SubResource("ParticleProcessMaterial_nfsfc")
 draw_pass_1 = SubResource("QuadMesh_6de1u")

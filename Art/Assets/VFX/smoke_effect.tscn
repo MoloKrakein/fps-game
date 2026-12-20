@@ -10,8 +10,8 @@ point_count = 3
 curve = SubResource("Curve_s5owp")
 
 [sub_resource type="Curve" id="Curve_kgylg"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.17832169, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 3
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), -4.185782, 0.0, 0, 0]
+point_count = 2
 
 [sub_resource type="CurveTexture" id="CurveTexture_kgylg"]
 curve = SubResource("Curve_kgylg")
@@ -25,9 +25,6 @@ initial_velocity_max = 6.0
 gravity = Vector3(0, 0, 0)
 damping_min = 15.672001
 damping_max = 15.672001
-use_scale_3d = true
-scale_3d_min = Vector3(1, 1, 1)
-scale_3d_max = Vector3(1, 1, 1)
 scale_min = 0.79999995
 scale_max = 3.0
 scale_curve = SubResource("CurveTexture_kgylg")
@@ -56,9 +53,11 @@ size = Vector2(1.2, 1.2)
 [node name="SmokeEffect" type="Node3D" unique_id=1362660737]
 
 [node name="GPUParticles3D" type="GPUParticles3D" parent="." unique_id=2045360989]
-amount = 3
+amount = 1
+lifetime = 3.0
 interp_to_end = 0.05
 explosiveness = 1.0
 fixed_fps = 0
+local_coords = true
 process_material = SubResource("ParticleProcessMaterial_32hsg")
 draw_pass_1 = SubResource("QuadMesh_m6gxf")
