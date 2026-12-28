@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" uid="uid://cfh6iulimja78" path="res://Art/Assets/VFX/debris_effect.tscn" id="1_jqkhg"]
 [ext_resource type="Script" uid="uid://dgl2oea5tynrk" path="res://_Assets/VFX/Impact/surface_profile.gd" id="1_ksm1j"]
 [ext_resource type="PackedScene" uid="uid://5tny10c8o7ch" path="res://Art/Assets/VFX/impact_puff.tscn" id="3_611fm"]
+[ext_resource type="Texture2D" uid="uid://2xgqw61ca6jn" path="res://Art/2D/VFX/custom_vfx/Bullet_hole_1_Sheet_normal_opengl_1k.png" id="3_gnsro"]
 
 [resource]
 script = ExtResource("1_ksm1j")
 hole_sheet = ExtResource("1_a2d5h")
+hole_normal = Array[Texture2D]([ExtResource("3_gnsro")])
 debris_particles = ExtResource("1_jqkhg")
 puff_particles = ExtResource("3_611fm")
 metadata/_custom_type_script = "uid://dgl2oea5tynrk"

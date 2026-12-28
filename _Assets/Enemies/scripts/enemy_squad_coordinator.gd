@@ -35,7 +35,10 @@ class Member:
 	var bad_positions: Array[Vector3] = []
 
 @export_group("General")
-@export var max_members: int = 24
+## 0 = no limit. Enemies over a limit never get orders or permission to fire.
+@export var max_members: int = 0
+## Spreads the raycast-heavy cover searches over several thinks in big fights.
+@export var max_cover_searches_per_think: int = 8
 @export var think_interval: float = 0.25
 ## Layers that block line of sight and make cover.
 @export_flags_3d_physics var world_mask: int = 1
@@ -88,6 +91,7 @@ var squad_can_see_target: bool = false
 var _data: Dictionary = {}
 var _taken: Array[Vector3] = []
 var _think_timer: float = 0.0
+var _cover_searches_left: int = 0
 var _engaged_since: float = -1.0
 
 var _flanker: BaseEnemy
@@ -111,7 +115,7 @@ func _process(delta: float) -> void:
 #region Public API
 
 func register_enemy(enemy: BaseEnemy) -> void:
-	if members.has(enemy) or members.size() >= max_members:
+	if members.has(enemy) or (max_members > 0 and members.size() >= max_members):
 		return
 	members.append(enemy)
 	var member: Member = Member.new()
@@ -250,6 +254,7 @@ func _think() -> void:
 	_update_flank(squad, now)
 
 	_taken.clear()
+	_cover_searches_left = max_cover_searches_per_think
 	for enemy: BaseEnemy in squad:
 		_issue_order(enemy, now)
 
@@ -622,6 +627,10 @@ func _get_cover_position(member: Member, now: float) -> Vector3:
 			and not _is_near_any(member.cover_position, _taken, slot_spacing):
 		return member.cover_position
 
+	# Out of budget: hold where we are and search on a later think.
+	if _cover_searches_left <= 0:
+		return here
+	_cover_searches_left -= 1
 	var found: Vector3 = _find_cover_position(member)
 	member.cover_position = found
 	member.cover_time = now

@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://c3nyc14n3vrhy" path="res://Art/2D/VFX/brackeys_vfx_bundle/flipbooks/explosion_smoke_01_8x8.tga" id="1_t4hg6"]
 
 [sub_resource type="Curve" id="Curve_u3tey"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.108391605, 0.2777778), 0.0, 0.0, 0, 0, Vector2(0.31118882, 1), 0.0, 0.0, 0, 0, Vector2(0.70979017, 0.23148149), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.108391605, 0.2777778), 3.331541, 3.331541, 0, 0, Vector2(0.31118882, 1), 0.0, 0.0, 0, 0, Vector2(0.70979017, 0.23148149), -1.6461458, -1.6461458, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 5
 
 [sub_resource type="CurveTexture" id="CurveTexture_tdxsd"]
@@ -24,7 +24,7 @@ point_count = 3
 curve = SubResource("Curve_t4hg6")
 
 [sub_resource type="Curve" id="Curve_nx3sx"]
-_data = [Vector2(0, 0.018518567), 0.0, 0.0, 0, 0, Vector2(0.13286713, 0.92592597), 0.0, 0.0, 0, 0, Vector2(0.48601398, 1), 0.0, 0.0, 0, 0, Vector2(0.993007, 1), 0.0, 0.0, 0, 0]
+_data = [Vector2(0, 0.018518567), 0.0, 0.0, 0, 0, Vector2(0.25524476, 0.5277778), 2.1666667, 2.1666667, 0, 0, Vector2(0.48601398, 1), 0.0, 0.0, 0, 0, Vector2(0.993007, 1), 0.0, 0.0, 0, 0]
 point_count = 4
 
 [sub_resource type="CurveTexture" id="CurveTexture_jpd42"]
@@ -55,7 +55,7 @@ attractor_interaction_enabled = false
 scale_min = 0.19999999
 scale_max = 0.5
 scale_curve = SubResource("CurveTexture_5bas6")
-color = Color(1, 1, 1, 0.10980392)
+color = Color(1, 1, 1, 0.28627452)
 alpha_curve = SubResource("CurveTexture_tdxsd")
 anim_speed_min = 1.0
 anim_speed_max = 1.0
@@ -79,7 +79,6 @@ particles_anim_v_frames = 5
 
 [sub_resource type="QuadMesh" id="QuadMesh_6de1u"]
 material = SubResource("StandardMaterial3D_0pm4o")
-size = Vector2(0.8, 0.8)
 
 [node name="EjectionGas" type="Node3D" unique_id=1381707431]
 

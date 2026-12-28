@@ -84,14 +84,13 @@ ammo_display = NodePath("AR416/Armature/Skeleton3D/magazine/AmmoCounterPosition"
 [node name="Muzzle" type="Node3D" parent="." unique_id=630187137 node_paths=PackedStringArray("flash_particles", "light", "gas_particles", "ejection_gas_particles")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.17400041, -3.4161327)
 script = ExtResource("5_vgxpt")
-chance_of_ejection_gas = 1.0
-ejection_pool_size = 24
 flash_particles = NodePath("../AR416/Armature/Skeleton3D/BodySkelleton/MuzzleFlash")
 light = NodePath("OmniLight3D")
 gas_particles = NodePath("SmokeEffect/GPUParticles3D")
 ejection_gas_particles = NodePath("../EjectionPort/EjectionGas/EjectionGas")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=681250775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.1346798)
 shadow_enabled = true
 
 [node name="SmokeEffect" parent="Muzzle" unique_id=1362660737 instance=ExtResource("11_ex8ux")]

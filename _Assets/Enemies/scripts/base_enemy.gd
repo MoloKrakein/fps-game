@@ -136,6 +136,8 @@ var _blocked_shot_timer: float = 0.0
 # Movement
 var previous_velocity: Vector3
 var _stuck_timer: float = 0.0
+var _backoff_point: Vector3 = Vector3.INF
+var _backoff_timer: float = 0.0
 var _last_nav_target: Vector3 = Vector3.INF
 
 # Vaulting
@@ -430,6 +432,7 @@ func _on_follow_state_physics_processing(delta: float) -> void:
 	_ensure_engaged()
 
 	_on_combat_state(delta)
+	_update_backoff(delta)
 
 	if not target_visible and time_since_seen >= give_up_time:
 		disengage()
@@ -455,7 +458,8 @@ func _should_start_firing() -> bool:
 	if is_reloading() or not has_ammo():
 		return false
 	var distance: float = global_position.distance_to(target.global_position)
-	if distance > attack_range or distance < min_attack_range * 0.5:
+	# Too close with room to retreat: move first. Cornered enemies fire at any range.
+	if distance > attack_range or _backoff_point != Vector3.INF:
 		return false
 	# Finish moving to the firing position first.
 	if order.has_destination and not _at_position(order.destination):
@@ -464,18 +468,55 @@ func _should_start_firing() -> bool:
 
 
 func _get_destination() -> Vector3:
+	if _backoff_point != Vector3.INF:
+		return _backoff_point
 	if order.is_fresh():
 		return order.destination
-	# No orders (yet): close in on the last place the target was seen.
-	if last_known_target_position != Vector3.ZERO:
-		return last_known_target_position
-	return target.global_position
+	# No orders: hold. Never run at the target, we have no melee attack.
+	return global_position
 
 
 func _get_look_position() -> Vector3:
 	if order.is_fresh():
 		return order.aim_position
-	return target.global_position
+	if last_known_target_position != Vector3.ZERO:
+		return last_known_target_position
+	return global_position + global_basis.z
+
+
+## Keeps a minimum distance from the target. `_backoff_point` is INF when there is no need to
+## retreat, or nowhere to retreat to. Broken enemies already get retreat orders from the squad.
+func _update_backoff(delta: float) -> void:
+	_backoff_timer -= delta
+	var distance: float = _flat_distance_to(global_position, target.global_position)
+	# Starts inside min_attack_range and ends a bit outside it, so it does not flicker.
+	var limit: float = min_attack_range + (1.5 if _backoff_point != Vector3.INF else 0.0)
+	if is_broken() or not has_recent_sight(1.0) or distance >= limit:
+		_backoff_point = Vector3.INF
+		return
+	if _backoff_timer > 0.0:
+		return
+	_backoff_timer = 0.4
+	_backoff_point = _find_backoff_point(distance)
+
+
+func _find_backoff_point(current_distance: float) -> Vector3:
+	var away: Vector3 = global_position - target.global_position
+	away.y = 0.0
+	if away.length_squared() < 0.01:
+		away = -global_basis.z
+	away = away.normalized()
+	var map: RID = get_world_3d().navigation_map
+	for angle: float in [0.0, 45.0, -45.0, 90.0, -90.0]:
+		var raw: Vector3 = global_position + away.rotated(Vector3.UP, deg_to_rad(angle)) * 4.0
+		var point: Vector3 = NavigationServer3D.map_get_closest_point(map, raw)
+		if _flat_distance_to(point, target.global_position) > current_distance + 1.0:
+			return point
+	return Vector3.INF
+
+
+func _flat_distance_to(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
 func _at_position(point: Vector3, tolerance: float = -1.0) -> bool:
@@ -573,12 +614,14 @@ func _on_attack_state_physics_processing(delta: float) -> void:
 		return
 
 	_on_combat_state(delta)
+	_update_backoff(delta)
 	burst_pause_timer = maxf(burst_pause_timer - delta, 0.0)
 
 	var distance: float = global_position.distance_to(target.global_position)
 	var lost_sight: bool = not target_visible and time_since_seen >= lost_target_memory
 	var must_relocate: bool = order.has_destination and not _at_position(order.destination, arrive_tolerance * 2.5)
-	if distance > attack_range + attack_reach_tolerance or lost_sight or must_relocate or not order.may_fire:
+	if distance > attack_range + attack_reach_tolerance or lost_sight or must_relocate or not order.may_fire \
+			or _backoff_point != Vector3.INF:
 		aim_time = 0.0
 		state_chart.send_event("toFollow")
 		return
