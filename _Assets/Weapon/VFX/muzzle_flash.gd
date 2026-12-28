@@ -6,6 +6,8 @@ const BARREL_GAS_COOLDOWN_MSEC: int = 40
 
 const EJECTION_GAS_POOL_LIMIT: int = 4
 const EJECTION_GAS_CHANCE: float = 1.0
+## Chance of ejection port gas when a manual-action gun is cycled (see eject_smoke()).
+const CYCLE_GAS_CHANCE: float = 1.0
 
 @export var enabled: bool = true
 @export var flash_particles: GPUParticles3D
@@ -16,6 +18,8 @@ const EJECTION_GAS_CHANCE: float = 1.0
 var _light_tween: Tween
 var _weapon_enabled: bool = true
 var _gas_enabled: bool = true
+## false for pump / bolt-action guns: their ejection port gas comes with the case when the action is cycled.
+var _ejection_gas_on_fire: bool = true
 var _last_barrel_gas_msec: int = -100000
 
 var _barrel_pool: Array[GPUParticles3D] = []
@@ -45,6 +49,7 @@ func _ready() -> void:
 func configure(weapon: Weapon) -> void:
 	_weapon_enabled = weapon.is_muzzle_flash_enabled
 	_gas_enabled = weapon.barrel_smoke_enabled
+	_ejection_gas_on_fire = _vents_ejection_gas_on_fire(weapon)
 
 	if flash_particles == null:
 		return
@@ -57,11 +62,21 @@ func configure(weapon: Weapon) -> void:
 	# flash_particles.scale = Vector3.ONE * weapon.muzzle_flash_scale
 
 
+## Does this weapon vent ejection port gas when it FIRES? Automatic weapons do (unchanged). A pump or
+## bolt-action gun keeps the fired case in the chamber, so it vents when the case is ejected instead.
+## Weapon.eject_smoke_on_fire = false forces the same for any other weapon.
+func _vents_ejection_gas_on_fire(weapon: Weapon) -> bool:
+	if weapon.action_profile != null and weapon.action_profile.is_manual_cycle():
+		return false
+	var flag: Variant = weapon.get(&"eject_smoke_on_fire")
+	return flag == null or bool(flag)
+
+
 func flash(color: Color, intensity: float, duration: float) -> void:
 	if _gas_enabled:
 		if _can_emit_barrel_gas():
 			_emit_barrel_gas_capped()
-		if _roll(EJECTION_GAS_CHANCE):
+		if _ejection_gas_on_fire and _roll(EJECTION_GAS_CHANCE):
 			_emit_ejection_gas_ring()
 
 	if not enabled or not _weapon_enabled or flash_particles == null:
@@ -79,6 +94,16 @@ func flash(color: Color, intensity: float, duration: float) -> void:
 
 		_light_tween = create_tween().bind_node(self)
 		_light_tween.tween_property(light, "light_energy", 0.0, duration).set_trans(Tween.TRANS_LINEAR).set_ease(Tween.EASE_IN)
+
+
+## Ejection port gas for a gun whose fired case leaves when the player cycles the action (pump, bolt-action,
+## charging handle). WeaponActions calls this at the moment the spent case is ejected. Respects the weapon's
+## smoke setting, like flash() does.
+func eject_smoke() -> void:
+	if not _gas_enabled:
+		return
+	if _roll(CYCLE_GAS_CHANCE):
+		_emit_ejection_gas_ring()
 
 
 func _roll(chance: float) -> bool:
