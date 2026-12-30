@@ -22,6 +22,11 @@ enum TraversalState {
 
 @export var enemy_groups: Array[String] = ["normal_enemies"]
 
+@export_group("Faction")
+@export var faction: Factions.Id = Factions.Id.ENEMY_A
+## Every Nth enemy keeps favouring the player while rivals are around.
+@export var player_hunter_every: int = 4
+
 @export_group("Movement")
 @export var follow_speed: float = 6.0
 @export var acceleration: float = 12.0
@@ -106,6 +111,11 @@ enum TraversalState {
 @onready var body_kicker: Area3D = get_node_or_null("BodyKicker") as Area3D
 
 var target: Node3D
+static var _spawn_count: int = 0
+var _is_player_hunter: bool = false
+var _target_timer: float = 0.0
+var _last_attacker: Node3D
+var _last_attacked_at: float = -100.0
 var squad_coordinator: EnemySquadCoordinator
 var order: SquadOrder = SquadOrder.new()
 var _debug_label: Label3D
@@ -152,6 +162,10 @@ func _ready() -> void:
 	for group in enemy_groups:
 		add_to_group(group)
 
+	add_to_group(&"combatants")
+	_is_player_hunter = _spawn_count % maxi(player_hunter_every, 1) == 0
+	_spawn_count += 1
+	_target_timer = randf() * 0.5
 	target = get_tree().get_first_node_in_group("player")
 	squad_coordinator = _get_or_create_squad_coordinator()
 	squad_coordinator.register_enemy(self)
@@ -237,6 +251,11 @@ func _update_perception(delta: float) -> void:
 	if is_dead:
 		return
 
+	_target_timer -= delta
+	if _target_timer <= 0.0 or (target is BaseEnemy and (target as BaseEnemy).is_dead):
+		_target_timer = 0.5 + randf() * 0.1
+		_select_target()
+
 	if not is_instance_valid(target):
 		_target_search_timer -= delta
 		if _target_search_timer <= 0.0:
@@ -260,6 +279,74 @@ func _update_perception(delta: float) -> void:
 			squad_coordinator.request_attack_token(self)
 
 
+## Threat hierarchy: whoever is hurting me, then the player, then a visible rival.
+## Only the best candidates get a raycast.
+func _select_target() -> void:
+	var now: float = Time.get_ticks_msec() / 1000.0
+	var player: Node3D = get_tree().get_first_node_in_group(&"player") as Node3D
+	var current: Node3D = target if is_instance_valid(target) else null
+	if current is BaseEnemy and (current as BaseEnemy).is_dead:
+		current = null
+
+	var ranked: Array = []
+	var has_rivals: bool = false
+	for node: Node in get_tree().get_nodes_in_group(&"combatants"):
+		var rival: BaseEnemy = node as BaseEnemy
+		if rival == null or rival.is_dead or not Factions.are_hostile(faction, rival.faction):
+			continue
+		if global_position.distance_to(rival.global_position) > maxf(vision_range, 40.0):
+			continue
+		has_rivals = true
+		ranked.append([_threat_score(rival, current, now), rival])
+	if player != null and Factions.are_hostile(faction, Factions.Id.PLAYER):
+		var score: float = _threat_score(player, current, now) + 10.0
+		if _is_player_hunter and has_rivals:
+			score += 30.0
+		ranked.append([score, player])
+	# No rivals around: nothing to choose between, so skip the raycasts.
+	if not has_rivals and current == player and player != null:
+		return
+	ranked.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
+
+	var checks: int = 3
+	for entry: Array in ranked:
+		var candidate: Node3D = entry[1]
+		var attacking_me: bool = candidate == _last_attacker and now - _last_attacked_at < 3.0
+		if attacking_me or _can_see(candidate):
+			if candidate != current:
+				_switch_target(candidate)
+			return
+		checks -= 1
+		if checks <= 0:
+			break
+
+	# Nothing better in sight. Drop a dead or no longer hostile target.
+	if current == null or not Factions.are_hostile(faction, Factions.of(current)):
+		target = player if Factions.are_hostile(faction, Factions.Id.PLAYER) else null
+		target_visible = false
+		time_since_seen = 4.0
+		last_known_target_position = global_position
+
+
+func _threat_score(candidate: Node3D, current: Node3D, now: float) -> float:
+	var score: float = 40.0 - global_position.distance_to(candidate.global_position)
+	if candidate == _last_attacker and now - _last_attacked_at < 3.0:
+		score += 25.0
+	if candidate == current:
+		score += 8.0 # Stickiness, so targets do not flip back and forth.
+	return score
+
+
+func _switch_target(new_target: Node3D) -> void:
+	target = new_target
+	target_visible = false
+	time_since_seen = 1.0
+	last_known_target_position = new_target.global_position
+	aim_time = 0.0
+	_backoff_point = Vector3.INF
+	_perception_timer = 0.0
+
+
 ## Starts fighting and wakes up nearby allies.
 func engage() -> void:
 	if is_dead or is_engaged:
@@ -276,7 +363,7 @@ func engage() -> void:
 func receive_alert(alert_position: Vector3, new_target: Node3D) -> void:
 	if is_dead or is_engaged:
 		return
-	if not is_instance_valid(target):
+	if is_instance_valid(new_target):
 		target = new_target
 	last_known_target_position = alert_position
 	time_since_seen = 2.0
@@ -305,11 +392,15 @@ func disengage() -> void:
 
 
 func _can_see_target() -> bool:
-	if not is_instance_valid(target):
+	return _can_see(target)
+
+
+func _can_see(who: Node3D) -> bool:
+	if not is_instance_valid(who):
 		return false
 
 	var origin: Node3D = _get_vision_origin()
-	var target_position: Vector3 = _get_target_aim_position()
+	var target_position: Vector3 = _get_aim_position_of(who)
 	var to_target: Vector3 = target_position - origin.global_position
 	var distance_to_target: float = to_target.length()
 	if distance_to_target <= 0.001 or distance_to_target > vision_range:
@@ -327,8 +418,8 @@ func _can_see_target() -> bool:
 				return false
 
 	var perception_mask: int = vision_collision_mask
-	if target is CollisionObject3D:
-		perception_mask |= (target as CollisionObject3D).collision_layer
+	if who is CollisionObject3D:
+		perception_mask |= (who as CollisionObject3D).collision_layer
 	var query: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(
 		origin.global_position,
 		target_position,
@@ -343,7 +434,7 @@ func _can_see_target() -> bool:
 		return false
 
 	var collider: Object = result.get("collider") as Object
-	return collider == target or (collider is Node3D and target.is_ancestor_of(collider as Node3D))
+	return collider == who or (collider is Node3D and who.is_ancestor_of(collider as Node3D))
 
 
 func _get_vision_origin() -> Node3D:
@@ -355,20 +446,22 @@ func _get_vision_origin() -> Node3D:
 
 
 func _get_target_aim_position() -> Vector3:
-	if target == null:
-		return Vector3.ZERO
-	var crouching_variant: Variant = target.get(&"is_crouching")
+	return _get_aim_position_of(target) if target != null else Vector3.ZERO
+
+
+func _get_aim_position_of(who: Node3D) -> Vector3:
+	var crouching_variant: Variant = who.get(&"is_crouching")
 	if crouching_variant is bool and crouching_variant:
-		var crouching_shape_variant: Variant = target.get(&"crouching_col")
+		var crouching_shape_variant: Variant = who.get(&"crouching_col")
 		if crouching_shape_variant is CollisionShape3D:
 			var crouching_shape: CollisionShape3D = crouching_shape_variant as CollisionShape3D
 			return crouching_shape.global_position
-		return target.global_position + Vector3.UP * 0.1
-	return target.global_position + Vector3.UP * target_aim_height
+		return who.global_position + Vector3.UP * 0.1
+	return who.global_position + Vector3.UP * target_aim_height
 
 
 func _on_detection_range_body_entered(body: Node3D) -> void:
-	if body.is_in_group("player") and not is_dead:
+	if body.is_in_group("player") and not is_dead and not is_engaged and Factions.are_hostile(faction, Factions.Id.PLAYER):
 		target = body
 		if _can_see_target():
 			time_since_seen = 0.0
@@ -979,8 +1072,9 @@ func resolve_hit(from: Vector3, to: Vector3) -> Dictionary:
 func take_damage(damage_amount: float, source: Node3D = null, is_headshot: bool = false, is_crit: bool = false, armor_penetration: float = 0.0) -> void:
 	if is_dead:
 		return
-	if source != null and source.get(&"shooter_body") is BaseEnemy:
-		return # no friendly fire
+	if Factions.is_friendly(source, self):
+		return
+	damage_amount *= Factions.damage_scale(source)
 	health_component.take_damage(damage_amount, source, is_headshot, is_crit, armor_penetration)
 
 
@@ -997,7 +1091,7 @@ func _is_ally_in_line_of_fire() -> bool:
 	var node: Node = result.get("collider") as Node
 	while node != null and not (node is BaseEnemy):
 		node = node.get_parent()
-	return node != null and node != self
+	return node != null and node != self and not Factions.are_hostile(faction, (node as BaseEnemy).faction)
 
 
 ## Damage arrives from a shooting component; the shooter's body is the real attacker.
@@ -1056,8 +1150,11 @@ func _on_damage_received(info: DamageInfo, _applied_damage: float) -> void:
 	_emit_sound_event(&"enemy_hit", global_position)
 	# Being shot reveals where the shot came from, and wakes the squad up.
 	var attacker: Node3D = _resolve_attacker(info.attacker)
-	if attacker != null:
-		if not is_instance_valid(target) and attacker.is_in_group("player"):
+	if attacker != null and Factions.are_hostile(faction, Factions.of(attacker)):
+		_last_attacker = attacker
+		_last_attacked_at = Time.get_ticks_msec() / 1000.0
+		_target_timer = 0.0
+		if not is_instance_valid(target):
 			target = attacker
 		if attacker == target:
 			last_known_target_position = attacker.global_position
@@ -1136,14 +1233,17 @@ func _on_dead_state_physics_processing(_delta: float) -> void:
 
 func _get_or_create_squad_coordinator() -> EnemySquadCoordinator:
 	var scene_root: Node = get_tree().root
-	if scene_root.has_meta(&"enemy_squad_coordinator"):
-		var existing_variant: Variant = scene_root.get_meta(&"enemy_squad_coordinator")
+	var key: StringName = StringName("enemy_squad_coordinator_%d" % faction)
+	if scene_root.has_meta(key):
+		var existing_variant: Variant = scene_root.get_meta(key)
 		var existing_coordinator: EnemySquadCoordinator = existing_variant as EnemySquadCoordinator
 		if is_instance_valid(existing_coordinator) and not existing_coordinator.is_queued_for_deletion():
 			return existing_coordinator
 
 	var created: EnemySquadCoordinator = EnemySquadCoordinator.new()
+	created.meta_key = key
 	created.add_to_group("enemy_squad_coordinator")
-	scene_root.set_meta(&"enemy_squad_coordinator", created)
+	scene_root.set_meta(key, created)
 	scene_root.add_child.call_deferred(created)
 	return created
+	

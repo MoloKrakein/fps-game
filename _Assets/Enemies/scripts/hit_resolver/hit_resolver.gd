@@ -41,6 +41,11 @@ static func apply_hit(
 	outcome["position"] = refined.get("position", hit_position)
 	var resolved_damage: float = damage
 	var target_enemy: BaseEnemy = _find_enemy(target)
+	if target_enemy != null and Factions.is_friendly(attacker, target_enemy):
+		outcome["handled"] = true
+		return outcome
+	if target_enemy != null:
+		resolved_damage *= Factions.damage_scale(attacker)
 	if attacker != null and attacker.is_in_group(&"player") and target_enemy != null:
 		var player_stats: PlayerStats = attacker.get_node_or_null("PlayerStats") as PlayerStats
 		var impaired: bool = target_enemy.is_broken()

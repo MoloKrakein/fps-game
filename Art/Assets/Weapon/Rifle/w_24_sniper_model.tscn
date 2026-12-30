@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://7qod2la8dp83" path="res://Art/3D/Blender/Weapon/W24 MSR/MM24.glb" id="6_xaxj8"]
 [ext_resource type="Script" uid="uid://5t8m65hpuu7i" path="res://_Assets/Weapon/Scripts/Model/Scripts/weapon_model.gd" id="7_model"]
 [ext_resource type="PackedScene" uid="uid://n4eg2b33nndo" path="res://_Assets/UI/ammo_gui.tscn" id="8_h8h23"]
+[ext_resource type="PackedScene" uid="uid://b8j77gil8vg70" path="res://Art/Assets/Weapon/VFX/ejection_gas.tscn" id="13_4al0g"]
 
 [sub_resource type="Resource" id="Resource_yd40j"]
 script = ExtResource("2_r5gon")
@@ -58,12 +59,13 @@ underbarrel_socket = NodePath("MM24/Armature/Skeleton3D/Body/Underbarrel_socket"
 accessory_socket = NodePath("MM24/Armature/Skeleton3D/Body/acc_socket")
 attachment_fits = Array[ExtResource("2_r5gon")]([SubResource("Resource_yd40j"), SubResource("Resource_too1u"), SubResource("Resource_4al0g")])
 
-[node name="Muzzle" type="Node3D" parent="." unique_id=2115038551 node_paths=PackedStringArray("flash_particles", "light", "gas_particles")]
+[node name="Muzzle" type="Node3D" parent="." unique_id=2115038551 node_paths=PackedStringArray("flash_particles", "light", "gas_particles", "ejection_gas_particles")]
 transform = Transform3D(1, 0, -8.940697e-08, 0, 1, 0, 8.940697e-08, 0, 1, 0, 0.19669652, -4.90009)
 script = ExtResource("1_is6bi")
 flash_particles = NodePath("MuzzleFlash")
 light = NodePath("OmniLight3D")
 gas_particles = NodePath("SmokeEffect/GPUParticles3D")
+ejection_gas_particles = NodePath("../EjectionPort/EjectionGas/EjectionGas")
 
 [node name="OmniLight3D" type="OmniLight3D" parent="Muzzle" unique_id=1161395192]
 
@@ -90,7 +92,7 @@ clip_map = SubResource("Resource_2ostu")
 [node name="MM24" parent="." unique_id=1928843273 instance=ExtResource("6_xaxj8")]
 transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 0, 0, 0)
 
-[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1928843273, 1686249322) index="1" unique_id=1207389771]
+[node name="Body" type="BoneAttachment3D" parent="MM24/Armature/Skeleton3D" parent_id_path=PackedInt32Array(1928843273, 1084232223) index="1" unique_id=1207389771]
 bone_name = "body"
 bone_idx = 0
 
@@ -109,11 +111,18 @@ transform = Transform3D(3.8841924e-35, -1, 0, -4.3711395e-08, 0, -1, 1, -2.91314
 [node name="Underbarrel_socket" type="Marker3D" parent="MM24/Armature/Skeleton3D/Body" unique_id=1469228601]
 transform = Transform3D(3.8841924e-35, -1, 0, -4.3711395e-08, 0, -1, 1, -2.9131442e-35, -4.3711395e-08, 0.13251877, 1.2943598, -1.7136335e-07)
 
-[node name="Cylinder_015" parent="MM24" index="1" unique_id=133007921]
+[node name="Cylinder_015" parent="MM24" index="1" unique_id=363108662]
 visible = false
 
 [node name="EjectionPort" type="Node3D" parent="." unique_id=1219298218]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08890049, 0.3734172, 0.959248)
 
+[node name="EjectionGas" parent="EjectionPort" unique_id=1381707431 instance=ExtResource("13_4al0g")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.033241272, -0.1609267, -0.21173036)
+
+[node name="EjectionGas" parent="EjectionPort/EjectionGas" index="0" unique_id=1696615525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.18441097, 0, 0.06120658)
+
 [editable path="Muzzle/SmokeEffect"]
 [editable path="MM24"]
+[editable path="EjectionPort/EjectionGas"]

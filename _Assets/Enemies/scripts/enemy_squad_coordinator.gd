@@ -83,6 +83,7 @@ class Member:
 ## A cached slot is dropped when the target moved this far.
 @export var retarget_distance: float = 3.5
 
+var meta_key: StringName
 var members: Array[BaseEnemy] = []
 var squad_target: Node3D
 var squad_known_position: Vector3 = Vector3.ZERO
@@ -133,10 +134,8 @@ func unregister_enemy(enemy: BaseEnemy) -> void:
 		_end_flank(_now(), false)
 	if members.is_empty() and is_inside_tree():
 		var scene_root: Node = get_tree().root
-		if scene_root.has_meta(&"enemy_squad_coordinator"):
-			var registered: Variant = scene_root.get_meta(&"enemy_squad_coordinator")
-			if registered == self:
-				scene_root.remove_meta(&"enemy_squad_coordinator")
+		if scene_root.has_meta(meta_key) and scene_root.get_meta(meta_key) == self:
+			scene_root.remove_meta(meta_key)
 		queue_free()
 
 
@@ -181,7 +180,7 @@ func request_attack_token(enemy: BaseEnemy) -> bool:
 	var holders: int = 0
 	for value: Variant in _data.values():
 		var other: Member = value as Member
-		if other != null and other.has_token:
+		if other != null and other.has_token and other.enemy.target == enemy.target:
 			holders += 1
 	if holders >= maxi(1, max_attackers):
 		return false
@@ -247,16 +246,37 @@ func _think() -> void:
 	if _engaged_since < 0.0:
 		_engaged_since = now
 
-	if not _update_knowledge(squad):
-		return
 	_update_morale_context(squad)
-	_update_tokens(squad, now)
-	_update_flank(squad, now)
+
+	# One faction can be fighting several targets: plan each group separately.
+	var groups: Dictionary = {}
+	for enemy: BaseEnemy in squad:
+		if not is_instance_valid(enemy.target):
+			continue
+		if not groups.has(enemy.target):
+			groups[enemy.target] = [] as Array[BaseEnemy]
+		groups[enemy.target].append(enemy)
+	if groups.is_empty():
+		return
+
+	# Only one flank at a time, against the player when anyone is fighting them.
+	var flank_target: Node3D = groups.keys()[0]
+	for candidate: Node3D in groups:
+		if candidate.is_in_group(&"player"):
+			flank_target = candidate
 
 	_taken.clear()
 	_cover_searches_left = max_cover_searches_per_think
-	for enemy: BaseEnemy in squad:
-		_issue_order(enemy, now)
+	for candidate: Node3D in groups:
+		var group: Array[BaseEnemy] = groups[candidate]
+		_update_knowledge(group)
+		_update_tokens(group, now)
+		if candidate == flank_target:
+			if is_instance_valid(_flanker) and not group.has(_flanker):
+				_end_flank(now, false)
+			_update_flank(group, now)
+		for enemy: BaseEnemy in group:
+			_issue_order(enemy, now)
 
 
 func _update_morale_context(squad: Array[BaseEnemy]) -> void:

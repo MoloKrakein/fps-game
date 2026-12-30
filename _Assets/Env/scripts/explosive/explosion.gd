@@ -255,7 +255,7 @@ static func _hit_shape_bounds(hit: Dictionary, collider: Node) -> AABB:
 
 
 static func _is_friendly(attacker: Node3D, target: Node3D) -> bool:
-	return attacker is BaseEnemy and target is BaseEnemy
+	return Factions.is_friendly(attacker, target)
 
 
 static func _is_living(target: Node3D) -> bool:

@@ -95,7 +95,7 @@ func take_damage(damage_amount: float, source: Node3D = null, is_headshot: bool 
 		_push_corpse(hit_direction, hit_position)
 		return
 
-	_submit(damage_amount * damage_multiplier, source, is_headshot or is_head, is_crit, armor_penetration, hit_position, hit_direction)
+	_submit(damage_amount * damage_multiplier * Factions.damage_scale(source), source, is_headshot or is_head, is_crit, armor_penetration, hit_position, hit_direction)
 
 #endregion
 
@@ -148,8 +148,7 @@ func _submit(
 func _is_friendly(source: Node) -> bool:
 	if source == null:
 		return false
-	var shooter: Variant = source.get(&"shooter_body")
-	return shooter is BaseEnemy
+	return Factions.is_friendly(source, _enemy)
 
 
 func _push_corpse(hit_direction: Vector3, hit_position: Vector3) -> void:
