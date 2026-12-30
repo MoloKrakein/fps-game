@@ -88,6 +88,5 @@ amount = 6
 lifetime = 6.0
 interp_to_end = 0.05
 explosiveness = 1.0
-local_coords = true
 process_material = SubResource("ParticleProcessMaterial_nfsfc")
 draw_pass_1 = SubResource("QuadMesh_6de1u")

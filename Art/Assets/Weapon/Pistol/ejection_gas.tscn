@@ -1,10 +1,9 @@
 [gd_scene format=3 uid="uid://b3omxsrtjs340"]
 
-[ext_resource type="Shader" path="res://_Assets/VFX/ejection_gas.gdshader" id="1_ejection"]
+[ext_resource type="Shader" uid="uid://cilecmgq5bl1v" path="res://_Assets/VFX/ejection_gas.gdshader" id="1_ejection"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_eject"]
 spread = 15.0
-direction = Vector3(1, 0, 0)
 initial_velocity_min = 0.5
 initial_velocity_max = 1.0
 gravity = Vector3(0, 0.2, 0)
@@ -12,6 +11,10 @@ gravity = Vector3(0, 0.2, 0)
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ejection"]
 render_priority = 0
 shader = ExtResource("1_ejection")
+shader_parameter/turbulence = 4.0
+shader_parameter/softness = 0.18
+shader_parameter/fade_in_time = 0.015
+shader_parameter/fade_power = 0.8
 
 [sub_resource type="QuadMesh" id="QuadMesh_eject"]
 material = SubResource("ShaderMaterial_ejection")
@@ -19,10 +22,10 @@ size = Vector2(0.2, 0.2)
 
 [node name="EjectionGas" type="GPUParticles3D" unique_id=905505901]
 cast_shadow = 0
+emitting = false
 amount = 12
 lifetime = 0.3
 one_shot = true
-emitting = false
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_eject")
 draw_pass_1 = SubResource("QuadMesh_eject")
