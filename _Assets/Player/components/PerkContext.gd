@@ -82,3 +82,16 @@ func apply_temp_modifier(
 ) -> void:
 	resolver.apply_temp_modifier(source_id, modifier, duration, max_stacks)
 #endregion
+
+const UNTIL_REMOVED: float = 86400.0
+
+func weapon_mount() -> WeaponMount:
+	if not is_instance_valid(player):
+		return null
+	return player.get_node_or_null("Component/WeaponMount") as WeaponMount
+
+func apply_persistent_modifier(source_id: StringName, modifier: StatModifier) -> void:
+	resolver.apply_temp_modifier(source_id, modifier, UNTIL_REMOVED, 1)
+
+func remove_modifier(source_id: StringName) -> void:
+	resolver.remove_temp_modifier(source_id)
