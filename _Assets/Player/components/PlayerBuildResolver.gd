@@ -278,7 +278,22 @@ func get_bullet_time() -> BulletTime:
 		return null
 	return player.get_node_or_null("Component/BulletTime") as BulletTime
 
+func get_perk_context() -> PerkContext:
+	if _perk_context == null:
+		_perk_context = PerkContext.new(player, player_stats, self)
+	return _perk_context
 
+
+func get_gadget_values(card: CardData, gadget: GadgetDef) -> Vector2:
+	return _get_gadget_values(card, gadget)
+
+
+func start_gadget_cooldown(seconds: float) -> void:
+	signature_cooldown_left = maxf(seconds, 1.0)
+	_signature_cooldown_max = signature_cooldown_left
+	_signature_cooldown_displayed = ceili(signature_cooldown_left)
+	signature_cooldown_changed.emit(signature_cooldown_left, _signature_cooldown_max)
+	
 func get_effect_requirement_reason(effect: PerkEffect) -> String:
 	if effect == null or effect.requires_gadget.is_empty():
 		return ""

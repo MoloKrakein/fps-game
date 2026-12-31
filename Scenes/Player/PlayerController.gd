@@ -79,7 +79,9 @@ var _is_holding_drop: bool = false
 var _drop_hold_time: float = 0.0
 var _hold_item_mass: float = 0.0
 const THROW_HOLD_THRESHOLD: float = 0.5 # Time in seconds to hold the drop button before throwing
-
+var _burst_velocity: Vector3 = Vector3.ZERO
+var _burst_duration: float = 0.0
+var _burst_time_left: float = 0.0
 
 func _ready() -> void:
 	if prone_dive == null:
@@ -250,6 +252,9 @@ func _physics_process(delta: float) -> void:
 		var extra: Vector3 = prone_dive.get_extra_velocity(delta)
 		velocity.x += extra.x
 		velocity.z += extra.z
+	var burst: Vector3 = _consume_burst(delta)
+	velocity.x += burst.x
+	velocity.z += burst.z
 	var y_velocity_before_on_floor = velocity.y
 	
 
@@ -370,6 +375,25 @@ func jump() -> void:
 		return
 	walk()
 	velocity.y = jump_velocity
+
+func add_burst(direction: Vector3, speed: float, duration: float) -> void:
+	var flat: Vector3 = Vector3(direction.x, 0.0, direction.z)
+	if flat.length_squared() < 0.0001 or speed <= 0.0 or duration <= 0.0:
+		return
+	_burst_velocity = flat.normalized() * speed
+	_burst_duration = duration
+	_burst_time_left = duration
+
+
+func is_bursting() -> bool:
+	return _burst_time_left > 0.0
+
+
+func _consume_burst(delta: float) -> Vector3:
+	if _burst_time_left <= 0.0:
+		return Vector3.ZERO
+	_burst_time_left = maxf(_burst_time_left - delta, 0.0)
+	return _burst_velocity * (_burst_time_left / maxf(_burst_duration, 0.001))
 #endregion
 
 #region Prone / Dive
